@@ -6,40 +6,154 @@
     box-shadow: 0 5px 18px rgba(18, 65, 110, .14);
 }
 
+/* ===== Thanh tiện ích trên cùng ===== */
 .store-header__utility {
-    min-height: 34px;
+    min-height: 40px;
     border-bottom: 1px solid rgba(255,255,255,.2);
     background: rgba(0, 67, 137, .12);
 }
 
 .store-header__utility-inner {
-    min-height: 34px;
+    min-height: 40px;
     display: flex;
     justify-content: flex-end;
     align-items: center;
-    gap: 12px;
+    gap: 1.4rem;
 }
 
 .store-header__utility-link {
-    color: rgba(255,255,255,.94);
-    font-size: .78rem;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    color: rgba(255,255,255,.96);
+    font-size: .85rem;
+    line-height: 1;
     text-decoration: none;
+    white-space: nowrap;
 }
 
     .store-header__utility-link:hover {
         color: #fff;
-        text-decoration: underline;
+        opacity: .82;
     }
 
-.store-header__utility-separator {
-    height: 14px;
-    border-left: 1px solid rgba(255,255,255,.45);
+    .store-header__utility-link i {
+        font-size: 1rem;
+    }
+
+/* Chấm đỏ số thông báo chưa đọc */
+.store-header__badge {
+    position: absolute;
+    top: -9px;
+    right: -14px;
+    min-width: 16px;
+    height: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+    border: 1px solid #0f86ee;
+    border-radius: 999px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1;
 }
 
+/* ===== Tài khoản đã đăng nhập ===== */
+.store-header .store-header__account-dropdown {
+    display: flex;
+    align-items: center;
+}
+
+.store-header .store-header__profile {
+    -webkit-appearance: none;
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: #fff;
+    font: inherit;
+    font-size: .85rem;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+}
+
+    .store-header .store-header__profile:hover,
+    .store-header .store-header__profile:focus,
+    .store-header .store-header__profile:active,
+    .store-header .store-header__profile.show {
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+        color: #fff;
+        opacity: .88;
+    }
+
+    .store-header .store-header__profile:focus-visible {
+        outline: 2px solid rgba(255,255,255,.85);
+        outline-offset: 4px;
+    }
+
+    .store-header .store-header__profile.dropdown-toggle::after {
+        margin-left: .25rem;
+        vertical-align: middle;
+    }
+
+.store-header .store-avatar {
+    position: relative;
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #fff;
+    color: #475f75;
+    font-size: .92rem;
+    font-weight: 600;
+    line-height: 1;
+}
+
+    /* Ảnh phủ lên chữ cái; khi ảnh lỗi, chữ cái sẽ lộ ra */
+    .store-header .store-avatar img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+.store-header .store-header__profile-name {
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.store-header .store-header__dropdown {
+    min-width: 220px;
+    margin-top: .6rem !important;
+    border: 0;
+    border-radius: 10px;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, .18);
+}
+
+/* ===== Hàng chính: logo, tìm kiếm, giỏ hàng ===== */
 .store-header__main {
     min-height: 82px;
     display: grid;
-    grid-template-columns: minmax(210px, 280px) minmax(180px, 1fr) auto auto;
+    grid-template-columns: minmax(210px, 280px) minmax(180px, 1fr) auto;
     align-items: center;
     gap: 22px;
     padding: 12px 0;
@@ -133,25 +247,26 @@
             stroke-width: 2;
         }
 
-.store-header__account, .store-header__cart {
+.store-header__cart {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 7px;
     color: #fff;
-    font-size: .88rem;
+    font-size: .9rem;
     font-weight: 650;
     text-decoration: none;
     white-space: nowrap;
 }
 
-    .store-header__account:hover, .store-header__cart:hover {
+    .store-header__cart:hover {
         color: #fff;
         opacity: .83;
     }
 
-.store-header__account-icon svg, .store-header__cart-icon svg {
-    width: 24px;
+.store-header__cart-icon svg {
+    width: 27px;
     fill: none;
     stroke: currentColor;
     stroke-linecap: round;
@@ -159,10 +274,49 @@
     stroke-width: 1.8;
 }
 
-.store-header__cart-icon svg {
-    width: 27px;
+/* Badge số lượng giỏ hàng, dùng chung trên mọi trang Store */
+.store-header__cart-count {
+    position: absolute;
+    top: -7px;
+    right: -9px;
+    min-width: 19px;
+    height: 19px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 5px;
+    border: 2px solid #fff;
+    border-radius: 999px;
+    color: #fff;
+    background: #e11d48;
+    font-size: .65rem;
+    font-weight: 800;
+    line-height: 1;
 }
 
+    .store-header__cart-count[hidden] {
+        display: none !important;
+    }
+
+    .store-header__cart-count.is-bouncing {
+        animation: store-cart-badge-bounce .48s ease;
+    }
+
+@keyframes store-cart-badge-bounce {
+    0%, 100% {
+        transform: scale(1);
+    }
+
+    35% {
+        transform: scale(1.3);
+    }
+
+    65% {
+        transform: scale(.92);
+    }
+}
+
+/* ===== Menu điều hướng ===== */
 .store-nav {
     min-height: 39px;
     display: flex;
@@ -189,7 +343,8 @@
     white-space: nowrap;
 }
 
-    .store-nav__link:hover, .store-nav__link.is-active {
+    .store-nav__link:hover,
+    .store-nav__link.is-active {
         color: #fff;
     }
 
@@ -204,9 +359,14 @@
             content: "";
         }
 
+/* ===== Responsive ===== */
 @media (max-width: 767.98px) {
+    .store-header__utility-inner {
+        gap: 1rem;
+    }
+
     .store-header__main {
-        grid-template-columns: minmax(0, 1fr) auto auto;
+        grid-template-columns: minmax(0, 1fr) auto;
         gap: 12px;
         min-height: 72px;
     }
@@ -226,24 +386,23 @@
         flex-basis: 37px;
     }
 
+    .store-header__cart {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .store-header__cart-label {
+        display: none;
+    }
+
     .store-search {
         grid-column: 1 / -1;
         grid-row: 2;
         height: 40px;
     }
 
-    .store-header__account {
-        grid-column: 2;
-        grid-row: 1;
-    }
-
-    .store-header__cart {
-        grid-column: 3;
-        grid-row: 1;
-    }
-
-    .store-header__account-label, .store-header__cart-label {
-        display: none;
+    .store-header .store-header__profile-name {
+        max-width: 110px;
     }
 
     .store-nav {
@@ -262,8 +421,12 @@
         font-size: .84rem;
     }
 
-    .store-header__account-icon svg {
-        width: 22px;
+    .store-header__utility-link span,
+    .store-header .store-header__profile-name {
+        max-width: 80px;
+    }
+
+    .store-header__notification span {
+        display: none;
     }
 }
-    

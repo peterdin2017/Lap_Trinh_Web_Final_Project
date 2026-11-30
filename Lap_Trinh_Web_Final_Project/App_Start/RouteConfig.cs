@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Configuration;
-using System.Linq;
-using System.Web;
+﻿using System.Configuration;
 using System.Web.Mvc;
 using System.Web.Routing;
 
@@ -26,8 +22,7 @@ namespace Lap_Trinh_Web_Final_Project
                 new
                 {
                     host = new HostNameConstraint(
-                        ConfigurationManager.AppSettings["StoreHost"],
-                        "localhost")
+                        ConfigurationManager.AppSettings["StoreHost"])
                 },
                 new[] { "Lap_Trinh_Web_Final_Project.Areas.Store.Controllers" }
             );

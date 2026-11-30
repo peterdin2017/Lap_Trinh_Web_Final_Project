@@ -16,20 +16,26 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store
 
         public override void RegisterArea(AreaRegistrationContext context)
         {
+            // Store chạy ở host localhost nên không cần tiền tố /Store
+            // Ví dụ: /login, /register, /products, và / là trang chủ
             context.MapRoute(
                 "Store_default",
-                "Store/{controller}/{action}/{id}",
+                "{controller}/{action}/{id}",
                 new
                 {
+                    controller = "Home",
                     action = "Index",
                     id = UrlParameter.Optional
                 },
                 new
                 {
                     host = new HostNameConstraint(
-                        ConfigurationManager.AppSettings["StoreHost"],
-                        "localhost")
-                }
+                        ConfigurationManager.AppSettings["StoreHost"]),
+
+                    // Không khớp /Auth/... (để area Auth xử lý)
+                    controller = @"^(?!Auth$).+$"
+                },
+                new[] { "Lap_Trinh_Web_Final_Project.Areas.Store.Controllers.*" }
             );
         }
     }

@@ -1,6 +1,12 @@
 ﻿@{
     string flow = ViewBag.Flow as string ?? "register";
     bool laDatLaiMatKhau = flow == "reset";
+
+    int giayHetHan = (int)(ViewBag.GiayHetHan ?? 0);
+    int giayChoGuiLai = (int)(ViewBag.GiayChoGuiLai ?? 0);
+
+    string hienThi = System.TimeSpan.FromSeconds(giayHetHan).ToString(@"mm\:ss");
+    string trangThai = giayHetHan <= 0 ? "is-expired" : (giayHetHan <= 60 ? "is-warning" : "");
 }
 
 <div class="auth-step">
@@ -23,7 +29,7 @@
         </p>
     </div>
 
-    <div class="auth-otp__notice d-flex align-items-center gap-3 mb-4 p-3" role="status">
+    <div class="auth-otp__notice d-flex align-items-center gap-3 mb-3 p-3" role="status">
         <i class="auth-otp__notice-icon bi bi-envelope fs-4" aria-hidden="true"></i>
         <div class="small">
             Mã OTP được gửi đến
@@ -31,7 +37,17 @@
         </div>
     </div>
 
-    @Html.Partial("~/Views/Shared/_Alert.cshtml")
+    @* Đồng hồ hiệu lực của mã: otp.js cập nhật mỗi giây *@
+    <div class="auth-otp__timer @trangThai text-center mb-4"
+         id="otpTimer"
+         data-expire="@giayHetHan"
+         data-resend="@giayChoGuiLai">
+        <div class="auth-otp__timer-label small">
+            <i class="bi bi-clock me-1" aria-hidden="true"></i>
+            <span id="otpTimerLabel">@(giayHetHan > 0 ? "Mã có hiệu lực trong" : "Mã OTP đã hết hạn")</span>
+        </div>
+        <div class="auth-otp__timer-text" id="otpTimerText" role="timer">@hienThi</div>
+    </div>
 
     <form method="post"
           action="@Url.Action("Verify", "Otp", new { area = "Auth" })"
@@ -58,18 +74,20 @@
             }
         </div>
 
-        <button type="submit" class="btn auth-submit btn-lg w-100">
+        <button type="submit" id="otpSubmit" class="btn auth-submit btn-lg w-100">
             Xác minh
         </button>
     </form>
 
     <form method="post"
           action="@Url.Action("Resend", "Otp", new { area = "Auth" })"
-          class="text-center mt-3">
+          class="auth-otp__resend-row text-center mt-3">
         @Html.AntiForgeryToken()
         <input type="hidden" name="flow" value="@flow">
 
-        <button type="submit" class="btn btn-link auth-otp__resend text-decoration-none">
+        <span class="small text-secondary">Chưa nhận được mã?</span>
+        <button type="submit" id="otpResend"
+                class="btn btn-link auth-otp__resend text-decoration-none p-0 ms-1 align-baseline">
             Gửi lại mã OTP
         </button>
     </form>

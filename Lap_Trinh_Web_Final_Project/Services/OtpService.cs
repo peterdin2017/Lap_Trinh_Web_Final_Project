@@ -161,4 +161,26 @@ public class OtpService
             return null;
         }
     }
+    // Số giây còn lại của OTP mới nhất chưa dùng (để trang OTP đếm ngược)
+    public void LayThoiGianConLai(long accountId, string purpose, out int giayHetHan, out int giayChoGuiLai)
+    {
+        giayHetHan = 0;
+        giayChoGuiLai = 0;
+
+        using (Lap_Trinh_Web_Final_Project_Entities db = new Lap_Trinh_Web_Final_Project_Entities())
+        {
+            Otp dong = db.Otps
+                .Where(x => x.AccountId == accountId
+                         && x.Purpose == purpose
+                         && x.UsedAt == null)
+                .OrderByDescending(x => x.OtpId)
+                .FirstOrDefault();
+
+            if (dong == null) return;
+
+            DateTime bayGio = DateTime.Now;
+            giayHetHan = (int)Math.Max(0, Math.Ceiling((dong.ExpiresAt - bayGio).TotalSeconds));
+            giayChoGuiLai = (int)Math.Max(0, Math.Ceiling((dong.CreatedAt.AddSeconds(GIAY_CHO_GUI_LAI) - bayGio).TotalSeconds));
+        }
+    }
 }

@@ -1,0 +1,101 @@
+﻿@using Lap_Trinh_Web_Final_Project.Areas.Admin.ViewModels
+@model CategoryCreateViewModel
+
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Thêm danh mục";
+    ViewBag.PageTitle = "Thêm danh mục";
+    ViewBag.PageSubtitle = "Tạo nhóm sản phẩm mới cho cửa hàng";
+    ViewBag.ActiveMenu = "category-create";
+
+    string listUrl = Url.Action("Index", "Categories", new { area = "Admin" });
+}
+
+@section styles {
+    <link href="~/Content/admin/category-admin.css?v=2" rel="stylesheet" />
+}
+
+@section headerActions {
+    <a href="@listUrl" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Danh sách danh mục
+    </a>
+}
+
+@using (Html.BeginForm(
+    "Create",
+    "Categories",
+    new
+    {
+        area = "Admin"
+    },
+    FormMethod.Post,
+    new
+    {
+        id = "categoryForm"
+    }))
+{
+    @Html.AntiForgeryToken()
+
+    <section class="ad-card cat-form">
+        <div class="cat-form-heading">
+            <span class="cat-kicker">TẠO MỚI</span>
+            <h2 class="ad-card-title">Thông tin danh mục</h2>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="CategoryName">
+                Tên danh mục <span class="text-danger">*</span>
+            </label>
+
+            @Html.TextBoxFor(m => m.CategoryName, new
+            {
+                @class = "form-control",
+                maxlength = 100,
+                required = "required",
+                placeholder = "VD: Điện thoại",
+                autofocus = "autofocus"
+            })
+
+            @Html.ValidationMessageFor(
+                     m => m.CategoryName,
+                     null,
+                     new
+                     {
+                         @class = "cat-error"
+                     })
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="ParentId">Danh mục cha</label>
+
+            @Html.DropDownListFor(
+                     m => m.ParentId,
+                     Model.ParentOptions,
+                     "-- Danh mục gốc (không có cha) --",
+                     new
+                     {
+                         @class = "form-select"
+                     })
+
+            @Html.ValidationMessageFor(
+                     m => m.ParentId,
+                     null,
+                     new
+                     {
+                         @class = "cat-error"
+                     })
+
+            <div class="cat-hint">
+                Để trống nếu đây là danh mục gốc. Chọn danh mục cha nếu đây là danh mục con.
+            </div>
+        </div>
+
+        <div class="cat-form-actions">
+            <a href="@listUrl" class="btn btn-outline-secondary">Hủy</a>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-lg me-1"></i>Lưu danh mục
+            </button>
+        </div>
+    </section>
+}

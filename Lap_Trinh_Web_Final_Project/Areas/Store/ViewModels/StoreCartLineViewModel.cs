@@ -1,0 +1,53 @@
+﻿namespace Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels
+{
+    public class StoreCartLineViewModel
+    {
+        public long ProductId
+        {
+            get; set;
+        }
+
+        public long? VariantId
+        {
+            get; set;
+        }
+
+        public string ProductName
+        {
+            get; set;
+        }
+
+        public string VariantName
+        {
+            get; set;
+        }
+
+        public string ImageUrl
+        {
+            get; set;
+        }
+
+        public decimal UnitPrice
+        {
+            get; set;
+        }
+
+        public int Quantity
+        {
+            get; set;
+        }
+
+        public int AvailableStock
+        {
+            get; set;
+        }
+
+        public decimal LineTotal
+        {
+            get
+            {
+                return UnitPrice * Quantity;
+            }
+        }
+    }
+}

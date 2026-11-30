@@ -1,0 +1,53 @@
+﻿@using System.Collections.Generic
+@{
+    var ds = new List<Tuple<string, string, string, int>>(); // css, icon, nội dung, thời gian hiện (ms)
+
+    Action<string, string, int, string> them = (css, icon, delay, msg) =>
+    {
+        if (!string.IsNullOrWhiteSpace(msg))
+        {
+            ds.Add(Tuple.Create(css, icon, msg, delay));
+        }
+    };
+
+    // Cách dùng chuẩn: TempData (khi redirect)
+    them("success", "bi-check-circle-fill", 4000, TempData["Success"] as string);
+    them("error", "bi-x-circle-fill", 6000, TempData["Error"] as string);
+    them("warning", "bi-exclamation-triangle-fill", 5000, TempData["Warning"] as string);
+    them("info", "bi-info-circle-fill", 4000, TempData["Info"] as string);
+
+    // Tương thích code cũ: ViewBag khi trả View() trực tiếp (Login, Register...)
+    them("success", "bi-check-circle-fill", 4000, ViewBag.SuccessMessage as string);
+
+    // Lỗi nhiều dòng: controller gán ViewBag.Loi là List<string> (hoặc string)
+    var dsLoi = new List<string>();
+    object loiObj = ViewBag.Loi;
+    if (loiObj is string)
+    {
+        dsLoi.Add((string)loiObj);
+    }
+    else if (loiObj is IEnumerable<string>)
+    {
+        dsLoi.AddRange((IEnumerable<string>)loiObj);
+    }
+    string loiChung = ViewBag.ErrorMessage as string;
+    if (!string.IsNullOrWhiteSpace(loiChung)) { dsLoi.Add(loiChung); }
+
+    // Gom thành một toast, mỗi lỗi một dòng (CSS có white-space: pre-line)
+    them("error", "bi-x-circle-fill", 6000, string.Join("\n", dsLoi.Distinct()));
+}
+
+<div class="flash-container toast-container position-fixed end-0 p-3"
+     aria-live="polite" aria-atomic="true">
+    @foreach (var t in ds)
+    {
+        <div class="toast flash-toast flash-toast--@t.Item1" role="alert" data-bs-delay="@t.Item4">
+            <div class="d-flex align-items-start">
+                <i class="bi @t.Item2 flash-toast__icon" aria-hidden="true"></i>
+                <div class="flash-toast__body">@t.Item3</div>
+                <button type="button" class="btn-close flash-toast__close"
+                        data-bs-dismiss="toast" aria-label="Đóng"></button>
+            </div>
+        </div>
+    }
+</div>

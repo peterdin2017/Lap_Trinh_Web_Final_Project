@@ -16,11 +16,8 @@
         Nhập email tài khoản. Chúng tôi sẽ gửi mã OTP để xác minh.
     </p>
 
-    @Html.Partial("_Alert")
-
     <form method="post" action="@Url.Action("Email", "ForgotPassword")">
         @Html.AntiForgeryToken()
-        <input type="hidden" name="portal" value="@ViewBag.Portal">
 
         <div class="mb-4">
             <label for="email" class="form-label">Email</label>

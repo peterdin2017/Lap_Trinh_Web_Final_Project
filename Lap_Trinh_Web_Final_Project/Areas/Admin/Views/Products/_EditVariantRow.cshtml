@@ -1,0 +1,89 @@
+﻿@model Lap_Trinh_Web_Final_Project.Areas.Admin.ViewModels.ProductVariantEditInput
+
+@{
+    string index = ViewData["i"] as string;
+    string prefix = "Variants[" + index + "]";
+}
+
+<div class="pf-variant-row"
+     data-edit-variant-row
+     data-variant-id="@(Model.VariantId.HasValue ? Model.VariantId.Value.ToString() : "")">
+
+    @Html.Hidden(prefix + ".VariantId", Model.VariantId)
+    @Html.Hidden(prefix + ".IsDeleted", Model.IsDeleted, new { data_deleted_field = "true" })
+
+    <div class="pf-vfield">
+        <label class="pf-vlabel">Tên biến thể</label>
+        @Html.TextBox(
+                 prefix + ".VariantName",
+                 Model.VariantName,
+                 new
+                 {
+                     @class = "form-control form-control-sm",
+                     maxlength = 100,
+                     placeholder = "VD: 128GB - Đen",
+                     data_variant_name = "true"
+                 })
+    </div>
+
+    <div class="pf-vfield">
+        <label class="pf-vlabel">Giá (₫)</label>
+        @Html.TextBox(
+                 prefix + ".Price",
+                 Model.Price,
+                 new
+                 {
+                     @class = "form-control form-control-sm",
+                     type = "number",
+                     min = 0,
+                     step = 1,
+                     placeholder = "0",
+                     data_variant_price = "true"
+                 })
+    </div>
+
+    <div class="pf-vfield">
+        <label class="pf-vlabel">Tồn kho</label>
+        @Html.TextBox(
+                 prefix + ".StockQuantity",
+                 Model.StockQuantity,
+                 new
+                 {
+                     @class = "form-control form-control-sm",
+                     type = "number",
+                     min = 0,
+                     step = 1,
+                     placeholder = "0",
+                     data_variant_stock = "true"
+                 })
+    </div>
+
+    <div class="pf-vfield">
+        <label class="pf-vlabel">Ảnh biến thể</label>
+
+        @if (!string.IsNullOrWhiteSpace(Model.CurrentImageUrl))
+        {
+            <img src="@Url.Content(Model.CurrentImageUrl)"
+                 class="pf-edit-variant-image"
+                 alt="Ảnh hiện tại của biến thể" />
+        }
+        else
+        {
+            <span class="pf-hint-text">Chưa có ảnh</span>
+        }
+
+        <input type="file"
+               name="@(prefix).Image"
+               class="form-control form-control-sm mt-1"
+               accept=".jpg,.jpeg,.png,.webp" />
+
+        @Html.Hidden(prefix + ".CurrentImageUrl", Model.CurrentImageUrl)
+    </div>
+
+    <button type="button"
+            class="btn btn-sm btn-outline-danger pf-vdelete"
+            data-remove-edit-variant
+            title="Xóa biến thể">
+        <i class="bi bi-trash"></i>
+    </button>
+</div>

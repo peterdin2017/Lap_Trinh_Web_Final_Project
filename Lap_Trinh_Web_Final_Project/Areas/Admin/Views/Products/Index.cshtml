@@ -1,0 +1,139 @@
+﻿@using System.Globalization
+@using Lap_Trinh_Web_Final_Project.Areas.Admin.ViewModels
+@model List<ProductListItem>
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Sản phẩm";
+    ViewBag.PageTitle = "Tất cả sản phẩm";
+    ViewBag.PageSubtitle = "Tìm kiếm và quản lý sản phẩm trong cửa hàng";
+    ViewBag.ActiveMenu = "product";
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+    var products = Model ?? new List<ProductListItem>();
+    var categories = products.Select(p => p.CategoryName).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().OrderBy(x => x).ToList();
+    int allCount = products.Count;
+    int activeCount = products.Count(p => p.Status == "active");
+    int draftCount = products.Count(p => p.Status == "draft");
+    int hiddenCount = products.Count(p => p.Status == "hidden");
+}
+
+@section styles {
+    <link href="~/Content/admin/product.css?v=4" rel="stylesheet" /> }
+@section headerActions {
+    <a href="@Url.Action("Create", "Products", new { area = "Admin" })" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Thêm sản phẩm</a>
+}
+
+<section class="ad-card pf-list-card">
+    <div class="pf-toolbar">
+        <div class="pf-filter-fields">
+            <label class="pf-search" for="pfSearch"><i class="bi bi-search" aria-hidden="true"></i><input type="search" id="pfSearch" class="form-control form-control-sm" placeholder="Tìm tên hoặc thương hiệu..." autocomplete="off" /></label>
+            <select id="pfCategory" class="form-select form-select-sm pf-category-filter" aria-label="Lọc theo danh mục">
+                <option value="">Tất cả danh mục</option>
+                @foreach (var category in categories)
+                {
+                    <option value="@category">@category</option>
+}
+            </select>
+        </div>
+        <div class="pf-tabs" role="group" aria-label="Lọc trạng thái" id="pfTabs">
+            <button type="button" class="active" data-status="all">Tất cả <span class="pf-count">@allCount</span></button>
+            <button type="button" data-status="active">Đang bán <span class="pf-count">@activeCount</span></button>
+            <button type="button" data-status="draft">Bản nháp <span class="pf-count">@draftCount</span></button>
+            <button type="button" data-status="hidden">Ẩn <span class="pf-count">@hiddenCount</span></button>
+        </div>
+    </div>
+    @if (allCount == 0)
+    {
+        <div class="pf-empty-state"><span class="pf-empty-icon"><i class="bi bi-box-seam"></i></span><h3>Chưa có sản phẩm</h3><p>Thêm sản phẩm đầu tiên để bắt đầu quản lý cửa hàng.</p><a href="@Url.Action("Create", "Products", new { area = "Admin" })" class="btn btn-primary btn-sm">Thêm sản phẩm</a></div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table pf-table align-middle" id="pfTable">
+                <thead><tr><th class="pf-col-name">Sản phẩm</th><th class="pf-col-cat">Danh mục</th><th class="pf-col-price text-end">Giá bán</th><th class="pf-col-stock text-end">Tồn kho</th><th class="pf-col-status">Trạng thái</th><th class="pf-col-actions text-end">Thao tác</th></tr></thead>
+                <tbody>
+                    @foreach (var p in products)
+                    {
+                        var statusClass = p.Status == "active" ? "is-active" : p.Status == "hidden" ? "is-hidden" : "is-draft";
+                        var statusLabel = p.Status == "active" ? "Đang bán" : p.Status == "hidden" ? "Ẩn" : "Bản nháp";
+                        var searchText = ((p.ProductName ?? "") + " " + (p.Brand ?? "")).ToLowerInvariant();
+                        <tr data-status="@p.Status" data-category="@p.CategoryName" data-search="@searchText">
+                            <td class="pf-col-name"><div class="pf-product-cell"><span class="pf-thumb-sm"><i class="bi bi-image pf-image-fallback" aria-hidden="true"></i>@if (!string.IsNullOrWhiteSpace(p.ImageUrl))
+                            {<img src="@p.ImageUrl" alt="" loading="lazy" onerror="this.style.display='none';" />}</span><div class="pf-name-box"><div class="pf-name" title="@p.ProductName">@p.ProductName</div><div class="pf-meta">@(string.IsNullOrWhiteSpace(p.Brand) ? "Chưa có thương hiệu" : p.Brand)@if (p.VariantCount > 0)
+                            {<span> · @p.VariantCount biến thể</span>}</div></div></div></td>
+                            <td class="pf-col-cat"><span class="pf-category-name">@p.CategoryName</span></td>
+                            <td class="pf-col-price text-end">@string.Format(vi, "{0:N0} đ", p.Price)</td>
+                            <td class="pf-col-stock text-end">@if (p.StockQuantity <= 0)
+                            {<span class="pf-out-stock">Hết hàng</span> }
+                            else
+                            { @p.StockQuantity}</td>
+                            <td class="pf-col-status"><span class="pf-status @statusClass">@statusLabel</span></td>
+                            <td class="pf-col-actions">
+                                <div class="pf-row-actions">
+                                    <a class="btn pf-action-btn pf-edit-btn" title="Sửa sản phẩm" href="@Url.Action("Edit", "Products", new { area = "Admin", id = p.ProductId })"><i class="bi bi-pencil-square"></i><span>Sửa</span></a>
+                                    @using (Html.BeginForm("ChangeStatus", "Products", new
+                                    {
+                                        area = "Admin",
+                                        id = p.ProductId
+                                    }, FormMethod.Post, new
+                                    {
+                                        @class = "pf-status-form"
+                                    }))
+                                    {
+                                        @Html.AntiForgeryToken()
+                                        <select class="form-select pf-status-select" name="status" aria-label="Đổi trạng thái @p.ProductName">
+                                            <option value="active" @(p.Status == "active" ? "selected" : null)>Đang bán</option>
+                                            <option value="draft" @(p.Status == "draft" ? "selected" : null)>Nháp</option>
+                                            <option value="hidden" @(p.Status == "hidden" ? "selected" : null)>Ẩn</option>
+                                        </select>
+                                    }
+                                    @using (Html.BeginForm("Delete", "Products", new
+                                    {
+                                        area = "Admin",
+                                        id = p.ProductId
+                                    }, FormMethod.Post, new
+                                    {
+                                        @class = "pf-delete-form",
+                                        data_confirm = "Bạn có chắc muốn xóa sản phẩm này?"
+                                    }))
+                                    {@Html.AntiForgeryToken()<button class="btn pf-action-btn pf-delete-btn" type="submit" title="Xóa sản phẩm"><i class="bi bi-trash3"></i></button>}
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    <tr id="pfNoResult" hidden><td colspan="6" class="pf-no-result">Không tìm thấy sản phẩm phù hợp.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pf-list-foot"><span>Hiển thị <strong id="pfShown">@allCount</strong> / @allCount sản phẩm</span><nav class="pf-pagination" id="pfPagination" aria-label="Phân trang"></nav></div>
+    }
+</section>
+
+@section scripts {
+    <script>
+        (function () {
+            var search = document.getElementById('pfSearch'), category = document.getElementById('pfCategory'), tabs = document.getElementById('pfTabs');
+            var table = document.getElementById('pfTable'), shown = document.getElementById('pfShown'), noResult = document.getElementById('pfNoResult'), pager = document.getElementById('pfPagination');
+            if (!table) return;
+            var rows = Array.prototype.slice.call(table.querySelectorAll('tbody tr[data-status]')), status = 'all', page = 1, pageSize = 10;
+            function render() {
+                var q = (search.value || '').trim().toLocaleLowerCase(), c = (category.value || '').toLocaleLowerCase();
+                var filtered = rows.filter(function (r) { return (status === 'all' || r.dataset.status === status) && (!q || (r.dataset.search || '').indexOf(q) >= 0) && (!c || (r.dataset.category || '').toLocaleLowerCase() === c); });
+                var pages = Math.max(1, Math.ceil(filtered.length / pageSize)); page = Math.min(page, pages);
+                rows.forEach(function (r) { r.hidden = true; });
+                filtered.slice((page - 1) * pageSize, page * pageSize).forEach(function (r) { r.hidden = false; });
+                noResult.hidden = filtered.length > 0; shown.textContent = filtered.length;
+                pager.innerHTML = '';
+                if (filtered.length <= pageSize) return;
+                function add(label, target, disabled, active) { var b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.disabled = !!disabled; if (active) b.className = 'active'; b.addEventListener('click', function () { page = target; render(); }); pager.appendChild(b); }
+                add('‹', page - 1, page === 1, false);
+                for (var i = 1; i <= pages; i++) add(String(i), i, false, page === i);
+                add('›', page + 1, page === pages, false);
+            }
+            search.addEventListener('input', function () { page = 1; render(); }); category.addEventListener('change', function () { page = 1; render(); });
+            tabs.addEventListener('click', function (e) { var b = e.target.closest('button[data-status]'); if (!b) return; tabs.querySelectorAll('button').forEach(function (x) { x.classList.remove('active'); }); b.classList.add('active'); status = b.dataset.status; page = 1; render(); });
+            document.querySelectorAll('.pf-status-select').forEach(function (s) { s.addEventListener('change', function () { s.form.submit(); }); });
+            document.querySelectorAll('.pf-delete-form').forEach(function (f) { f.addEventListener('submit', function (e) { if (!window.confirm(f.dataset.confirm)) e.preventDefault(); }); });
+            render();
+        })();
+    </script>
+}

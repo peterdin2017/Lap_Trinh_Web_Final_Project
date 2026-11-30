@@ -12,9 +12,11 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Auth.Controllers
 
         // ---------- Các hàm nhỏ dùng nội bộ ----------
 
-        // Chỉ chấp nhận "reset", còn lại coi là "register"
+        // Chỉ chấp nhận "reset", còn lại coi là "register".
+        // Host Admin không có đăng ký nên luôn là "reset".
         private string ChuanHoaFlow(string flow)
         {
+            if (PortalResolver.TuHost(Request) == PortalResolver.Admin) return "reset";
             return flow == "reset" ? "reset" : "register";
         }
 
@@ -33,8 +35,8 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Auth.Controllers
             if (flow == "reset")
             {
                 idDaLuu = Session["ForgotAccountId"];
-                string portal = Session["ForgotPortal"] as string;
-                vaiTroCanCo = (portal == "admin") ? "admin" : "user";
+                // Vai trò do HOST quyết định, không tin dữ liệu client gửi lên
+                vaiTroCanCo = (PortalResolver.TuHost(Request) == PortalResolver.Admin) ? "admin" : "user";
             }
             else
             {
@@ -53,22 +55,27 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Auth.Controllers
         // Không có phiên xác thực thì đưa về bước đầu của luồng
         private ActionResult VeBuocDau(string flow)
         {
+            TempData.Remove("Success"); // phiên không hợp lệ thì bỏ thông báo cũ
+
             if (flow == "reset")
             {
-                string portal = Session["ForgotPortal"] as string ?? "store";
-                // Cùng area Auth nên không cần ghi area
-                return RedirectToAction("Email", "ForgotPassword", new { portal = portal });
+                return RedirectToAction("Email", "ForgotPassword");
             }
 
-            // Register nằm ở area Store
             return RedirectToAction("Index", "Register", new { area = "Store" });
         }
 
-        // Gán dữ liệu cho view Otp/Index
-        private void ChuanBiView(string flow, string email)
+        // Gán dữ liệu cho view Otp/Index (kèm số giây còn lại để view đếm ngược)
+        private void ChuanBiView(string flow, Account acc)
         {
+            int giayHetHan;
+            int giayChoGuiLai;
+            otpService.LayThoiGianConLai(acc.AccountId, MucDich(flow), out giayHetHan, out giayChoGuiLai);
+
             ViewBag.Flow = flow;
-            ViewBag.Email = email;
+            ViewBag.Email = acc.Email;
+            ViewBag.GiayHetHan = giayHetHan;
+            ViewBag.GiayChoGuiLai = giayChoGuiLai;
         }
 
         // ---------- Các action ----------
@@ -82,7 +89,7 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Auth.Controllers
             Account acc = LayTaiKhoan(flow);
             if (acc == null) return VeBuocDau(flow);
 
-            ChuanBiView(flow, acc.Email);
+            ChuanBiView(flow, acc);
             return View();
         }
 
@@ -115,7 +122,7 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Auth.Controllers
 
             if (loi.Count > 0)
             {
-                ChuanBiView(flow, acc.Email);
+                ChuanBiView(flow, acc);
                 ViewBag.Loi = loi;
                 return View("Index");
             }
@@ -144,12 +151,12 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Auth.Controllers
             string loiGui = otpService.TaoVaGui(acc, MucDich(flow));
             if (loiGui != null)
             {
-                ChuanBiView(flow, acc.Email);
+                ChuanBiView(flow, acc);
                 ViewBag.Loi = new List<string> { loiGui };
                 return View("Index");
             }
 
-            TempData["ThanhCong"] = "Đã gửi mã OTP mới. Vui lòng kiểm tra email.";
+            TempData["Success"] = "Đã gửi mã OTP mới. Vui lòng kiểm tra email.";
             return RedirectToAction("Index", new { flow = flow });
         }
     }

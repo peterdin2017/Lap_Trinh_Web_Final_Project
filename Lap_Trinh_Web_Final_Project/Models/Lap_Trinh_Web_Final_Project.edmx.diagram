@@ -4,12 +4,31 @@
   <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
     <!-- Diagram content (shape and connector positions) -->
     <edmx:Diagrams>
-      <Diagram DiagramId="f0bc94b2aad94a6b8bf767d99ece0bff" Name="Diagram1">
+      <Diagram DiagramId="f0bc94b2aad94a6b8bf767d99ece0bff" Name="Diagram1" ZoomLevel="72">
         <EntityTypeShape EntityType="ltw_final_projectModel.Account" Width="1.5" PointX="0.75" PointY="3.25" IsExpanded="true" />
         <EntityTypeShape EntityType="ltw_final_projectModel.Otp" Width="1.5" PointX="3" PointY="1.125" IsExpanded="true" />
         <EntityTypeShape EntityType="ltw_final_projectModel.User" Width="1.5" PointX="3" PointY="5.25" IsExpanded="true" />
         <AssociationConnector Association="ltw_final_projectModel.FK_Otps_Accounts" ManuallyRouted="false" />
         <AssociationConnector Association="ltw_final_projectModel.FK_Users_Accounts" ManuallyRouted="false" />
+        <EntityTypeShape EntityType="ltw_final_projectModel.Category" Width="1.5" PointX="5.375" PointY="2.75" />
+        <EntityTypeShape EntityType="ltw_final_projectModel.ProductImage" Width="1.5" PointX="9.875" PointY="1.125" />
+        <EntityTypeShape EntityType="ltw_final_projectModel.Product" Width="1.5" PointX="7.625" PointY="1.75" />
+        <EntityTypeShape EntityType="ltw_final_projectModel.ProductVariant" Width="1.5" PointX="9.875" PointY="4.25" />
+        <EntityTypeShape EntityType="ltw_final_projectModel.sysdiagram" Width="1.5" PointX="5.375" PointY="7.75" />
+        <AssociationConnector Association="ltw_final_projectModel.FK_Categories_Parent" />
+        <AssociationConnector Association="ltw_final_projectModel.FK_Products_Categories" />
+        <AssociationConnector Association="ltw_final_projectModel.FK_ProductImages_Products" />
+        <AssociationConnector Association="ltw_final_projectModel.FK_ProductVariants_Products" />
+        <EntityTypeShape EntityType="ltw_final_projectModel.CartItem" Width="1.5" PointX="12.125" PointY="3.625" />
+        <EntityTypeShape EntityType="ltw_final_projectModel.OrderDetail" Width="1.5" PointX="12.125" PointY="8.125" />
+        <EntityTypeShape EntityType="ltw_final_projectModel.Order" Width="1.5" PointX="3" PointY="9.5" />
+        <AssociationConnector Association="ltw_final_projectModel.FK_Orders_Accounts" />
+        <AssociationConnector Association="ltw_final_projectModel.FK_CartItems_Products" />
+        <AssociationConnector Association="ltw_final_projectModel.FK_CartItems_ProductVariants" />
+        <AssociationConnector Association="ltw_final_projectModel.FK_CartItems_Users" />
+        <AssociationConnector Association="ltw_final_projectModel.FK_OrderDetails_Orders" />
+        <AssociationConnector Association="ltw_final_projectModel.FK_OrderDetails_Products" />
+        <AssociationConnector Association="ltw_final_projectModel.FK_OrderDetails_ProductVariants" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

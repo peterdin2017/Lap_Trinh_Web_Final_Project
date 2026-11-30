@@ -1,8 +1,12 @@
 ﻿@{
+    Layout = "~/Areas/Auth/Views/Shared/_AuthStepsLayout.cshtml";
     ViewBag.Title = "Đặt lại mật khẩu thành công";
     ViewBag.Buoc = 4;
     ViewBag.TongBuoc = 4;
     ViewBag.TenBuoc = "Hoàn tất";
+
+    // Controller gán ViewBag.LoginUrl theo portal (Store hoặc Admin)
+    string loginUrl = ViewBag.LoginUrl as string ?? Url.Action("Index", "Login", new { area = "Store" });
 }
 
 <div class="auth-step text-center">
@@ -14,8 +18,31 @@
 
     <p class="auth-step__description mb-4">Bạn có thể đăng nhập bằng mật khẩu mới.</p>
 
-    <a href="@ViewBag.LoginUrl" class="btn auth-submit btn-lg w-100">
+    <a href="@loginUrl" class="btn auth-submit btn-lg w-100">
         Quay về đăng nhập
         <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
     </a>
+
+    <p class="text-muted small mt-3 mb-0">
+        Tự động chuyển đến trang đăng nhập sau
+        <span id="countdown">5</span> giây...
+    </p>
 </div>
+
+@section scripts {
+    <script>
+        (function () {
+            var seconds = 5;
+            var label = document.getElementById("countdown");
+            var loginUrl = @Html.Raw(Json.Encode(loginUrl));
+            var timer = setInterval(function () {
+                seconds--;
+                if (label) label.textContent = seconds;
+                if (seconds <= 0) {
+                    clearInterval(timer);
+                    window.location.href = loginUrl;
+                }
+            }, 1000);
+        })();
+    </script>
+}

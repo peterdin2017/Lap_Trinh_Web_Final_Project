@@ -1,0 +1,184 @@
+﻿@* =====================================================================
+    Areas/Admin/Views/Home/Index.cshtml  -  Trang Tổng quan (Dashboard)
+    Cửa hàng bán lẻ (kiểu CellphoneS): KHÔNG có seller / shop con.
+    Dữ liệu bên dưới là DỮ LIỆU MẪU. Khi có database, thay bằng Model/ViewBag.
+    ===================================================================== *@
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Tổng quan";
+    ViewBag.PageTitle = "Tổng quan hệ thống";
+    ViewBag.PageSubtitle = "Quản lý Website Bán hàng Online";
+    ViewBag.ActiveMenu = "dashboard";
+
+    // 8 thẻ KPI: Nhan = tên, GiaTri = số, Phu = dòng nhỏ, Icon = bootstrap-icons, Mau = lớp c-*
+    var kpis = new[]
+    {
+        new { Nhan = "Khách hàng",        GiaTri = "12.480",   Phu = "+126 tuần này",     Icon = "bi-people",          Mau = "c-blue"   },
+        new { Nhan = "Sản phẩm",          GiaTri = "1.904",    Phu = "Đang kinh doanh",   Icon = "bi-phone",           Mau = "c-purple" },
+        new { Nhan = "Sắp hết hàng",      GiaTri = "37",       Phu = "Tồn kho dưới 5",    Icon = "bi-box-seam",        Mau = "c-orange" },
+        new { Nhan = "Ngừng kinh doanh",  GiaTri = "143",      Phu = "Đã ẩn khỏi cửa hàng", Icon = "bi-slash-circle",  Mau = "c-red"    },
+        new { Nhan = "Đơn hàng",          GiaTri = "6.572",    Phu = "Trong tháng",       Icon = "bi-receipt",         Mau = "c-indigo" },
+        new { Nhan = "Đơn chờ xác nhận",  GiaTri = "27",       Phu = "Cần xử lý",         Icon = "bi-hourglass-split", Mau = "c-amber"  },
+        new { Nhan = "Doanh thu tháng",   GiaTri = "1,28 tỷ",  Phu = "+8% so với tháng trước", Icon = "bi-cash-coin",  Mau = "c-green"  },
+        new { Nhan = "Yêu cầu hỗ trợ",    GiaTri = "5",        Phu = "Chưa phản hồi",     Icon = "bi-headset",         Mau = "c-teal"   }
+    };
+
+    // Đơn hàng mới chờ xác nhận (Mau: c-orange = chờ xác nhận, c-blue = đang chuẩn bị, c-red = cần liên hệ)
+    var orders = new[]
+    {
+        new { Ma = "DH10245", Ngay = "19/11/2026 09:12", SoSP = "2 sản phẩm", Khach = "Nguyễn Minh Anh", Sdt = "0912 345 678", Tien = "32.990.000 ₫", TrangThai = "Chờ xác nhận", Mau = "c-orange" },
+        new { Ma = "DH10244", Ngay = "19/11/2026 08:47", SoSP = "1 sản phẩm", Khach = "Trần Quốc Hoàng", Sdt = "0987 654 321", Tien = "28.490.000 ₫", TrangThai = "Chờ xác nhận", Mau = "c-orange" },
+        new { Ma = "DH10243", Ngay = "18/11/2026 21:30", SoSP = "3 sản phẩm", Khach = "Lê Thị Lan",      Sdt = "0905 111 222", Tien = "5.870.000 ₫",  TrangThai = "Cần liên hệ",   Mau = "c-red"    },
+        new { Ma = "DH10242", Ngay = "18/11/2026 19:05", SoSP = "1 sản phẩm", Khach = "Phạm Hải Nam",    Sdt = "0933 222 444", Tien = "17.990.000 ₫", TrangThai = "Chờ xác nhận", Mau = "c-orange" },
+        new { Ma = "DH10241", Ngay = "18/11/2026 15:22", SoSP = "2 sản phẩm", Khach = "Võ Thành Đạt",    Sdt = "0977 888 999", Tien = "3.450.000 ₫",  TrangThai = "Đang chuẩn bị", Mau = "c-blue"   }
+    };
+}
+
+@* ---------------- 1. BANNER ---------------- *@
+<section class="ad-banner mb-3">
+    <span class="ad-chip">ADMIN CENTER / DASHBOARD</span>
+    <h2>Quản trị cửa hàng thông minh</h2>
+    <p>Theo dõi doanh số, xử lý đơn hàng và quản lý kho hàng tập trung.</p>
+    <a href="#" class="btn btn-light btn-sm px-3 me-1">Xử lý đơn hàng</a>
+    <a href="#" class="btn btn-outline-light btn-sm px-3">Thêm sản phẩm</a>
+    <i class="bi bi-phone ad-banner-icon"></i>
+</section>
+
+@* ---------------- 2. 8 THẺ KPI (2 hàng x 4 cột) ---------------- *@
+<div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 mb-3">
+    @foreach (var k in kpis)
+    {
+        <div class="col">
+            <div class="ad-card">
+                <div class="ad-kpi @k.Mau">
+                    <span class="ad-kpi-ico"><i class="bi @k.Icon"></i></span>
+                    <div>
+                        <div class="ad-kpi-label">@k.Nhan</div>
+                        <div class="ad-kpi-value">@k.GiaTri</div>
+                        <div class="ad-kpi-note">@k.Phu</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@* ---------------- 3. BIỂU ĐỒ ---------------- *@
+<div class="row g-3 mb-3">
+    <div class="col-lg-8">
+        <div class="ad-card">
+            <div class="ad-card-head">
+                <h3 class="ad-card-title">Đơn hàng &amp; doanh thu</h3>
+                <div class="btn-group ad-range" role="group">
+                    <button type="button" class="btn btn-outline-secondary active" data-range="7">7 ngày</button>
+                    <button type="button" class="btn btn-outline-secondary" data-range="30">30 ngày</button>
+                </div>
+            </div>
+            <div class="ad-chart"><canvas id="chartTrend"></canvas></div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="ad-card">
+            <div class="ad-card-head">
+                <h3 class="ad-card-title">Trạng thái đơn hàng</h3>
+            </div>
+            <div class="ad-chart" style="height:190px"><canvas id="chartStatus"></canvas></div>
+            @* Thứ tự và màu khớp với dashboard.js *@
+            <ul class="ad-legend">
+                <li style="--c:#12B76A"><span class="dot"></span>Hoàn thành <b>1.240</b></li>
+                <li style="--c:#1A94FF"><span class="dot"></span>Đang giao <b>320</b></li>
+                <li style="--c:#F79009"><span class="dot"></span>Chờ xử lý <b>180</b></li>
+                <li style="--c:#F04438"><span class="dot"></span>Đã hủy <b>96</b></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+@* ---------------- 4. THAO TÁC NHANH + BẢNG ĐƠN CHỜ XÁC NHẬN ---------------- *@
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="ad-card">
+            <div class="ad-card-head">
+                <h3 class="ad-card-title">Thao tác nhanh</h3>
+            </div>
+
+            <a href="#" class="ad-quick c-amber">
+                <span class="ad-kpi-ico"><i class="bi bi-receipt"></i></span>
+                <span><strong>Xử lý đơn hàng</strong><small>27 đơn đang chờ xác nhận</small></span>
+                <i class="bi bi-chevron-right"></i>
+            </a>
+            <a href="#" class="ad-quick c-purple">
+                <span class="ad-kpi-ico"><i class="bi bi-plus-circle"></i></span>
+                <span><strong>Thêm sản phẩm mới</strong><small>Đăng bán điện thoại, phụ kiện...</small></span>
+                <i class="bi bi-chevron-right"></i>
+            </a>
+            <a href="#" class="ad-quick c-orange">
+                <span class="ad-kpi-ico"><i class="bi bi-box-seam"></i></span>
+                <span><strong>Cập nhật tồn kho</strong><small>37 sản phẩm sắp hết hàng</small></span>
+                <i class="bi bi-chevron-right"></i>
+            </a>
+            <a href="#" class="ad-quick c-blue">
+                <span class="ad-kpi-ico"><i class="bi bi-ticket-perforated"></i></span>
+                <span><strong>Quản lý mã giảm giá</strong><small>3 mã sắp hết hạn</small></span>
+                <i class="bi bi-chevron-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="ad-card">
+            <div class="ad-card-head">
+                <h3 class="ad-card-title">Đơn hàng mới chờ xác nhận</h3>
+                <a href="#" class="btn btn-sm btn-outline-primary">Xem tất cả</a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table ad-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Đơn hàng</th>
+                            <th>Khách hàng</th>
+                            <th>Tổng tiền</th>
+                            <th>Trạng thái</th>
+                            <th class="text-end">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var o in orders)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2 @o.Mau">
+                                        <span class="item-ico"><i class="bi bi-bag"></i></span>
+                                        <div>
+                                            <div class="item-name">@o.Ma</div>
+                                            <div class="item-sub">@o.Ngay · @o.SoSP</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="item-name">@o.Khach</div>
+                                    <div class="item-sub">@o.Sdt</div>
+                                </td>
+                                <td class="item-money">@o.Tien</td>
+                                <td><span class="ad-pill @o.Mau">@o.TrangThai</span></td>
+                                <td class="text-end ad-actions">
+                                    @* data-toast: bấm sẽ hiện toast (demo). Khi làm thật: đổi thành form POST *@
+                                    <button type="button" class="btn btn-primary" data-toast="Đã xác nhận đơn @o.Ma" data-toast-type="success">Xác nhận</button>
+                                    <button type="button" class="btn btn-outline-danger" data-toast="Đã hủy đơn @o.Ma" data-toast-type="warning">Hủy</button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @* Chart.js: có thể tải về đặt trong ~/Scripts nếu cần chạy offline *@
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="~/Scripts/admin/dashboard.js?v=1"></script>
+}
