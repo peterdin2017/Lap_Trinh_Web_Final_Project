@@ -1,8 +1,9 @@
 ﻿using System.Collections.Generic;
+using System.Configuration;          // <-- thêm
 using System.Web.Mvc;
 using Lap_Trinh_Web_Final_Project.Models;
 
-namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
+namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers.Auth
 {
     public class RegisterController : Controller
     {
@@ -15,6 +16,16 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
         {
             Session.Remove("RegisterAccountId");
             Session.Remove("RegisterVerified");
+        }
+
+        // <-- thêm: đưa thông tin Google ra View để hiện nút
+        private void GanThongTinGoogle()
+        {
+            string clientId = ConfigurationManager.AppSettings["GoogleClientId"];
+
+            ViewBag.GoogleClientId = clientId;
+            ViewBag.GoogleReady = !string.IsNullOrWhiteSpace(clientId)
+                && !clientId.Contains("YOUR_GOOGLE_CLIENT_ID");
         }
 
         // Lấy tài khoản tạm đã xác minh OTP. Chưa xác minh thì trả về null.
@@ -37,6 +48,7 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
         public ActionResult Index()
         {
             XoaPhienDangKy();
+            GanThongTinGoogle();     // <-- thêm
             return View();
         }
 
@@ -68,7 +80,18 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
                 acc = accountService.LayHoacTaoTaiKhoanTam(email);
                 if (acc == null)
                 {
-                    loi.Add("Email này đã được đăng ký. Vui lòng đăng nhập hoặc dùng email khác.");
+                    // Xem tài khoản đã có là loại nào để báo cho đúng
+                    Account daCo = accountService.TimTheoEmail(email, "user");
+
+                    if (daCo != null && string.IsNullOrEmpty(daCo.PasswordHash))
+                    {
+                        // Tạo từ Google, chưa có mật khẩu
+                        loi.Add("Email này đã đăng ký bằng Google. Hãy bấm \"Đăng ký bằng Google\" bên dưới để đăng nhập.");
+                    }
+                    else
+                    {
+                        loi.Add("Email này đã được đăng ký. Vui lòng đăng nhập hoặc dùng email khác.");
+                    }
                 }
                 else if (acc.Status != "active")
                 {
@@ -86,6 +109,7 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
 
             if (loi.Count > 0)
             {
+                GanThongTinGoogle();
                 ViewBag.Email = email;
                 ViewBag.Loi = loi;
                 return View();
@@ -96,7 +120,7 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
             Session["RegisterAccountId"] = acc.AccountId;
             Session["RegisterVerified"] = false;
 
-            TempData["ThanhCong"] = "Mã OTP đã được gửi đến email của bạn.";
+            TempData["Success"] = "Mã OTP đã được gửi đến email của bạn.";
             return RedirectToAction("Index", "Otp", new { area = "Auth", flow = "register" });
         }
 

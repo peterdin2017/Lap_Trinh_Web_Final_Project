@@ -1,0 +1,290 @@
+﻿/* Categories: nền sáng, viền nhẹ, xanh Admin Center */
+.cat-form {
+    max-width: 640px;
+    padding: 22px;
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(20,40,70,.025);
+}
+
+    .cat-form .ad-card-title {
+        margin: 0;
+        color: #172b4d;
+        font-size: 17px;
+        font-weight: 700;
+    }
+
+.cat-form-heading {
+    margin-bottom: 20px;
+}
+
+.cat-kicker {
+    display: block;
+    margin-bottom: 4px;
+    color: #8A94A6;
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: .1em;
+}
+
+.cat-form .form-label {
+    margin-bottom: 6px;
+    color: #344054;
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.cat-form .form-control, .cat-form .form-select {
+    min-height: 40px;
+    border-color: #D9E0E8;
+    border-radius: 8px;
+    font-size: 13px;
+    box-shadow: none;
+}
+
+    .cat-form .form-control:focus, .cat-form .form-select:focus {
+        border-color: #1A94FF;
+        box-shadow: 0 0 0 3px rgba(26,148,255,.12);
+    }
+
+.cat-error {
+    display: block;
+    margin-top: 4px;
+    color: #D92D20;
+    font-size: 12px;
+}
+
+    .cat-error.field-validation-valid {
+        display: none;
+    }
+
+.input-validation-error {
+    border-color: #F04438 !important;
+}
+
+.cat-hint {
+    margin-top: 6px;
+    color: #6B7280;
+    font-size: 11.5px;
+    line-height: 1.5;
+}
+
+.cat-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 20px;
+}
+
+    .cat-form-actions .btn {
+        min-height: 36px;
+        border-radius: 8px;
+    }
+
+/* Danh sách cây */
+.cat-list-card {
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(20,40,70,.025);
+}
+
+.cat-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 14px 16px;
+    border-bottom: 1px solid #E5E7EB;
+}
+
+.cat-search {
+    position: relative;
+    flex: 1 1 280px;
+    max-width: 420px;
+}
+
+    .cat-search i {
+        position: absolute;
+        top: 50%;
+        left: 11px;
+        color: #98A2B3;
+        transform: translateY(-50%);
+        font-size: 13px;
+    }
+
+    .cat-search .form-control {
+        min-height: 36px;
+        padding-left: 33px;
+        border-color: #E1E6ED;
+        border-radius: 8px;
+        font-size: 12.5px;
+    }
+
+.cat-filter {
+    flex: 0 1 210px;
+    min-width: 160px;
+    min-height: 36px;
+    border-color: #E1E6ED;
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+.cat-table {
+    min-width: 790px;
+    margin: 0;
+    color: #344054;
+    font-size: 12.5px;
+}
+
+    .cat-table thead th {
+        padding: 11px 14px;
+        color: #7B8494;
+        background: #FAFBFC;
+        border-bottom: 1px solid #E5E7EB;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .045em;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .cat-table tbody td {
+        padding: 11px 14px;
+        border-bottom: 1px solid #F0F2F5;
+        vertical-align: middle;
+    }
+
+    .cat-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .cat-table tbody tr:hover:not([hidden]) {
+        background: #FBFDFF;
+    }
+
+.cat-name-col {
+    width: 27%;
+}
+
+.cat-parent-col {
+    width: 19%;
+}
+
+.cat-number-col {
+    width: 12%;
+}
+
+.cat-date-col {
+    width: 18%;
+    white-space: nowrap;
+}
+
+.cat-actions-col {
+    width: 145px;
+}
+
+.cat-root {
+    color: #24364B;
+    font-weight: 700;
+}
+
+    .cat-root i {
+        color: #1A94FF;
+    }
+
+.cat-child {
+    display: inline-flex;
+    align-items: center;
+    padding-left: 25px;
+    color: #596579;
+}
+
+    .cat-child i {
+        color: #98A2B3;
+    }
+
+.cat-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 5px;
+}
+
+    .cat-actions form {
+        margin: 0;
+    }
+
+.cat-action-btn {
+    display: inline-flex;
+    height: 32px;
+    min-width: 32px;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 0 8px;
+    border: 1px solid #E1E6ED;
+    border-radius: 7px;
+    font-size: 11px;
+}
+
+.cat-edit-btn {
+    color: #087df1;
+    background: #F5FAFF;
+    border-color: #D1E9FF;
+}
+
+    .cat-edit-btn:hover {
+        color: #0562BF;
+        background: #EAF4FF;
+    }
+
+.cat-delete-btn {
+    color: #D92D20;
+    background: #fff;
+    border-color: #FEE4E2;
+}
+
+    .cat-delete-btn:hover {
+        color: #B42318;
+        background: #FEF3F2;
+    }
+
+.cat-empty {
+    height: 76px;
+    color: #6B7280 !important;
+    text-align: center;
+}
+
+.cat-list-footer {
+    padding: 10px 16px;
+    color: #6B7280;
+    border-top: 1px solid #E5E7EB;
+    font-size: 11.5px;
+}
+
+/* Layout hiện đã gắn class active cho mục con; quy tắc này làm nổi bật mục đó. */
+.ad-sub a.active {
+    color: #087df1;
+    background: #EAF4FF;
+    font-weight: 700;
+}
+
+@media (max-width:760px) {
+    .cat-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .cat-search, .cat-filter {
+        width: 100%;
+        max-width: none;
+        flex-basis: auto;
+    }
+
+    .cat-form {
+        padding: 16px;
+    }
+}

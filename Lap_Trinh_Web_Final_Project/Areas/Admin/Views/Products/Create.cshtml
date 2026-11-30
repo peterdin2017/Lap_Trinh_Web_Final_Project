@@ -1,0 +1,407 @@
+﻿@using Lap_Trinh_Web_Final_Project.Areas.Admin.ViewModels
+@model ProductCreateViewModel
+
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Tạo sản phẩm mới";
+    ViewBag.PageTitle = "Tạo sản phẩm mới";
+    ViewBag.PageSubtitle = "Nhập thông tin sản phẩm để đăng bán";
+    ViewBag.ActiveMenu = "product-create";
+
+    var dsTrangThai = new List<SelectListItem>
+{
+        new SelectListItem { Value = "draft", Text = "Bản nháp" },
+        new SelectListItem { Value = "active", Text = "Đang bán" },
+        new SelectListItem { Value = "hidden", Text = "Ẩn" }
+    };
+
+    var dsBienThe = Model.Variants ?? new List<VariantInput>();
+    string urlDanhSach = Url.Action("Index", "Products", new { area = "Admin" });
+}
+
+@section styles {
+    <link href="~/Content/admin/product.css?v=4" rel="stylesheet" />
+}
+
+@section headerActions {
+    <a href="@urlDanhSach" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Danh sách sản phẩm
+    </a>
+}
+
+@using (Html.BeginForm(
+    "Create",
+    "Products",
+    new
+    {
+        area = "Admin"
+    },
+    FormMethod.Post,
+    new
+    {
+        id = "productForm",
+        enctype = "multipart/form-data",
+        novalidate = "novalidate"
+    }))
+{
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="submitAction" id="submitAction" value="draft" />
+
+    <div class="pf-create-grid">
+        <main class="pf-create-main">
+
+            <section class="ad-card pf-card">
+                <div class="pf-card-heading">
+                    <div>
+                        <span class="pf-card-kicker">NỘI DUNG</span>
+                        <h2 class="ad-card-title">Thông tin chung</h2>
+                    </div>
+                    <span class="pf-required-note"><b>*</b> Bắt buộc</span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="ProductName">
+                        Tên sản phẩm <span class="text-danger">*</span>
+                    </label>
+                    @Html.TextBoxFor(m => m.ProductName, new
+                    {
+                        @class = "form-control",
+                        maxlength = 200,
+                        placeholder = "VD: iPhone 15 128GB"
+                    })
+                    @Html.ValidationMessageFor(
+                             m => m.ProductName,
+                             null,
+                             new
+                             {
+                                 @class = "pf-error"
+                             })
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="Brand">Thương hiệu</label>
+                    @Html.TextBoxFor(m => m.Brand, new
+                    {
+                        @class = "form-control",
+                        maxlength = 100,
+                        list = "brandList",
+                        placeholder = "VD: Apple"
+                    })
+
+                    <datalist id="brandList">
+                        @foreach (string brand in Model.Brands ?? new List<string>())
+                        {
+                            <option value="@brand"></option>
+                        }
+                    </datalist>
+
+                    @Html.ValidationMessageFor(
+                             m => m.Brand,
+                             null,
+                             new
+                             {
+                                 @class = "pf-error"
+                             })
+                </div>
+
+                <div>
+                    <label class="form-label" for="Description">Mô tả chi tiết</label>
+                    @Html.TextAreaFor(m => m.Description, 6, 20, new
+                    {
+                        @class = "form-control pf-description",
+                        placeholder = "Mô tả đặc điểm, công dụng và thông tin nổi bật của sản phẩm..."
+                    })
+                </div>
+            </section>
+
+            <section class="ad-card pf-card">
+                <div class="pf-card-heading">
+                    <div>
+                        <span class="pf-card-kicker">HÌNH ẢNH</span>
+                        <h2 class="ad-card-title">Hình ảnh sản phẩm</h2>
+                    </div>
+                    <span class="pf-card-caption">Ảnh rõ nét giúp khách dễ lựa chọn</span>
+                </div>
+
+                <label class="form-label" for="MainImage">Ảnh đại diện chính</label>
+
+                <div class="pf-main-wrap">
+                    <div class="pf-main-preview" id="mainPreview">
+                        <i class="bi bi-image"></i>
+                        <span>Xem trước</span>
+                    </div>
+
+                    <div class="pf-main-input">
+                        <input type="file"
+                               name="MainImage"
+                               id="MainImage"
+                               class="form-control"
+                               accept=".jpg,.jpeg,.png,.webp" />
+
+                        <div class="pf-hint-text">
+                            JPG, PNG hoặc WEBP · tối đa 5 MB
+                        </div>
+
+                        @Html.ValidationMessageFor(
+                                 m => m.MainImage,
+                                 null,
+                                 new
+                                 {
+                                     @class = "pf-error"
+                                 })
+                    </div>
+                </div>
+
+                <div class="pf-extra-heading">
+                    <div>
+                        <label class="form-label mb-0">Ảnh phụ</label>
+                        <span class="pf-card-caption">Tối đa 8 ảnh · có thể đổi thứ tự</span>
+                    </div>
+
+                    <button type="button"
+                            class="btn btn-outline-primary btn-sm"
+                            id="btnPickExtra">
+                        <i class="bi bi-plus-lg me-1"></i>Thêm ảnh
+                    </button>
+                </div>
+
+                <input type="file"
+                       id="extraPicker"
+                       accept=".jpg,.jpeg,.png,.webp"
+                       multiple
+                       hidden />
+
+                <input type="file"
+                       name="ExtraImages"
+                       id="ExtraImages"
+                       multiple
+                       hidden />
+
+                @Html.ValidationMessage(
+                         "ExtraImages",
+                         new
+                         {
+                             @class = "pf-error"
+                         })
+
+                <div class="pf-gallery-count" id="extraCount">0/8 ảnh</div>
+                <div class="pf-thumbs" id="extraThumbs"></div>
+            </section>
+
+            <section class="ad-card pf-card">
+                <div class="pf-card-heading">
+                    <div>
+                        <span class="pf-card-kicker">TÙY CHỌN</span>
+                        <h2 class="ad-card-title">Biến thể sản phẩm</h2>
+                    </div>
+
+                    <button type="button"
+                            class="btn btn-outline-primary btn-sm"
+                            id="btnAddVariant">
+                        <i class="bi bi-plus-lg me-1"></i>Thêm biến thể
+                    </button>
+                </div>
+
+                <p class="pf-card-caption pf-variant-caption">
+                    Tạo lựa chọn như màu sắc, dung lượng hoặc kích cỡ.
+                </p>
+
+                @Html.ValidationMessage(
+                         "Variants",
+                         new
+                         {
+                             @class = "pf-error"
+                         })
+
+                <div class="pf-alert" id="variantDuplicateWarning" hidden>
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <span>Tên biến thể bị trùng. Mỗi tên chỉ được dùng một lần.</span>
+                </div>
+
+                <div id="variantList">
+                    @for (int i = 0; i < dsBienThe.Count; i++)
+                    {
+                        @Html.Partial(
+                                 "_VariantRow",
+                                 dsBienThe[i],
+                                 new ViewDataDictionary { { "i", i.ToString() } })
+                    }
+                </div>
+
+                <div class="pf-empty" id="variantEmpty">
+                    Chưa có biến thể. Bấm “Thêm biến thể” nếu sản phẩm có nhiều lựa chọn.
+                </div>
+
+                <template id="variantTemplate">
+                    @Html.Partial(
+                             "_VariantRow",
+                             new VariantInput(),
+                             new ViewDataDictionary { { "i", "__i__" } })
+                </template>
+            </section>
+        </main>
+
+        <aside class="pf-create-side">
+            <section class="ad-card pf-card">
+                <div class="pf-card-heading">
+                    <div>
+                        <span class="pf-card-kicker">PHÂN LOẠI</span>
+                        <h2 class="ad-card-title">Danh mục &amp; trạng thái</h2>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="CategoryId">
+                        Danh mục <span class="text-danger">*</span>
+                    </label>
+
+                    <div class="pf-category-line">
+                        @Html.DropDownListFor(
+                                 m => m.CategoryId,
+                                 Model.Categories,
+                                 "-- Chọn danh mục --",
+                                 new
+                                 {
+                                     @class = "form-select"
+                                 })
+
+                        <a class="pf-add-category"
+                           href="@Url.Action("Create", "Categories", new { area = "Admin" })"
+                           title="Thêm danh mục">
+                            <i class="bi bi-plus-lg"></i>
+                        </a>
+                    </div>
+
+                    @Html.ValidationMessageFor(
+                             m => m.CategoryId,
+                             null,
+                             new
+                             {
+                                 @class = "pf-error"
+                             })
+                </div>
+
+                <div>
+                    <label class="form-label" for="Status">Trạng thái</label>
+                    @Html.DropDownListFor(
+                             m => m.Status,
+                             dsTrangThai,
+                             new
+                             {
+                                 @class = "form-select"
+                             })
+
+                    <div class="pf-hint-text">
+                        Có thể thay đổi trạng thái sau khi tạo.
+                    </div>
+                </div>
+            </section>
+
+            <section class="ad-card pf-card">
+                <div class="pf-card-heading">
+                    <div>
+                        <span class="pf-card-kicker">THIẾT LẬP</span>
+                        <h2 class="ad-card-title">Giá &amp; kho hàng</h2>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="Price">
+                        Giá bán (₫) <span class="text-danger">*</span>
+                    </label>
+                    @Html.TextBoxFor(m => m.Price, new
+                    {
+                        @class = "form-control",
+                        type = "number",
+                        min = 0,
+                        step = 1,
+                        required = "required",
+                        placeholder = "0"
+                    })
+                    @Html.ValidationMessageFor(
+                             m => m.Price,
+                             null,
+                             new
+                             {
+                                 @class = "pf-error"
+                             })
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="StockQuantity">
+                        Tồn kho <span class="text-danger">*</span>
+                    </label>
+                    @Html.TextBoxFor(m => m.StockQuantity, new
+                    {
+                        @class = "form-control",
+                        type = "number",
+                        min = 0,
+                        required = "required",
+                        placeholder = "0"
+                    })
+                    @Html.ValidationMessageFor(
+                             m => m.StockQuantity,
+                             null,
+                             new
+                             {
+                                 @class = "pf-error"
+                             })
+                </div>
+
+                <div>
+                    <label class="form-label" for="WeightGram">Khối lượng (gram)</label>
+                    @Html.TextBoxFor(m => m.WeightGram, new
+                    {
+                        @class = "form-control",
+                        type = "number",
+                        min = 0,
+                        placeholder = "VD: 171"
+                    })
+                    @Html.ValidationMessageFor(
+                             m => m.WeightGram,
+                             null,
+                             new
+                             {
+                                 @class = "pf-error"
+                             })
+                </div>
+
+                <div class="pf-hint d-none" id="autoHint">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Có biến thể: giá lấy mức thấp nhất, tồn kho là tổng tồn các biến thể.
+                </div>
+            </section>
+
+            <section class="ad-card pf-card pf-action-card">
+                <span class="pf-card-kicker">HOÀN TẤT</span>
+                <h2 class="ad-card-title">Lưu sản phẩm</h2>
+                <p class="pf-card-caption">
+                    Bạn có thể lưu nháp và hoàn thiện sau.
+                </p>
+
+                <button type="submit"
+                        value="publish"
+                        class="btn btn-primary w-100 pf-publish-btn"
+                        data-submit>
+                    <i class="bi bi-rocket-takeoff me-1"></i>Lưu &amp; Xuất bản
+                </button>
+
+                <button type="submit"
+                        value="draft"
+                        class="btn btn-outline-primary w-100 mt-2"
+                        data-submit>
+                    <i class="bi bi-save me-1"></i>Lưu nháp
+                </button>
+
+                <a href="@urlDanhSach"
+                   class="btn btn-link w-100 mt-1 pf-cancel-link">
+                    Hủy, quay lại danh sách
+                </a>
+            </section>
+        </aside>
+    </div>
+}
+
+@section scripts {
+    <script src="~/Scripts/admin/products/product-create.js?v=4"></script>
+}

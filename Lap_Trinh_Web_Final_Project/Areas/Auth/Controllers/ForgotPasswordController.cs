@@ -12,29 +12,33 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Auth.Controllers
 
         // ---------- Các hàm nhỏ dùng nội bộ ----------
 
-        // portal chỉ có 2 giá trị: "store" hoặc "admin"
-        private string ChuanHoaPortal(string portal)
+        // Portal do HOST của request quyết định (admin.localhost = admin, còn lại = store).
+        // KHÔNG nhận từ query/form: nếu cho client tự chọn thì ai cũng có thể
+        // đặt lại mật khẩu admin ngay từ host công khai của cửa hàng.
+        private string LayPortal()
         {
-            return portal == "admin" ? "admin" : "store";
+            return PortalResolver.TuHost(Request);
         }
 
         // Portal nào thì role đó trong bảng Accounts
         private string VaiTroCuaPortal(string portal)
         {
-            return portal == "admin" ? "admin" : "user";
-        }
-
-        // Portal đang lưu trong Session (mặc định store)
-        private string LayPortal()
-        {
-            return ChuanHoaPortal(Session["ForgotPortal"] as string);
+            return portal == PortalResolver.Admin ? "admin" : "user";
         }
 
         private void XoaPhienQuenMatKhau()
         {
             Session.Remove("ForgotAccountId");
             Session.Remove("ForgotVerified");
-            Session.Remove("ForgotPortal");
+        }
+
+        // Bỏ các thông báo toast còn treo để không rơi sang trang không liên quan
+        private void XoaThongBaoCu()
+        {
+            TempData.Remove("Success");
+            TempData.Remove("Error");
+            TempData.Remove("Warning");
+            TempData.Remove("Info");
         }
 
         // Lấy tài khoản đã xác minh OTP. Chưa xác minh thì trả về null.
@@ -54,19 +58,18 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Auth.Controllers
 
         // ---------- Bước 1: nhập email ----------
 
-        // GET /Auth/ForgotPassword/Email?portal=store
+        // GET /Auth/ForgotPassword/Email
         [HttpGet]
-        public ActionResult Email(string portal)
+        public ActionResult Email()
         {
-            ViewBag.Portal = ChuanHoaPortal(portal);
             return View();
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Email(string email, string portal)
+        public ActionResult Email(string email)
         {
-            portal = ChuanHoaPortal(portal);
+            string portal = LayPortal();
             email = (email ?? "").Trim().ToLowerInvariant();
 
             // Kiểm tra dữ liệu nhập
@@ -104,7 +107,6 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Auth.Controllers
 
             if (loi.Count > 0)
             {
-                ViewBag.Portal = portal;
                 ViewBag.Email = email;
                 ViewBag.Loi = loi;
                 return View();
@@ -114,9 +116,9 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Auth.Controllers
             XoaPhienQuenMatKhau();
             Session["ForgotAccountId"] = acc.AccountId;
             Session["ForgotVerified"] = false;
-            Session["ForgotPortal"] = portal;
 
-            TempData["ThanhCong"] = "Mã OTP đã được gửi đến email của bạn.";
+            // Key "Success" mới được _Flash.cshtml hiển thị thành toast
+            TempData["Success"] = "Mã OTP đã được gửi đến email của bạn.";
             return RedirectToAction("Index", "Otp", new { flow = "reset" });
         }
 
@@ -127,7 +129,7 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Auth.Controllers
         {
             if (LayTaiKhoanDaXacMinhOtp() == null)
             {
-                return RedirectToAction("Email", new { portal = LayPortal() });
+                return RedirectToAction("Email");
             }
             return View();
         }
@@ -139,7 +141,7 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Auth.Controllers
             Account acc = LayTaiKhoanDaXacMinhOtp();
             if (acc == null)
             {
-                return RedirectToAction("Email", new { portal = LayPortal() });
+                return RedirectToAction("Email");
             }
 
             List<string> loi = new List<string>();
@@ -165,8 +167,9 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Auth.Controllers
             // Băm mật khẩu bằng BCrypt rồi lưu
             accountService.DatMatKhau(acc.AccountId, BCrypt.Net.BCrypt.HashPassword(password));
 
-            // Nhớ portal để trang Success biết quay về đăng nhập nào, rồi xóa phiên
-            TempData["ResetPortal"] = LayPortal();
+            // Đánh dấu đã đổi xong để trang Success cho vào (F5 hoặc mở thẳng thì bị đưa về bước 1)
+            TempData["ResetDone"] = true;
+            XoaThongBaoCu();
             XoaPhienQuenMatKhau();
 
             return RedirectToAction("Success");
@@ -177,16 +180,16 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Auth.Controllers
         [HttpGet]
         public ActionResult Success()
         {
-            string portal = TempData["ResetPortal"] as string;
-
             // Mở thẳng trang này (hoặc F5) thì quay về bước 1
-            if (portal == null)
+            if (TempData["ResetDone"] == null)
             {
-                return RedirectToAction("Email", new { portal = "store" });
+                return RedirectToAction("Email");
             }
 
+            string portal = LayPortal();
+
             // Login của Store và AdminLogin của Admin nằm ở area khác nên phải ghi rõ area
-            ViewBag.LoginUrl = (portal == "admin")
+            ViewBag.LoginUrl = (portal == PortalResolver.Admin)
                 ? Url.Action("Index", "AdminLogin", new
                 {
                     area = "Admin"

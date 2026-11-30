@@ -1,0 +1,217 @@
+﻿@* =====================================================================
+    Areas/Admin/Views/Shared/_AdminLayout.cshtml
+    Khung chung cho mọi trang admin: sidebar + header + toast.
+    Mỗi view dùng:  Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    Có thể đặt trong view:  ViewBag.PageTitle, ViewBag.PageSubtitle, ViewBag.ActiveMenu
+    ===================================================================== *@
+@{
+    string pageTitle = ViewBag.PageTitle as string ?? "Tổng quan hệ thống";
+    string pageSubtitle = ViewBag.PageSubtitle as string ?? "Quản lý Website Bán hàng Online";
+    string activeMenu = ViewBag.ActiveMenu as string ?? "dashboard";
+
+    string adminEmail = Session["AdminEmail"] as string ?? "admin";
+    string adminInitial = adminEmail.Substring(0, 1).ToUpper();
+
+    string homeUrl = Url.Action("Index", "Home", new { area = "Admin" });
+    bool inProduct = activeMenu.StartsWith("product") || activeMenu.StartsWith("category");   // đang ở nhóm Quản lý sản phẩm -> mở sẵn menu con
+}
+<!DOCTYPE html>
+<html lang="vi" data-bs-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewBag.Title - Admin Center</title>
+
+    @* Đọc giao diện sáng/tối + trạng thái sidebar TRƯỚC khi vẽ trang, tránh bị nháy *@
+    <script>
+        (function () {
+            try {
+                var h = document.documentElement;
+                h.setAttribute('data-bs-theme', localStorage.getItem('adminTheme') || 'light');
+                if (localStorage.getItem('adminSidebar') === 'collapsed' && window.innerWidth >= 992) {
+                    h.classList.add('ad-collapsed');
+                }
+            } catch (e) { }
+        })();
+    </script>
+
+    <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="~/Content/admin/admin.css?v=1" rel="stylesheet" />
+    @RenderSection("styles", required: false)
+</head>
+<body class="ad-body">
+
+    @* ---------------- SIDEBAR ---------------- *@
+    <aside class="ad-sidebar" id="adSidebar">
+
+        <a class="ad-brand" href="@homeUrl">
+            <span class="ad-logo"><i class="bi bi-shop"></i></span>
+            <span class="ad-brand-text">
+                <strong>Admin Center</strong>
+                <small>Quản trị hệ thống</small>
+            </span>
+        </a>
+        <button type="button" class="ad-collapse-btn" id="adCollapseBtn" aria-label="Thu gọn menu">
+            <i class="bi bi-chevron-left"></i>
+        </button>
+
+        <nav class="ad-nav">
+            <div class="ad-nav-title">MENU CHÍNH</div>
+
+            @* Mục thường: thêm class "active" cho trang đang mở *@
+            <a href="@homeUrl" class="ad-link @(activeMenu == "dashboard" ? "active" : "")" data-tip="Tổng quan">
+                <i class="bi bi-grid-1x2 ad-ico"></i><span class="ad-label">Tổng quan</span>
+            </a>
+
+            @* Mục có dropdown: dùng Bootstrap collapse (href trỏ tới id của <ul>) *@
+            <a href="#subOrder" class="ad-link" data-bs-toggle="collapse" role="button" aria-expanded="false" data-tip="Đơn hàng">
+                <i class="bi bi-receipt ad-ico"></i><span class="ad-label">Đơn hàng</span>
+                <span class="ad-badge">27</span>
+                <i class="bi bi-chevron-down ad-chevron"></i>
+            </a>
+            <ul class="collapse ad-sub" id="subOrder">
+                <li><a href="#">Tất cả đơn hàng</a></li>
+                <li><a href="#">Chờ xác nhận</a></li>
+                <li><a href="#">Đang giao</a></li>
+                <li><a href="#">Đã hủy / trả hàng</a></li>
+            </ul>
+
+            <a href="#subProduct" class="ad-link @(inProduct ? "active" : "")" data-bs-toggle="collapse" role="button" aria-expanded="@(inProduct ? "true" : "false")" data-tip="Quản lý sản phẩm">
+                <i class="bi bi-phone ad-ico"></i><span class="ad-label">Quản lý sản phẩm</span>
+                <i class="bi bi-chevron-down ad-chevron"></i>
+            </a>
+            <ul class="collapse ad-sub @(inProduct ? "show" : "")" id="subProduct">
+                <li><a href="@Url.Action("Index", "Products", new { area = "Admin" })" class="@(activeMenu == "product" ? "active" : "")">Tất cả sản phẩm</a></li>
+                <li><a href="@Url.Action("Create", "Products", new { area = "Admin" })" class="@(activeMenu == "product-create" ? "active" : "")">Thêm sản phẩm</a></li>
+                <li><a href="@Url.Action("Index", "Categories", new { area = "Admin" })" class="@(activeMenu.StartsWith("category") ? "active" : "")">Danh mục</a></li>
+                <li><a href="#">Thương hiệu</a></li>
+                <li><a href="#">Tồn kho</a></li>
+            </ul>
+
+            <a href="#subAccount" class="ad-link" data-bs-toggle="collapse" role="button" aria-expanded="false" data-tip="Quản lý tài khoản">
+                <i class="bi bi-people ad-ico"></i><span class="ad-label">Quản lý tài khoản</span>
+                <i class="bi bi-chevron-down ad-chevron"></i>
+            </a>
+            <ul class="collapse ad-sub" id="subAccount">
+                <li><a href="#">Khách hàng</a></li>
+                <li><a href="#">Quản trị viên</a></li>
+            </ul>
+
+            <a href="#" class="ad-link" data-tip="Mã giảm giá">
+                <i class="bi bi-ticket-perforated ad-ico"></i><span class="ad-label">Mã giảm giá</span>
+            </a>
+
+            <a href="#" class="ad-link" data-tip="Hỗ trợ khách hàng">
+                <i class="bi bi-headset ad-ico"></i><span class="ad-label">Hỗ trợ khách hàng</span>
+                <span class="ad-badge">5</span>
+            </a>
+
+            <a href="#subReport" class="ad-link" data-bs-toggle="collapse" role="button" aria-expanded="false" data-tip="Báo cáo thống kê">
+                <i class="bi bi-bar-chart-line ad-ico"></i><span class="ad-label">Báo cáo</span>
+                <i class="bi bi-chevron-down ad-chevron"></i>
+            </a>
+            <ul class="collapse ad-sub" id="subReport">
+                <li><a href="#">Doanh thu</a></li>
+                <li><a href="#">Sản phẩm bán chạy</a></li>
+                <li><a href="#">Khách hàng mới</a></li>
+            </ul>
+        </nav>
+
+        <div class="ad-sb-footer">
+            <button type="button" class="ad-link" id="adThemeBtn" data-tip="Giao diện tối">
+                <i class="bi bi-moon-stars ad-ico"></i><span class="ad-label">Giao diện tối</span>
+                <span class="ad-switch"></span>
+            </button>
+
+            @* Đăng xuất: bắt buộc là form POST có AntiForgeryToken *@
+            @using (Html.BeginForm("Logout", "AdminLogin", new
+            {
+                area = "Admin"
+            }, FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <button type="submit" class="ad-link text-danger-link" data-tip="Đăng xuất">
+                    <i class="bi bi-box-arrow-right ad-ico"></i><span class="ad-label">Đăng xuất</span>
+                </button>
+            }
+            <div class="ad-version">Khu vực quản trị · v1.0</div>
+        </div>
+    </aside>
+    <div class="ad-backdrop" id="adBackdrop"></div>
+
+    @* ---------------- NỘI DUNG ---------------- *@
+    <div class="ad-main">
+        <header class="ad-header">
+            <button type="button" class="ad-menu-btn" id="adMenuBtn" aria-label="Mở menu">
+                <i class="bi bi-list"></i>
+            </button>
+
+            <div>
+                <h1 class="ad-page-title">@pageTitle</h1>
+                <p class="ad-page-sub">@pageSubtitle</p>
+            </div>
+
+            <div class="ms-auto d-flex align-items-center gap-2">
+                @* View nào cần nút riêng trên header thì khai báo: @section headerActions { ... } *@
+                @RenderSection("headerActions", required: false)
+                <div class="dropdown">
+                    <button type="button" class="ad-account" data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="ad-avatar">@adminInitial</span>
+                        <span class="ad-account-name">@adminEmail</span>
+                        <i class="bi bi-chevron-down small"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                        <li><span class="dropdown-item-text small text-muted">@adminEmail</span></li>
+                        <li><hr class="dropdown-divider" /></li>
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Hồ sơ của tôi</a></li>
+                        <li>
+                            @using (Html.BeginForm("Logout", "AdminLogin", new
+                            {
+                                area = "Admin"
+                            }, FormMethod.Post))
+                            {
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <i class="bi bi-box-arrow-right me-2"></i>Đăng xuất
+                                </button>
+                            }
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="ad-content">
+            @RenderBody()
+        </main>
+    </div>
+
+    @* ---------------- TOAST ---------------- *@
+    <div class="ad-toast-wrap" id="adToastWrap" aria-live="polite"></div>
+
+    @* Thông báo từ server: controller gán TempData["Success"|"Error"|"Warning"|"Info"] khi redirect,
+        hoặc ViewBag.SuccessMessage / ViewBag.ErrorMessage khi trả View(). JS sẽ đọc và hiện toast.
+        (Layout này tự hiện toast nên KHÔNG dùng thêm _Flash.cshtml để tránh hiện 2 lần.) *@
+    @foreach (var key in new[] { "Success", "Error", "Warning", "Info" })
+    {
+        string text = TempData[key] as string;
+        if (!string.IsNullOrEmpty(text))
+        {
+            <div data-flash hidden data-type="@key.ToLower()" data-message="@text"></div>
+        }
+    }
+    @if (!string.IsNullOrEmpty(ViewBag.SuccessMessage as string))
+    {
+        <div data-flash hidden data-type="success" data-message="@ViewBag.SuccessMessage"></div>
+    }
+    @if (!string.IsNullOrEmpty(ViewBag.ErrorMessage as string))
+    {
+        <div data-flash hidden data-type="error" data-message="@ViewBag.ErrorMessage"></div>
+    }
+
+    <script src="~/Scripts/bootstrap.bundle.min.js"></script>
+    <script src="~/Scripts/admin/admin.js?v=1"></script>
+    @RenderSection("scripts", required: false)
+</body>
+</html>

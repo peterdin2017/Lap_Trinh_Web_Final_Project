@@ -1,0 +1,158 @@
+﻿@using System.Linq
+@using Lap_Trinh_Web_Final_Project.Areas.Admin.ViewModels
+@model List<CategoryListItem>
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Danh mục";
+    ViewBag.PageTitle = "Danh mục sản phẩm";
+    ViewBag.PageSubtitle = "Quản lý nhóm sản phẩm hiển thị trên cửa hàng";
+    ViewBag.ActiveMenu = "category";
+    var categories = Model ?? new List<CategoryListItem>();
+    var roots = categories.Where(c => c.Cap == 0).OrderBy(c => c.CategoryName).ToList();
+    int rootCount = categories.Count(c => c.Cap == 0);
+    int childCount = categories.Count(c => c.Cap > 0);
+}
+
+@section styles {
+    <link href="~/Content/admin/category-admin.css?v=2" rel="stylesheet" />
+}
+
+@section headerActions {
+    <a href="@Url.Action("Create", "Categories", new { area = "Admin" })" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-lg me-1"></i>Thêm danh mục
+    </a>
+}
+
+<section class="ad-card cat-list-card">
+    <div class="cat-toolbar">
+        <label class="cat-search" for="catSearch">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input type="search" id="catSearch" class="form-control form-control-sm" placeholder="Tìm tên danh mục..." autocomplete="off" />
+        </label>
+        <select id="catType" class="form-select form-select-sm cat-filter" aria-label="Lọc loại danh mục">
+            <option value="all">Tất cả loại (@categories.Count)</option>
+            <option value="root">Danh mục cha (@rootCount)</option>
+            <option value="child">Danh mục con (@childCount)</option>
+        </select>
+        <select id="catParent" class="form-select form-select-sm cat-filter" aria-label="Lọc theo danh mục cha">
+            <option value="">Tất cả danh mục cha</option>
+            @foreach (var root in roots)
+            {
+                <option value="@root.CategoryName">@root.CategoryName</option>
+            }
+        </select>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table ad-table cat-table align-middle" id="categoryTable">
+            <thead>
+                <tr>
+                    <th class="cat-name-col">Tên danh mục</th>
+                    <th class="cat-parent-col">Danh mục cha</th>
+                    <th class="text-end cat-number-col">Danh mục con</th>
+                    <th class="text-end cat-number-col">Sản phẩm</th>
+                    <th class="text-end cat-date-col">Ngày tạo</th>
+                    <th class="text-end cat-actions-col">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var category in categories)
+                {
+                    string parentName = category.ParentName ?? string.Empty;
+                    string searchText = ((category.CategoryName ?? string.Empty) + " " + parentName).ToLowerInvariant();
+                    <tr data-level="@(category.Cap == 0 ? "root" : "child")"
+                        data-name="@searchText"
+                        data-category="@category.CategoryName"
+                        data-parent="@parentName">
+                        <td>
+                            @if (category.Cap == 0)
+                            {
+                                <span class="cat-root"><i class="bi bi-folder2 me-2"></i>@category.CategoryName</span>
+                            }
+                            else
+                            {
+                                <span class="cat-child"><i class="bi bi-arrow-return-right me-2"></i>@category.CategoryName</span>
+                            }
+                        </td>
+                        <td>@(string.IsNullOrWhiteSpace(category.ParentName) ? "—" : category.ParentName)</td>
+                        <td class="text-end">@category.SoDanhMucCon</td>
+                        <td class="text-end">@category.SoSanPham</td>
+                        <td class="text-end cat-date">@(category.CreatedAt.HasValue ? category.CreatedAt.Value.ToString("dd/MM/yyyy HH:mm") : "—")</td>
+                        <td>
+                            <div class="cat-actions">
+                                <a href="@Url.Action("Edit", "Categories", new { area = "Admin", id = category.CategoryId })"
+                                   class="btn cat-action-btn cat-edit-btn" title="Sửa danh mục">
+                                    <i class="bi bi-pencil-square"></i><span>Sửa</span>
+                                </a>
+                                @using (Html.BeginForm("Delete", "Categories", new
+                                {
+                                    area = "Admin",
+                                    id = category.CategoryId
+                                }, FormMethod.Post, new
+                                {
+                                    @class = "cat-delete-form",
+                                    data_confirm = "Bạn có chắc muốn xóa danh mục này? Nếu danh mục có danh mục con hoặc sản phẩm, hệ thống sẽ không xóa."
+                                }))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn cat-action-btn cat-delete-btn" title="Xóa danh mục">
+                                        <i class="bi bi-trash3"></i><span>Xóa</span>
+                                    </button>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+                <tr id="catNoResult" hidden>
+                    <td colspan="6" class="cat-empty">Không tìm thấy danh mục phù hợp.</td>
+                </tr>
+                @if (categories.Count == 0)
+                {
+                    <tr>
+                        <td colspan="6" class="cat-empty">Chưa có danh mục nào. Bấm “Thêm danh mục” để tạo danh mục đầu tiên.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="cat-list-footer">Đang hiển thị <strong id="catShown">@categories.Count</strong> / @categories.Count danh mục</div>
+</section>
+
+@section scripts {
+    <script>(function () {
+            var search = document.getElementById('catSearch');
+            var type = document.getElementById('catType');
+            var parent = document.getElementById('catParent');
+            var rows = Array.prototype.slice.call(document.querySelectorAll('#categoryTable tbody tr[data-level]'));
+            var noResult = document.getElementById('catNoResult');
+            var shown = document.getElementById('catShown');
+
+            function filter() {
+                var q = (search.value || '').trim().toLocaleLowerCase();
+                var selectedType = type.value;
+                var selectedParent = (parent.value || '').toLocaleLowerCase();
+                var count = 0;
+
+                rows.forEach(function (row) {
+                    var matches = (!q || (row.dataset.name || '').indexOf(q) >= 0)
+                        && (selectedType === 'all' || row.dataset.level === selectedType)
+                        && (!selectedParent || row.dataset.category.toLocaleLowerCase() === selectedParent || row.dataset.parent.toLocaleLowerCase() === selectedParent);
+                    row.hidden = !matches;
+                    if (matches) count++;
+                });
+
+                noResult.hidden = count > 0 || rows.length === 0;
+                shown.textContent = count;
+            }
+
+            search.addEventListener('input', filter);
+            type.addEventListener('change', filter);
+            parent.addEventListener('change', filter);
+
+            document.querySelectorAll('.cat-delete-form').forEach(function (form) {
+                form.addEventListener('submit', function (event) {
+                    if (!window.confirm(form.dataset.confirm)) event.preventDefault();
+                });
+            });
+        })();</script>
+}

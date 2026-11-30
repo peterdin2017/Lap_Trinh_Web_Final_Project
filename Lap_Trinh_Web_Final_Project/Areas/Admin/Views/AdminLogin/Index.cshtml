@@ -1,0 +1,53 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Đăng nhập quản trị</title>
+    <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/Content/store/flash.css" rel="stylesheet" />
+    <link href="~/Content/store/auth/login.css?v=3" rel="stylesheet" />
+</head>
+<body class="login-body">
+
+    @* Toast thông báo (đọc ViewBag.ErrorMessage) *@
+    @Html.Partial("~/Views/Shared/_Flash.cshtml")
+
+    <div class="container" style="max-width:420px; margin-top:80px;">
+        <h3 class="text-center mb-4">Đăng nhập quản trị</h3>
+
+        @using (Html.BeginForm("Index", "AdminLogin", new
+        {
+            area = "Admin"
+        }, FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+
+            <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input type="email" name="email" class="form-control" required autofocus />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Mật khẩu</label>
+                <input type="password" name="password" class="form-control" required />
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Đăng nhập</button>
+        }
+
+        <div class="text-center mt-3">
+            <a href="@Url.Action("Email", "ForgotPassword", new { area = "Auth" })">
+                Quên mật khẩu?
+            </a>
+        </div>
+    </div>
+
+    <script src="~/Scripts/jquery-3.7.0.min.js"></script>
+    <script src="~/Scripts/bootstrap.bundle.min.js"></script>
+    <script src="~/Scripts/store/flash.js"></script>
+</body>
+</html>

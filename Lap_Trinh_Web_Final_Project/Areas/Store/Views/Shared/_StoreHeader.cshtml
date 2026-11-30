@@ -1,41 +1,217 @@
-﻿<header class="store-header">
+﻿@using Lap_Trinh_Web_Final_Project.Services
+
+@{
+    bool daDangNhap = Session["AccountId"] != null;
+
+    string ten = ((Session["AccountName"] as string)
+        ?? (Session["AccountEmail"] as string)
+        ?? "").Trim();
+
+    string chuCai = "?";
+
+    if (ten.Length > 0)
+    {
+        string[] cacTu = ten.Split(
+            new[] { ' ' },
+            StringSplitOptions.RemoveEmptyEntries);
+
+        string tuCuoi = cacTu.Length > 0 ? cacTu[cacTu.Length - 1] : ten;
+
+        chuCai = new System.Globalization.StringInfo(tuCuoi)
+            .SubstringByTextElements(0, 1)
+            .ToUpperInvariant();
+    }
+
+    string avatar = ((Session["AccountAvatar"] as string) ?? "").Trim();
+    string avatarUrl = null;
+
+    if (avatar.Length > 0)
+    {
+        bool laLinkNgoai =
+            avatar.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+            || avatar.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
+
+        avatarUrl = laLinkNgoai
+            ? avatar
+            : Url.Content("~/" + avatar.TrimStart('~', '/'));
+    }
+
+    int soThongBao = 0;
+    int soSanPhamTrongGio = 0;
+
+    try
+    {
+        var cartService = new CartService();
+        object sessionUserId = Session["UserId"];
+
+        if (daDangNhap && sessionUserId != null)
+        {
+            long userId = Convert.ToInt64(sessionUserId);
+            soSanPhamTrongGio = cartService.GetUserTotalItems(userId);
+        }
+        else
+        {
+            soSanPhamTrongGio = cartService.GetGuestTotalItems(
+                Session["GUEST_CART"] as string);
+        }
+    }
+    catch (Exception ex)
+    {
+        // Không để lỗi lấy badge làm hỏng toàn bộ header.
+        System.Diagnostics.Trace.TraceError(ex.ToString());
+        soSanPhamTrongGio = 0;
+    }
+}
+
+<header class="store-header">
     <div class="store-header__utility">
         <div class="container store-header__utility-inner">
-            <a class="store-header__utility-link" href="#store-support">Trung tâm hỗ trợ</a>
-            <span class="store-header__utility-separator" aria-hidden="true"></span>
-            <a class="store-header__utility-link" href="@Url.Action("Index", "Register", new { area = "Store" })">Tạo tài khoản</a>
+            <a class="store-header__utility-link" href="#store-support">
+                <i class="bi bi-question-circle" aria-hidden="true"></i>
+                <span>Hỗ trợ</span>
+            </a>
+
+            @if (daDangNhap)
+            {
+                <a class="store-header__utility-link store-header__notification"
+                   href="#"
+                   aria-label="Thông báo@(soThongBao > 0 ? ", " + soThongBao + " chưa đọc" : "")">
+                    <i class="bi bi-bell" aria-hidden="true"></i>
+                    <span>Thông báo</span>
+
+                    @if (soThongBao > 0)
+                    {
+                        <span class="store-header__badge">
+                            @(soThongBao > 99 ? "99+" : soThongBao.ToString())
+                        </span>
+                    }
+                </a>
+
+                <div class="dropdown store-header__account-dropdown">
+                    <button type="button"
+                            class="store-header__profile dropdown-toggle"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false">
+                        <span class="store-avatar" aria-hidden="true">
+                            <span class="store-avatar__letter">@chuCai</span>
+
+                            @if (avatarUrl != null)
+                            {
+                                <img src="@avatarUrl"
+                                     alt=""
+                                     referrerpolicy="no-referrer"
+                                     onerror="this.remove()" />
+                            }
+                        </span>
+
+                        <span class="store-header__profile-name">@ten</span>
+                    </button>
+
+                    <ul class="dropdown-menu dropdown-menu-end store-header__dropdown">
+                        <li>
+                            <a class="dropdown-item" href="#">
+                                <i class="bi bi-person me-2" aria-hidden="true"></i>
+                                Hồ sơ của tôi
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item" href="#">
+                                <i class="bi bi-receipt me-2" aria-hidden="true"></i>
+                                Đơn hàng của tôi
+                            </a>
+                        </li>
+
+                        <li><hr class="dropdown-divider" /></li>
+
+                        <li>
+                            @using (Html.BeginForm(
+                                "Logout",
+                                "Login",
+                                new
+                                {
+                                    area = "Store"
+                                },
+                                FormMethod.Post))
+                            {
+                                @Html.AntiForgeryToken()
+
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>
+                                    Đăng xuất
+                                </button>
+                            }
+                        </li>
+                    </ul>
+                </div>
+            }
+            else
+            {
+                <a class="store-header__utility-link"
+                   href="@Url.Action("Index", "Login", new { area = "Store" })">
+                    <i class="bi bi-person-circle" aria-hidden="true"></i>
+                    <span>Đăng nhập</span>
+                </a>
+            }
         </div>
     </div>
 
     <div class="container">
         <div class="store-header__main">
-            <a class="store-brand" href="@Url.Content("~/")" aria-label="Website Bán hàng Online - Trang chủ">
+            <a class="store-brand"
+               href="@Url.Content("~/")"
+               aria-label="Website Bán hàng Online - Trang chủ">
                 <span class="store-brand__icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" focusable="false"><path d="M3 10.5 4.5 4h15l1.5 6.5M4 10v10h16V10M8 20v-6h8v6M3 10.5c0 1.4 1 2.5 2.3 2.5S8 11.9 8 10.5c0 1.4 1 2.5 2.3 2.5s2.4-1.1 2.4-2.5c0 1.4 1 2.5 2.3 2.5s2.3-1.1 2.3-2.5c0 1.4 1 2.5 2.4 2.5s2.3-1.1 2.3-2.5" /></svg>
+                    <svg viewBox="0 0 24 24" focusable="false">
+                        <path d="M3 10.5 4.5 4h15l1.5 6.5M4 10v10h16V10M8 20v-6h8v6M3 10.5c0 1.4 1 2.5 2.3 2.5S8 11.9 8 10.5c0 1.4 1 2.5 2.3 2.5s2.4-1.1 2.4-2.5c0 1.4 1 2.5 2.3 2.5s2.3-1.1 2.3-2.5c0 1.4 1 2.5 2.4 2.5s2.3-1.1 2.3-2.5" />
+                    </svg>
                 </span>
+
                 <span class="store-brand__name">Website Bán hàng Online</span>
             </a>
 
-            <form class="store-search" action="@Url.Action("Index", "Products", new { area = "Store" })" method="get" role="search">
-                <label class="visually-hidden" for="store-search-input">Tìm kiếm sản phẩm</label>
-                <input id="store-search-input" name="q" type="search" maxlength="100" placeholder="Tìm kiếm sản phẩm..." autocomplete="off" />
+            <form class="store-search"
+                  action="@Url.Action("Index", "Home", new { area = "Store" })"
+                  method="get"
+                  role="search">
+                <label class="visually-hidden" for="store-search-input">
+                    Tìm kiếm sản phẩm
+                </label>
+
+                <input id="store-search-input"
+                       name="q"
+                       type="search"
+                       maxlength="100"
+                       value="@Request.QueryString["q"]"
+                       placeholder="Tìm kiếm sản phẩm..."
+                       autocomplete="off" />
+
                 <button type="submit" aria-label="Tìm kiếm">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="10.8" cy="10.8" r="6.8" />
+                        <path d="m16 16 5 5" />
+                    </svg>
                 </button>
             </form>
 
-            <a class="store-header__account" href="@Url.Action("Index", "Register", new { area = "Store" })">
-                <span class="store-header__account-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5" /><path d="M5 20c.5-3.4 3.2-5.5 7-5.5s6.5 2.1 7 5.5" /></svg>
-                </span>
-                <span class="store-header__account-label">Tài khoản</span>
-            </a>
-
-            <a class="store-header__cart" href="#store-cart" aria-label="Giỏ hàng">
+            <a class="store-header__cart"
+               href="@Url.Action("Index", "Cart", new { area = "Store" })"
+               aria-label="Giỏ hàng, @soSanPhamTrongGio sản phẩm">
                 <span class="store-header__cart-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.3a2 2 0 0 0 1.9-1.5L21 8H6" /><circle cx="10" cy="20" r="1.2" /><circle cx="18" cy="20" r="1.2" /></svg>
+                    <svg viewBox="0 0 24 24">
+                        <path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.3a2 2 0 0 0 1.9-1.5L21 8H6" />
+                        <circle cx="10" cy="20" r="1.2" />
+                        <circle cx="18" cy="20" r="1.2" />
+                    </svg>
                 </span>
+
                 <span class="store-header__cart-label">Giỏ hàng</span>
+
+                <span class="store-header__cart-count"
+                      data-cart-count
+                      hidden="@(soSanPhamTrongGio <= 0 ? "hidden" : null)">
+                    @soSanPhamTrongGio
+                </span>
             </a>
         </div>
 

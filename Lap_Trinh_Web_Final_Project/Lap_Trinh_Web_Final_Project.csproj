@@ -55,13 +55,32 @@
     <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
       <HintPath>..\packages\EntityFramework.6.5.2\lib\net45\EntityFramework.SqlServer.dll</HintPath>
     </Reference>
+    <Reference Include="Google.Apis, Version=1.78.0.0, Culture=neutral, PublicKeyToken=4b01fa6e34db77ab, processorArchitecture=MSIL">
+      <HintPath>..\packages\Google.Apis.1.78.0\lib\net462\Google.Apis.dll</HintPath>
+    </Reference>
+    <Reference Include="Google.Apis.Auth, Version=1.78.0.0, Culture=neutral, PublicKeyToken=4b01fa6e34db77ab, processorArchitecture=MSIL">
+      <HintPath>..\packages\Google.Apis.Auth.1.78.0\lib\net462\Google.Apis.Auth.dll</HintPath>
+    </Reference>
+    <Reference Include="Google.Apis.Core, Version=1.78.0.0, Culture=neutral, PublicKeyToken=4b01fa6e34db77ab, processorArchitecture=MSIL">
+      <HintPath>..\packages\Google.Apis.Core.1.78.0\lib\net462\Google.Apis.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Magick.NET-Q8-AnyCPU, Version=15.1.0.0, Culture=neutral, PublicKeyToken=2004825badfa91ec, processorArchitecture=MSIL">
+      <HintPath>..\packages\Magick.NET-Q8-AnyCPU.15.1.1\lib\netstandard20\Magick.NET-Q8-AnyCPU.dll</HintPath>
+    </Reference>
+    <Reference Include="Magick.NET.Core, Version=15.1.0.0, Culture=neutral, PublicKeyToken=2004825badfa91ec, processorArchitecture=MSIL">
+      <HintPath>..\packages\Magick.NET.Core.15.1.1\lib\netstandard20\Magick.NET.Core.dll</HintPath>
+    </Reference>
     <Reference Include="Microsoft.CSharp" />
+    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.13.0.4\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Buffers, Version=4.0.5.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Buffers.4.6.1\lib\net462\System.Buffers.dll</HintPath>
     </Reference>
     <Reference Include="System.Data" />
     <Reference Include="System.Drawing" />
+    <Reference Include="System.Management" />
     <Reference Include="System.Memory, Version=4.0.5.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Memory.4.6.3\lib\net462\System.Memory.dll</HintPath>
     </Reference>
@@ -124,9 +143,6 @@
       <Private>True</Private>
       <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.9\lib\net45\System.Web.WebPages.Razor.dll</HintPath>
     </Reference>
-    <Reference Include="Newtonsoft.Json">
-      <HintPath>..\packages\Newtonsoft.Json.13.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
-    </Reference>
     <Reference Include="WebGrease">
       <Private>True</Private>
       <HintPath>..\packages\WebGrease.1.6.0\lib\WebGrease.dll</HintPath>
@@ -147,16 +163,40 @@
     <Compile Include="App_Start\HostNameConstraint.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />
     <Compile Include="Areas\Admin\AdminAreaRegistration.cs" />
+    <Compile Include="Areas\Admin\AdminAuthorizeAttribute.cs" />
+    <Compile Include="Areas\Admin\Controllers\AdminLoginController.cs" />
+    <Compile Include="Areas\Admin\Controllers\CategoriesController.cs" />
+    <Compile Include="Areas\Admin\Controllers\HomeController.cs" />
+    <Compile Include="Areas\Admin\Controllers\ProductsController.cs" />
+    <Compile Include="Areas\Admin\ViewModels\CategoryEditViewModel.cs" />
+    <Compile Include="Areas\Admin\ViewModels\CategoryViewModels.cs" />
+    <Compile Include="Areas\Admin\ViewModels\ProductEditViewModel.cs" />
+    <Compile Include="Areas\Admin\ViewModels\ProductListItem.cs" />
+    <Compile Include="Areas\Admin\ViewModels\ProductVariantEditInput.cs" />
+    <Compile Include="Areas\Admin\ViewModels\ProductViewModels.cs" />
     <Compile Include="Areas\Auth\AuthAreaRegistration.cs" />
     <Compile Include="Areas\Auth\Controllers\ForgotPasswordController.cs" />
     <Compile Include="Areas\Auth\Controllers\OtpController.cs" />
+    <Compile Include="Areas\Store\Controllers\CartController.cs" />
     <Compile Include="Areas\Store\Controllers\HomeController.cs" />
-    <Compile Include="Areas\Store\Controllers\RegisterController.cs" />
+    <Compile Include="Areas\Store\Controllers\Auth\LoginController.cs" />
+    <Compile Include="Areas\Store\Controllers\Auth\RegisterController.cs" />
     <Compile Include="Areas\Store\StoreAreaRegistration.cs" />
+    <Compile Include="Areas\Store\ViewModels\GuestCartItem.cs" />
+    <Compile Include="Areas\Store\ViewModels\ProductDetailViewModel.cs" />
+    <Compile Include="Areas\Store\ViewModels\StoreCartLineViewModel.cs" />
+    <Compile Include="Areas\Store\ViewModels\StoreCartViewModels.cs" />
+    <Compile Include="Areas\Store\ViewModels\StoreHomeViewModel.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
     <Compile Include="Models\Account.cs">
+      <DependentUpon>Lap_Trinh_Web_Final_Project.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\CartItem.cs">
+      <DependentUpon>Lap_Trinh_Web_Final_Project.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\Category.cs">
       <DependentUpon>Lap_Trinh_Web_Final_Project.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\Lap_Trinh_Web_Final_Project.Context.cs">
@@ -174,7 +214,25 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>Lap_Trinh_Web_Final_Project.edmx</DependentUpon>
     </Compile>
+    <Compile Include="Models\Order.cs">
+      <DependentUpon>Lap_Trinh_Web_Final_Project.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\OrderDetail.cs">
+      <DependentUpon>Lap_Trinh_Web_Final_Project.tt</DependentUpon>
+    </Compile>
     <Compile Include="Models\Otp.cs">
+      <DependentUpon>Lap_Trinh_Web_Final_Project.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\Product.cs">
+      <DependentUpon>Lap_Trinh_Web_Final_Project.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\ProductImage.cs">
+      <DependentUpon>Lap_Trinh_Web_Final_Project.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\ProductVariant.cs">
+      <DependentUpon>Lap_Trinh_Web_Final_Project.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\sysdiagram.cs">
       <DependentUpon>Lap_Trinh_Web_Final_Project.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\User.cs">
@@ -182,13 +240,23 @@
     </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Services\AccountService.cs" />
+    <Compile Include="Services\CartService.cs" />
+    <Compile Include="Services\CategoryService.cs" />
     <Compile Include="Services\EmailService.cs" />
+    <Compile Include="Services\GoogleAccountService.cs" />
+    <Compile Include="Services\ImageService.cs" />
     <Compile Include="Services\KiemTra.cs" />
     <Compile Include="Services\OtpService.cs" />
+    <Compile Include="Services\ProductService.cs" />
+    <Compile Include="Services\StoreCartProductInfo.cs" />
+    <Compile Include="Services\StoreProductService.cs" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Areas\Store\Controllers\RegisterController.cs" />
+    <Content Include="Content\admin\admin.css" />
+    <Content Include="Content\admin\category-admin.css" />
+    <Content Include="Content\admin\product.css" />
     <Content Include="Content\auth\auth.css" />
+    <Content Include="Content\store\auth\login.css" />
     <Content Include="Content\bootstrap-grid.css" />
     <Content Include="Content\bootstrap-grid.min.css" />
     <Content Include="Content\bootstrap-grid.rtl.css" />
@@ -205,9 +273,12 @@
     <Content Include="Content\bootstrap.min.css" />
     <Content Include="Content\bootstrap.rtl.css" />
     <Content Include="Content\bootstrap.rtl.min.css" />
+    <Content Include="Content\store\auth\register.css" />
+    <Content Include="Content\store\cart\cart.css" />
+    <Content Include="Content\store\flash.css" />
+    <Content Include="Content\store\product\product-detail.css" />
     <Content Include="favicon.ico" />
     <Content Include="Global.asax" />
-    <Content Include="Content\Site.css" />
     <Content Include="Content\store\layout.css" />
     <Content Include="Content\store\header.css" />
     <Content Include="Content\store\footer.css" />
@@ -222,7 +293,12 @@
       <DependentUpon>Lap_Trinh_Web_Final_Project.edmx</DependentUpon>
       <LastGenOutput>Lap_Trinh_Web_Final_Project.cs</LastGenOutput>
     </Content>
+    <Content Include="Scripts\admin\admin.js" />
+    <Content Include="Scripts\admin\dashboard.js" />
+    <Content Include="Scripts\admin\products\product-create.js" />
+    <Content Include="Scripts\auth\otp-timer.js" />
     <Content Include="Scripts\auth\otp.js" />
+    <Content Include="Scripts\auth\password-toggle.js" />
     <Content Include="Scripts\bootstrap.bundle.js" />
     <Content Include="Scripts\bootstrap.bundle.min.js" />
     <Content Include="Scripts\bootstrap.esm.js" />
@@ -240,7 +316,6 @@
       <DependentUpon>Lap_Trinh_Web_Final_Project.edmx</DependentUpon>
     </Content>
     <Content Include="Areas\Auth\Views\_ViewStart.cshtml" />
-    <Content Include="Areas\Auth\Views\Shared\_Layout.cshtml" />
     <Content Include="Areas\Auth\Views\Shared\_OtpForm.cshtml" />
     <Content Include="Areas\Auth\Views\Otp\Index.cshtml" />
     <Content Include="Areas\Auth\Views\Shared\_AuthStepsLayout.cshtml" />
@@ -252,12 +327,24 @@
     <Content Include="Areas\Store\Views\Register\Success.cshtml" />
     <Content Include="Areas\Store\Views\_ViewStart.cshtml" />
     <Content Include="Areas\Store\Views\Shared\_Layout.cshtml" />
-    <Content Include="Areas\Store\Views\Register\Index.cshtml" />
-    <Content Include="Areas\Store\Views\Register\Password.cshtml" />
-    <Content Include="Areas\Store\Views\Register\Success.cshtml" />
     <Content Include="Areas\Store\Views\Home\Index.cshtml" />
     <Content Include="Areas\Store\Views\Shared\_StoreHeader.cshtml" />
     <Content Include="Areas\Store\Views\Shared\_StoreFooter.cshtml" />
+    <Content Include="Areas\Store\Views\Login\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\_ViewStart.cshtml" />
+    <Content Include="Areas\Admin\Views\Home\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\AdminLogin\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\Shared\_AdminLayout.cshtml" />
+    <Content Include="Areas\Admin\Views\Products\Create.cshtml" />
+    <Content Include="Areas\Admin\Views\Products\Edit.cshtml" />
+    <Content Include="Areas\Admin\Views\Categories\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\Categories\Create.cshtml" />
+    <Content Include="Areas\Admin\Views\Products\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\Products\_VariantRow.cshtml" />
+    <Content Include="Areas\Admin\Views\Categories\Edit.cshtml" />
+    <Content Include="Areas\Store\Views\Home\Details.cshtml" />
+    <Content Include="Areas\Store\Views\Cart\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\Products\_EditVariantRow.cshtml" />
     <None Include="Scripts\jquery-3.7.0.intellisense.js" />
     <Content Include="Scripts\jquery-3.7.0.js" />
     <Content Include="Scripts\jquery-3.7.0.min.js" />
@@ -269,6 +356,9 @@
     <Content Include="Scripts\jquery.validate.unobtrusive.js" />
     <Content Include="Scripts\jquery.validate.unobtrusive.min.js" />
     <Content Include="Scripts\modernizr-2.8.3.js" />
+    <Content Include="Scripts\store\cart\cart.js" />
+    <Content Include="Scripts\store\flash.js" />
+    <Content Include="Scripts\store\product\product-detail.js" />
     <Content Include="Web.config" />
     <Content Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
@@ -278,14 +368,10 @@
     </Content>
     <Content Include="Views\Web.config" />
     <Content Include="Views\Shared\Error.cshtml" />
-    <Content Include="Views\Shared\_Layout.cshtml" />
-    <Content Include="Views\_ViewStart.cshtml" />
-    <Content Include="Views\Shared\_Alert.cshtml" />
+    <Content Include="Views\Shared\_Flash.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
-    <Folder Include="Areas\Admin\Controllers\" />
-    <Folder Include="Areas\Admin\Views\Shared\" />
     <Folder Include="Controllers\" />
   </ItemGroup>
   <ItemGroup>
@@ -335,7 +421,7 @@
           <AutoAssignPort>True</AutoAssignPort>
           <DevelopmentServerPort>50246</DevelopmentServerPort>
           <DevelopmentServerVPath>/</DevelopmentServerVPath>
-          <IISUrl>https://localhost:44358/</IISUrl>
+          <IISUrl>http://localhost:50246/</IISUrl>
           <NTLMAuthentication>False</NTLMAuthentication>
           <UseCustomServer>False</UseCustomServer>
           <CustomServerUrl>
@@ -352,8 +438,10 @@
     <Error Condition="!Exists('..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props'))" />
     <Error Condition="!Exists('..\packages\EntityFramework.6.5.2\build\EntityFramework.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\EntityFramework.6.5.2\build\EntityFramework.props'))" />
     <Error Condition="!Exists('..\packages\EntityFramework.6.5.2\build\EntityFramework.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\EntityFramework.6.5.2\build\EntityFramework.targets'))" />
+    <Error Condition="!Exists('..\packages\Magick.NET-Q8-AnyCPU.15.1.1\build\netstandard20\Magick.NET-Q8-AnyCPU.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Magick.NET-Q8-AnyCPU.15.1.1\build\netstandard20\Magick.NET-Q8-AnyCPU.targets'))" />
   </Target>
   <Import Project="..\packages\EntityFramework.6.5.2\build\EntityFramework.targets" Condition="Exists('..\packages\EntityFramework.6.5.2\build\EntityFramework.targets')" />
+  <Import Project="..\packages\Magick.NET-Q8-AnyCPU.15.1.1\build\netstandard20\Magick.NET-Q8-AnyCPU.targets" Condition="Exists('..\packages\Magick.NET-Q8-AnyCPU.15.1.1\build\netstandard20\Magick.NET-Q8-AnyCPU.targets')" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it.
        Other similar extension points exist, see Microsoft.Common.targets.
   <Target Name="BeforeBuild">

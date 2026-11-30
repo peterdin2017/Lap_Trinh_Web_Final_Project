@@ -1,0 +1,303 @@
+﻿@using System
+@using System.Globalization
+@using Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels
+@model StoreCartViewModel
+
+@{
+    ViewBag.Title = "Giỏ hàng";
+    ViewBag.ActiveMenu = "cart";
+
+    var vi = new CultureInfo("vi-VN");
+    var items = Model == null ? null : Model.Items;
+    var isAuthenticated = Session["AccountId"] != null;
+}
+
+@section styles {
+    <link rel="stylesheet"
+          href="@Url.Content("~/Content/store/home.css?v=6")" />
+    <link rel="stylesheet"
+          href="@Url.Content("~/Content/store/cart/cart.css?v=2")" />
+}
+
+<section class="store-cart"
+         data-cart-root
+         data-user-authenticated="@(isAuthenticated ? "true" : "false")"
+         data-sync-url="@Url.Action("SyncGuestCart", "Cart", new { area = "Store" })"
+         data-checkout-url="@Url.Action("Index", "Checkout", new { area = "Store" })">
+
+    @using (Html.BeginForm(
+        "SyncGuestCart",
+        "Cart",
+        new
+        {
+            area = "Store"
+        },
+        FormMethod.Post,
+        new
+        {
+            data_cart_sync_form = "true",
+            @class = "store-cart__sync-form"
+        }))
+    {
+        @Html.AntiForgeryToken()
+    }
+
+    <header class="store-cart__heading">
+        <div>
+            <span class="store-cart__eyebrow">MUA SẮM / ĐƠN HÀNG CỦA BẠN</span>
+            <h1>Giỏ hàng của bạn</h1>
+            <p>Kiểm tra sản phẩm và số lượng trước khi thanh toán.</p>
+        </div>
+
+        <a class="store-cart__continue"
+           href="@Url.Action("Index", "Home", new { area = "Store" })">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+            Tiếp tục mua sắm
+        </a>
+    </header>
+
+    @if (items == null || items.Count == 0)
+    {
+        <div class="store-cart__empty-card">
+            <div class="store-cart__empty-icon">
+                <i class="bi bi-cart3" aria-hidden="true"></i>
+            </div>
+            <h2>Giỏ hàng của bạn đang trống</h2>
+            <p>Hãy khám phá sản phẩm và chọn món bạn yêu thích.</p>
+            <a class="store-cart__checkout"
+               href="@Url.Action("Index", "Home", new { area = "Store" })">
+                Khám phá sản phẩm ngay
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="store-cart__layout">
+            <div class="store-cart__list-column">
+                <div class="store-cart__selection-bar">
+                    <label class="store-cart__select-all">
+                        <input type="checkbox" data-select-all checked />
+                        <span data-select-all-label>
+                            Chọn tất cả
+                        </span>
+                    </label>
+
+                    <button type="button"
+                            class="store-cart__remove-selected"
+                            data-remove-selected
+                            disabled>
+                        <i class="bi bi-trash3" aria-hidden="true"></i>
+                        Xóa mục đã chọn
+                    </button>
+                </div>
+
+                <div class="store-cart__items" data-cart-items>
+                    @foreach (var item in items)
+                    {
+                        var maxStock = Math.Max(1, item.AvailableStock);
+                        var detailsUrl = Url.Action(
+                            "Details",
+                            "Home",
+                            new
+                            {
+                                area = "Store",
+                                id = item.ProductId
+                            });
+
+                        <article class="store-cart__item"
+                                 data-cart-row
+                                 data-product-id="@item.ProductId"
+                                 data-variant-id="@(item.VariantId.HasValue ? item.VariantId.Value.ToString() : "")"
+                                 data-unit-price="@item.UnitPrice.ToString(CultureInfo.InvariantCulture)"
+                                 data-available-stock="@item.AvailableStock"
+                                 data-details-url="@detailsUrl"
+                                 data-update-ajax-url="@Url.Action("UpdateAjax", "Cart", new { area = "Store" })"
+                                 data-remove-ajax-url="@Url.Action("RemoveAjax", "Cart", new { area = "Store" })">
+
+                            <label class="store-cart__check">
+                                <input type="checkbox"
+                                       data-item-select
+                                       checked
+                                       aria-label="Chọn @item.ProductName" />
+                            </label>
+
+                            <a class="store-cart__image"
+                               href="@detailsUrl"
+                               aria-label="Xem @item.ProductName">
+                                @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+                                {
+                                    <img src="@ResolveImage(item.ImageUrl)"
+                                         alt="@item.ProductName"
+                                         loading="lazy"
+                                         onerror="this.hidden=true;this.nextElementSibling.hidden=false;" />
+                                    <span hidden>Không tải được ảnh</span>
+                                }
+                                else
+                                {
+                                    <span>Không có ảnh</span>
+                                }
+                            </a>
+
+                            <div class="store-cart__product-info">
+                                <a class="store-cart__name" href="@detailsUrl">
+                                    @item.ProductName
+                                </a>
+
+                                @if (!string.IsNullOrWhiteSpace(item.VariantName))
+                                {
+                                    <div class="store-cart__muted">
+                                        Phiên bản: @item.VariantName
+                                    </div>
+                                }
+
+                                <div class="store-cart__unit-price">
+                                    @string.Format(vi, "{0:N0} ₫", item.UnitPrice)
+                                    <span>/ sản phẩm</span>
+                                </div>
+
+                                <div class="store-cart__stock">
+                                    Còn @item.AvailableStock sản phẩm
+                                </div>
+
+                                @using (Html.BeginForm(
+                                    "Update",
+                                    "Cart",
+                                    new
+                                    {
+                                        area = "Store"
+                                    },
+                                    FormMethod.Post,
+                                    new
+                                    {
+                                        data_cart_update_form = "true",
+                                        @class = "store-cart__update-form"
+                                    }))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    @Html.Hidden("productId", item.ProductId)
+                                    @Html.Hidden("variantId", item.VariantId)
+
+                                    <div class="store-cart__quantity">
+                                        <button type="button"
+                                                data-quantity-change="-1"
+                                                aria-label="Giảm số lượng">
+                                            −
+                                        </button>
+
+                                        <input type="number"
+                                               name="quantity"
+                                               value="@item.Quantity"
+                                               min="1"
+                                               max="@maxStock"
+                                               data-cart-quantity
+                                               required
+                                               aria-label="Số lượng @item.ProductName" />
+
+                                        <button type="button"
+                                                data-quantity-change="1"
+                                                aria-label="Tăng số lượng">
+                                            +
+                                        </button>
+                                    </div>
+                                }
+                            </div>
+
+                            <div class="store-cart__item-side">
+                                <strong class="store-cart__line-total" data-line-total>
+                                    @string.Format(vi, "{0:N0} ₫", item.UnitPrice * item.Quantity)
+                                </strong>
+
+                                @using (Html.BeginForm(
+                                    "Remove",
+                                    "Cart",
+                                    new
+                                    {
+                                        area = "Store"
+                                    },
+                                    FormMethod.Post,
+                                    new
+                                    {
+                                        data_cart_remove_form = "true"
+                                    }))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    @Html.Hidden("productId", item.ProductId)
+                                    @Html.Hidden("variantId", item.VariantId)
+
+                                    <button type="submit"
+                                            class="store-cart__remove"
+                                            data-remove-item>
+                                        <i class="bi bi-trash3" aria-hidden="true"></i>
+                                        <span>Xóa</span>
+                                    </button>
+                                }
+                            </div>
+                        </article>
+                    }
+                </div>
+            </div>
+
+            <aside class="store-cart__summary" data-cart-summary>
+                <h2>Tóm tắt đơn hàng</h2>
+
+                <div class="store-cart__summary-line">
+                    <span data-selected-summary>0 sản phẩm được chọn</span>
+                    <strong data-selected-subtotal>0 ₫</strong>
+                </div>
+
+                <div class="store-cart__summary-line">
+                    <span>Giảm giá</span>
+                    <span>0 ₫</span>
+                </div>
+
+                <div class="store-cart__summary-line">
+                    <span>Phí vận chuyển</span>
+                    <span class="store-cart__muted">Tính ở bước tiếp theo</span>
+                </div>
+
+                <div class="store-cart__summary-total">
+                    <span>Tổng tiền</span>
+                    <strong data-selected-total>0 ₫</strong>
+                </div>
+
+                <button type="button"
+                        class="store-cart__checkout"
+                        data-checkout
+                        disabled>
+                    Tiến hành thanh toán
+                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </button>
+
+                <a class="store-cart__summary-continue"
+                   href="@Url.Action("Index", "Home", new { area = "Store" })">
+                    ← Tiếp tục mua sắm
+                </a>
+            </aside>
+        </div>
+    }
+</section>
+
+@section scripts {
+    <script src="@Url.Content("~/Scripts/store/cart/cart.js?v=2")"></script>
+}
+
+@functions {
+    private string ResolveImage(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return null;
+
+        value = value.Trim();
+
+        if (value.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+            || value.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+        {
+            return value;
+        }
+
+        if (value.StartsWith("~/", StringComparison.Ordinal))
+            return Url.Content(value);
+
+        return Url.Content("~/" + value.TrimStart('/', '\\'));
+    }
+}

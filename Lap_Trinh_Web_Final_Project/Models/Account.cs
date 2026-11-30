@@ -19,6 +19,7 @@ namespace Lap_Trinh_Web_Final_Project.Models
         {
             this.Otps = new HashSet<Otp>();
             this.Users = new HashSet<User>();
+            this.Orders = new HashSet<Order>();
         }
     
         public long AccountId { get; set; }
@@ -34,5 +35,7 @@ namespace Lap_Trinh_Web_Final_Project.Models
         public virtual ICollection<Otp> Otps { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<User> Users { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<Order> Orders { get; set; }
     }
 }
