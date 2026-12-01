@@ -48,6 +48,49 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
             bool buyNow = false,
             string returnUrl = null)
         {
+            // Mua ngay: đi thẳng đến Checkout, không thêm vào giỏ trước.
+            if (buyNow)
+            {
+                if (productId <= 0 || quantity < 1 || quantity > 99)
+                {
+                    TempData["Warning"] = "Thông tin sản phẩm hoặc số lượng không hợp lệ.";
+                    return RedirectToAction(
+                        "Details",
+                        "Home",
+                        new
+                        {
+                            area = "Store",
+                            id = productId
+                        });
+                }
+
+                string checkoutUrl = Url.Action(
+                    "Index",
+                    "Checkout",
+                    new
+                    {
+                        area = "Store",
+                        productId = productId,
+                        variantId = variantId,
+                        quantity = quantity
+                    });
+
+                long userId;
+                if (!TryGetUserId(out userId))
+                {
+                    return RedirectToAction(
+                        "Index",
+                        "Login",
+                        new
+                        {
+                            area = "Store",
+                            returnUrl = checkoutUrl
+                        });
+                }
+
+                return Redirect(checkoutUrl);
+            }
+
             CartService.CartResult result =
                 AddItem(productId, variantId, quantity);
 
@@ -74,18 +117,6 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
             }
 
             TempData["Success"] = result.Message;
-
-            if (buyNow)
-            {
-                return RedirectToAction(
-                    "Index",
-                    "Cart",
-                    new
-                    {
-                        area = "Store"
-                    });
-            }
-
             return RedirectBack(returnUrl);
         }
 
@@ -137,9 +168,9 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult UpdateAjax(
-    long productId,
-    long? variantId,
-    int quantity)
+            long productId,
+            long? variantId,
+            int quantity)
         {
             CartService.CartResult result;
             long userId;
@@ -354,9 +385,7 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
             }
 
             if (quantity > 99)
-            {
                 quantity = 99;
-            }
 
             var product = productService.LayThongTinThemGio(
                 productId,
@@ -470,9 +499,7 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
             }
 
             if (changed)
-            {
                 SaveGuestCart(guestItems);
-            }
 
             return lines;
         }
@@ -494,9 +521,7 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
             long userId;
 
             if (TryGetUserId(out userId))
-            {
                 return cartService.GetUserTotalItems(userId);
-            }
 
             return cartService.GetGuestTotalItems(
                 Session[GuestCartSessionKey] as string);
@@ -506,7 +531,6 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
         {
             userId = 0;
 
-            // LoginController của project lưu trạng thái đăng nhập trong Session.
             if (Session["AccountId"] == null ||
                 Session["UserId"] == null)
             {
@@ -548,7 +572,6 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
         {
             long userId;
 
-            // Người đã đăng nhập dùng giỏ hàng trong database.
             if (TryGetUserId(out userId))
             {
                 return Json(new
@@ -558,7 +581,8 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
                 });
             }
 
-            if (!string.IsNullOrWhiteSpace(cartJson) && cartJson.Length > 100000)
+            if (!string.IsNullOrWhiteSpace(cartJson) &&
+                cartJson.Length > 100000)
             {
                 return Json(new
                 {
@@ -600,9 +624,7 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
                     requested.VariantId);
 
                 if (product == null || product.StockQuantity <= 0)
-                {
                     continue;
-                }
 
                 int quantity = Math.Min(
                     Math.Min(requested.Quantity, 99),

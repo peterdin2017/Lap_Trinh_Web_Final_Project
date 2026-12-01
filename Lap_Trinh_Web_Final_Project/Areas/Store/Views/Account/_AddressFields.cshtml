@@ -1,0 +1,143 @@
+﻿@using Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels.Account
+@model AccountAddressViewModel
+
+<div class="address-form__row">
+    @Html.LabelFor(x => x.ReceiverName,
+            "Họ tên người nhận",
+            new
+            {
+                @class = "address-form__label"
+            })
+    <div>
+        @Html.TextBoxFor(x => x.ReceiverName, new
+        {
+            @class = "form-control",
+            placeholder = "Nhập họ tên người nhận",
+            maxlength = "100",
+            required = "required"
+        })
+        @Html.ValidationMessageFor(x => x.ReceiverName, "", new
+        {
+            @class = "address-field-error"
+        })
+    </div>
+</div>
+
+<div class="address-form__row">
+    @Html.LabelFor(x => x.Phone,
+            "Số điện thoại",
+            new
+            {
+                @class = "address-form__label"
+            })
+    <div>
+        @Html.TextBoxFor(x => x.Phone, new
+        {
+            @class = "form-control",
+            placeholder = "Nhập số điện thoại liên hệ",
+            maxlength = "15",
+            required = "required",
+            inputmode = "tel"
+        })
+        @Html.ValidationMessageFor(x => x.Phone, "", new
+        {
+            @class = "address-field-error"
+        })
+    </div>
+</div>
+
+<div class="address-form__row">
+    @Html.LabelFor(x => x.Province,
+            "Tỉnh / Thành phố",
+            new
+            {
+                @class = "address-form__label"
+            })
+    <div>
+        @Html.TextBoxFor(x => x.Province, new
+        {
+            @class = "form-control",
+            placeholder = "Ví dụ: Thành phố Hồ Chí Minh",
+            maxlength = "100",
+            required = "required"
+        })
+        @Html.ValidationMessageFor(x => x.Province, "", new
+        {
+            @class = "address-field-error"
+        })
+    </div>
+</div>
+
+<div class="address-form__row">
+    @Html.LabelFor(x => x.District,
+            "Quận / Huyện",
+            new
+            {
+                @class = "address-form__label"
+            })
+    <div>
+        @Html.TextBoxFor(x => x.District, new
+        {
+            @class = "form-control",
+            placeholder = "Ví dụ: Quận 1",
+            maxlength = "100",
+            required = "required"
+        })
+        @Html.ValidationMessageFor(x => x.District, "", new
+        {
+            @class = "address-field-error"
+        })
+    </div>
+</div>
+
+<div class="address-form__row">
+    @Html.LabelFor(x => x.Ward,
+            "Phường / Xã",
+            new
+            {
+                @class = "address-form__label"
+            })
+    <div>
+        @Html.TextBoxFor(x => x.Ward, new
+        {
+            @class = "form-control",
+            placeholder = "Ví dụ: Phường Bến Nghé",
+            maxlength = "100",
+            required = "required"
+        })
+        @Html.ValidationMessageFor(x => x.Ward, "", new
+        {
+            @class = "address-field-error"
+        })
+    </div>
+</div>
+
+<div class="address-form__row">
+    @Html.LabelFor(x => x.StreetAddress,
+            "Địa chỉ cụ thể",
+            new
+            {
+                @class = "address-form__label"
+            })
+    <div>
+        @Html.TextBoxFor(x => x.StreetAddress, new
+        {
+            @class = "form-control",
+            placeholder = "Số nhà, tên đường",
+            maxlength = "255",
+            required = "required"
+        })
+        @Html.ValidationMessageFor(x => x.StreetAddress, "", new
+        {
+            @class = "address-field-error"
+        })
+    </div>
+</div>
+
+<div class="address-form__row">
+    <span class="address-form__label"></span>
+    <label class="address-default-option">
+        @Html.CheckBoxFor(x => x.IsDefault)
+        <span>Đặt làm địa chỉ mặc định</span>
+    </label>
+</div>

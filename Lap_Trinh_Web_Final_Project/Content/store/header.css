@@ -430,3 +430,27 @@
         display: none;
     }
 }
+.store-header {
+    position: relative;
+    z-index: 2000;
+    isolation: isolate;
+}
+
+.store-header__utility,
+.store-header__utility-inner,
+.store-header__account-dropdown {
+    position: relative;
+    z-index: 2001;
+}
+
+.store-header .store-header__dropdown {
+    z-index: 2002;
+    pointer-events: auto;
+}
+
+    .store-header .store-header__dropdown .dropdown-item {
+        position: relative;
+        z-index: 1;
+        pointer-events: auto;
+        cursor: pointer;
+    }

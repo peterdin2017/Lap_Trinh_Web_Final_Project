@@ -29,6 +29,8 @@
         <AssociationConnector Association="ltw_final_projectModel.FK_OrderDetails_Orders" />
         <AssociationConnector Association="ltw_final_projectModel.FK_OrderDetails_Products" />
         <AssociationConnector Association="ltw_final_projectModel.FK_OrderDetails_ProductVariants" />
+        <EntityTypeShape EntityType="ltw_final_projectModel.UserAddress" Width="1.5" PointX="3" PointY="15.25" />
+        <AssociationConnector Association="ltw_final_projectModel.FK_UserAddresses_Accounts" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

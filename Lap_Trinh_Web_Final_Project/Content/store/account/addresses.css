@@ -1,0 +1,466 @@
+﻿.address-page {
+    width: min(100% - 32px, 1180px);
+    margin: 30px auto 56px;
+    color: #172033;
+}
+
+.account-layout {
+    display: grid;
+    grid-template-columns: 245px minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+}
+
+.account-sidebar,
+.account-panel {
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.account-sidebar {
+    display: grid;
+    gap: 5px;
+    padding: 18px 14px;
+}
+
+    .account-sidebar h2 {
+        margin: 2px 10px 12px;
+        color: #172033;
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+.account-sidebar__link {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 42px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    color: #526176;
+    text-decoration: none;
+    transition: color .18s ease, background-color .18s ease;
+}
+
+    .account-sidebar__link svg {
+        width: 18px;
+        height: 18px;
+        flex: 0 0 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .account-sidebar__link:hover,
+    .account-sidebar__link.is-active {
+        color: #1a94ff;
+        background: #eff6ff;
+    }
+
+    .account-sidebar__link.is-active {
+        font-weight: 600;
+    }
+
+.account-panel {
+    min-width: 0;
+    padding: 26px;
+}
+
+.account-panel__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+    .account-panel__header h1 {
+        margin: 0;
+        color: #172033;
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: 0;
+    }
+
+    .account-panel__header p {
+        margin: 7px 0 0;
+        color: #718096;
+        font-size: 14px;
+    }
+
+.account-panel__header--form {
+    justify-content: flex-start;
+}
+
+/* Nút thêm địa chỉ và nút trên form */
+.address-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 9px 15px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+
+.address-button--primary {
+    border-color: #1a94ff;
+    color: #fff;
+    background: #1a94ff;
+}
+
+    .address-button--primary:hover {
+        border-color: #0d7ce6;
+        color: #fff;
+        background: #0d7ce6;
+    }
+
+.address-button--secondary {
+    border-color: #d9e1eb;
+    color: #526176;
+    background: #fff;
+}
+
+    .address-button--secondary:hover {
+        border-color: #b8c5d4;
+        color: #172033;
+        background: #f8fafc;
+    }
+
+/* Trạng thái chưa có địa chỉ */
+.address-empty {
+    display: flex;
+    min-height: 300px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 20px;
+    text-align: center;
+}
+
+.address-empty__icon {
+    display: grid;
+    width: 62px;
+    height: 62px;
+    place-items: center;
+    margin-bottom: 16px;
+    border-radius: 50%;
+    color: #1a94ff;
+    background: #eff6ff;
+}
+
+    .address-empty__icon svg {
+        width: 28px;
+        height: 28px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+.address-empty h2 {
+    margin: 0;
+    color: #172033;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.address-empty p {
+    margin: 8px 0 18px;
+    color: #718096;
+}
+
+/* Thẻ địa chỉ */
+.address-list {
+    display: grid;
+    gap: 12px;
+}
+
+.address-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 18px 22px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #fff;
+    transition: border-color .18s ease;
+}
+
+    .address-card:hover {
+        border-color: #cbd5e1;
+    }
+
+.address-card__details {
+    min-width: 0;
+}
+
+.address-card__person {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+    .address-card__person strong {
+        color: #172033;
+        font-weight: 700;
+    }
+
+.address-card__separator {
+    color: #d1d5db;
+}
+
+.address-card__phone {
+    color: #718096;
+}
+
+.address-card__details p {
+    margin: 8px 0 0;
+    color: #526176;
+    overflow-wrap: anywhere;
+}
+
+.address-default-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 6px;
+    color: #fff;
+    background: #1a94ff;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* Nút thao tác địa chỉ */
+.address-card__actions {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.address-inline-form {
+    display: inline-flex;
+    margin: 0;
+}
+
+.address-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 5px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    color: #374151;
+    background: #fff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color .18s ease, background-color .18s ease, border-color .18s ease;
+}
+
+.address-action--edit {
+    border-color: #1a94ff;
+    color: #1a94ff;
+}
+
+    .address-action--edit:hover {
+        border-color: #1a94ff;
+        color: #1a94ff;
+        background: #eff6ff;
+    }
+
+.address-action--default:hover {
+    border-color: #1a94ff;
+    color: #1a94ff;
+    background: #fff;
+}
+
+.address-action--delete {
+    border-color: #fca5a5;
+    color: #ef4444;
+}
+
+    .address-action--delete:hover {
+        border-color: #fca5a5;
+        color: #ef4444;
+        background: #fef2f2;
+    }
+
+/* Form thêm/sửa địa chỉ */
+.address-form {
+    display: grid;
+    gap: 18px;
+}
+
+.address-form__row {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    align-items: start;
+    gap: 18px;
+}
+
+.address-form__label {
+    padding-top: 10px;
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+    .address-form__label::after {
+        color: #ef4444;
+        content: " *";
+    }
+
+.address-form__row .form-control {
+    min-height: 42px;
+    border: 1px solid #d9e1eb;
+    border-radius: 8px;
+    color: #172033;
+    font: inherit;
+    box-shadow: none;
+}
+
+    .address-form__row .form-control:focus {
+        border-color: #1a94ff;
+        box-shadow: 0 0 0 3px rgba(26, 148, 255, .13);
+    }
+
+    .address-form__row .form-control::placeholder {
+        color: #9aa7b6;
+    }
+
+.address-field-error {
+    display: block;
+    margin-top: 5px;
+    color: #dc2626;
+    font-size: 13px;
+}
+
+.address-default-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 38px;
+    color: #526176;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+    .address-default-option input {
+        width: 16px;
+        height: 16px;
+        accent-color: #1a94ff;
+    }
+
+.address-form__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.address-validation-summary {
+    margin-bottom: 18px;
+    color: #dc2626;
+}
+
+    .address-validation-summary:empty {
+        display: none;
+    }
+
+/* Responsive */
+@media (max-width: 850px) {
+    .account-layout {
+        grid-template-columns: 210px minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .account-panel {
+        padding: 20px;
+    }
+
+    .address-form__row {
+        grid-template-columns: 145px minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .address-card {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .address-card__actions {
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 640px) {
+    .address-page {
+        width: min(100% - 24px, 1180px);
+        margin-top: 20px;
+    }
+
+    .account-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .account-sidebar {
+        padding: 14px;
+    }
+
+        .account-sidebar h2 {
+            margin-bottom: 7px;
+        }
+
+    .account-panel {
+        padding: 18px 15px;
+    }
+
+    .account-panel__header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .address-form__row {
+        grid-template-columns: 1fr;
+        gap: 7px;
+    }
+
+    .address-form__label {
+        padding-top: 0;
+    }
+
+    .address-form__row > .address-form__label:empty {
+        display: none;
+    }
+
+    .address-form__actions {
+        grid-column: 1;
+    }
+
+    .address-card__actions {
+        width: 100%;
+    }
+}

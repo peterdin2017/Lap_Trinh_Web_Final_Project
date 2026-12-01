@@ -1,0 +1,176 @@
+﻿@using System.Linq
+@using Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels.Account
+@model AccountAddressesViewModel
+
+@{
+    ViewBag.Title = "Địa chỉ nhận hàng";
+}
+
+<main class="address-page">
+    <div class="account-layout">
+        <aside class="account-sidebar">
+            <h2>Tài khoản của tôi</h2>
+
+            <a class="account-sidebar__link"
+               href="@Url.Action("Profile", "Account", new { area = "Store" })">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4"></circle>
+                    <path d="M4 21a8 8 0 0 1 16 0"></path>
+                </svg>
+                <span>Hồ sơ</span>
+            </a>
+
+            <a class="account-sidebar__link"
+               href="@Url.Action("ChangePassword", "Account", new { area = "Store" })">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="4" y="10" width="16" height="11" rx="2"></rect>
+                    <path d="M8 10V7a4 4 0 1 1 8 0v3"></path>
+                </svg>
+                <span>Đổi mật khẩu</span>
+            </a>
+
+            <a class="account-sidebar__link is-active"
+               href="@Url.Action("Addresses", "Account", new { area = "Store" })">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"></path>
+                    <circle cx="12" cy="10" r="2.5"></circle>
+                </svg>
+                <span>Địa chỉ nhận hàng</span>
+            </a>
+
+            <a class="account-sidebar__link"
+               href="@Url.Action("Orders", "Account", new { area = "Store" })">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M7 3h10l3 3v15H4V3h3Z"></path>
+                    <path d="M8 9h8M8 13h8M8 17h5"></path>
+                </svg>
+                <span>Đơn hàng của tôi</span>
+            </a>
+        </aside>
+
+        <section class="account-panel">
+            <header class="account-panel__header">
+                <div>
+                    <h1>Địa chỉ nhận hàng</h1>
+                    <p>Quản lý các địa chỉ giao hàng của bạn.</p>
+                </div>
+
+                <a class="address-button address-button--primary"
+                   href="@Url.Action("CreateAddress", "Account", new { area = "Store" })">
+                    <span aria-hidden="true">+</span>
+                    Thêm địa chỉ
+                </a>
+            </header>
+
+            @if (Model.Addresses == null || !Model.Addresses.Any())
+            {
+                <div class="address-empty">
+                    <span class="address-empty__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"></path>
+                            <circle cx="12" cy="10" r="2.5"></circle>
+                        </svg>
+                    </span>
+
+                    <h2>Bạn chưa có địa chỉ nhận hàng</h2>
+                    <p>Thêm địa chỉ để thuận tiện hơn khi đặt hàng.</p>
+
+                    <a class="address-button address-button--primary"
+                       href="@Url.Action("CreateAddress", "Account", new { area = "Store" })">
+                        + Thêm địa chỉ ngay
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="address-list">
+                    @foreach (var address in Model.Addresses)
+                    {
+                        <article class="address-card">
+                            <div class="address-card__details">
+                                <div class="address-card__person">
+                                    <strong>@address.ReceiverName</strong>
+                                    <span class="address-card__separator"
+                                          aria-hidden="true">|</span>
+                                    <span class="address-card__phone">
+                                        @address.Phone
+                                    </span>
+
+                                    @if (address.IsDefault)
+                                    {
+                                        <span class="address-default-badge">
+                                            Mặc định
+                                        </span>
+                                    }
+                                </div>
+
+                                <p>@address.FullAddress</p>
+                            </div>
+
+                            <div class="address-card__actions">
+                                <a class="address-action address-action--edit"
+                                   href="@Url.Action(
+                                       "EditAddress",
+                                       "Account",
+                                       new {
+                                           area = "Store",
+                                           id = address.AddressId
+                                       })">
+                                    Sửa
+                                </a>
+
+                                @if (!address.IsDefault)
+                                {
+                                    using (Html.BeginForm(
+                                        "SetDefaultAddress",
+                                        "Account",
+                                        new
+                                        {
+                                            area = "Store"
+                                        },
+                                        FormMethod.Post,
+                                        new
+                                        {
+                                            @class = "address-inline-form"
+                                        }))
+                                    {
+                                        @Html.AntiForgeryToken()
+                                        @Html.Hidden("addressId", address.AddressId)
+
+                                        <button type="submit"
+                                                class="address-action address-action--default">
+                                            Đặt mặc định
+                                        </button>
+                                    }
+                                }
+
+                                @using (Html.BeginForm(
+                                    "DeleteAddress",
+                                    "Account",
+                                    new
+                                    {
+                                        area = "Store"
+                                    },
+                                    FormMethod.Post,
+                                    new
+                                    {
+                                        @class = "address-inline-form",
+                                        onsubmit = "return confirm('Bạn có chắc muốn xóa địa chỉ này?');"
+                                    }))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    @Html.Hidden("addressId", address.AddressId)
+
+                                    <button type="submit"
+                                            class="address-action address-action--delete">
+                                        Xóa
+                                    </button>
+                                }
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+        </section>
+    </div>
+</main>

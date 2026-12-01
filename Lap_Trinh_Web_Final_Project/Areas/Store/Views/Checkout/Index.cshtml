@@ -1,0 +1,265 @@
+﻿@using System.Globalization
+@using Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels
+@model CheckoutViewModel
+
+@{
+    Layout = "~/Areas/Store/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Thanh toán";
+
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+}
+
+@section styles {
+    <link rel="stylesheet" href="@Url.Content("~/Content/store/checkout/checkout.css")" />
+}
+
+<main class="checkout-page">
+    <header class="checkout-heading">
+        <div>
+            <span class="checkout-kicker">HOÀN TẤT ĐƠN HÀNG</span>
+            <h1>Thanh toán</h1>
+            <p>Kiểm tra thông tin nhận hàng và xác nhận đơn hàng của bạn.</p>
+        </div>
+        <a class="checkout-back"
+           href="@Url.Action("Index", "Cart", new { area = "Store" })">
+            <i class="bi bi-arrow-left"></i> Quay lại giỏ hàng
+        </a>
+    </header>
+
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="checkout-alert">@Model.ErrorMessage</div>
+    }
+
+    @using (Html.BeginForm("PlaceOrder", "Checkout",
+        new
+        {
+            area = "Store"
+        }, FormMethod.Post,
+        new
+        {
+            id = "checkoutForm"
+        }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.Source)
+        @Html.HiddenFor(m => m.SelectedItems)
+        @Html.HiddenFor(m => m.BuyNowProductId)
+        @Html.HiddenFor(m => m.BuyNowVariantId)
+        @Html.HiddenFor(m => m.BuyNowQuantity)
+
+        <div class="checkout-grid">
+            <div class="checkout-main-column">
+                <section class="checkout-card">
+                    <div class="checkout-card-heading">
+                        <span class="checkout-step">01</span>
+                        <div>
+                            <h2>Thông tin nhận hàng</h2>
+                            <p>Thông tin này sẽ được dùng để giao đơn hàng.</p>
+                        </div>
+                    </div>
+
+                    <div class="checkout-fields">
+                        <div class="checkout-field">
+                            @Html.LabelFor(m => m.ReceiverName, "Họ và tên người nhận")
+                            @Html.TextBoxFor(m => m.ReceiverName,
+                                     new
+                                     {
+                                         @class = "form-control",
+                                         autocomplete = "name",
+                                         required = "required"
+                                     })
+                            @Html.ValidationMessageFor(m => m.ReceiverName)
+                        </div>
+
+                        <div class="checkout-field">
+                            @Html.LabelFor(m => m.ReceiverPhone, "Số điện thoại")
+                            @Html.TextBoxFor(m => m.ReceiverPhone,
+                                     new
+                                     {
+                                         @class = "form-control",
+                                         type = "tel",
+                                         autocomplete = "tel",
+                                         required = "required"
+                                     })
+                            @Html.ValidationMessageFor(m => m.ReceiverPhone)
+                        </div>
+
+                        <div class="checkout-field checkout-field--full">
+                            @Html.LabelFor(m => m.ShippingAddress, "Địa chỉ giao hàng")
+                            @Html.TextAreaFor(m => m.ShippingAddress, 3, 0,
+                                     new
+                                     {
+                                         @class = "form-control",
+                                         autocomplete = "street-address",
+                                         required = "required"
+                                     })
+                            @Html.ValidationMessageFor(m => m.ShippingAddress)
+                        </div>
+
+                        <div class="checkout-field checkout-field--full">
+                            @Html.LabelFor(m => m.Note, "Ghi chú đơn hàng")
+                            @Html.TextAreaFor(m => m.Note, 3, 0,
+                                     new
+                                     {
+                                         @class = "form-control",
+                                         placeholder = "Ghi chú cho người giao hàng (nếu có)"
+                                     })
+                            @Html.ValidationMessageFor(m => m.Note)
+                        </div>
+                    </div>
+                </section>
+
+                <section class="checkout-card">
+                    <div class="checkout-card-heading">
+                        <span class="checkout-step">02</span>
+                        <div>
+                            <h2>Vận chuyển</h2>
+                            <p>Giao hàng tiêu chuẩn</p>
+                        </div>
+                    </div>
+
+                    <div class="checkout-shipping">
+                        <i class="bi bi-truck"></i>
+                        <span>
+                            @(Model.Subtotal >= 1000000m
+                                ? "Miễn phí vận chuyển"
+                                : "Phí vận chuyển: " + Model.ShippingFee.ToString("N0", vi) + " ₫")
+                        </span>
+                    </div>
+                </section>
+
+                <section class="checkout-card">
+                    <div class="checkout-card-heading">
+                        <span class="checkout-step">03</span>
+                        <div>
+                            <h2>Phương thức thanh toán</h2>
+                            <p>Chọn cách thanh toán phù hợp với bạn.</p>
+                        </div>
+                    </div>
+
+                    <label class="checkout-payment-option">
+                        @Html.RadioButtonFor(m => m.PaymentMethod, "COD",
+                                 new
+                                 {
+                                     @class = "checkout-payment-radio"
+                                 })
+                        <span class="checkout-payment-icon"><i class="bi bi-cash-coin"></i></span>
+                        <span class="checkout-payment-copy">
+                            <strong>Thanh toán khi nhận hàng</strong>
+                            <small>Thanh toán bằng tiền mặt khi nhận đơn.</small>
+                        </span>
+                    </label>
+
+                    <label class="checkout-payment-option">
+                        @Html.RadioButtonFor(m => m.PaymentMethod, "BANK_TRANSFER",
+                                 new
+                                 {
+                                     @class = "checkout-payment-radio"
+                                 })
+                        <span class="checkout-payment-icon"><i class="bi bi-bank"></i></span>
+                        <span class="checkout-payment-copy">
+                            <strong>Chuyển khoản ngân hàng</strong>
+                            <small>Thông tin chuyển khoản sẽ hiển thị sau khi đặt hàng.</small>
+                        </span>
+                    </label>
+
+                    <div id="bankTransferInfo" class="checkout-bank-info" hidden>
+                        Vui lòng hoàn tất đặt hàng để nhận mã đơn và hướng dẫn chuyển khoản.
+                    </div>
+                </section>
+            </div>
+
+            <aside class="checkout-summary">
+                <h2>Tóm tắt đơn hàng</h2>
+
+                <div class="checkout-summary-items">
+                    @foreach (var item in Model.Items)
+                    {
+                        <div class="checkout-summary-item">
+                            <img src="@Url.Content(item.ImageUrl ?? "~/Content/images/no-image.png")"
+                                 alt="@item.ProductName" />
+
+                            <div class="checkout-summary-product">
+                                <strong>@item.ProductName</strong>
+                                @if (!string.IsNullOrWhiteSpace(item.VariantName))
+                                {
+                                    <small>@item.VariantName</small>
+                                }
+                                <small>@item.Quantity × @item.UnitPrice.ToString("N0", vi) ₫</small>
+                            </div>
+
+                            <strong class="checkout-summary-line-total">
+                                @item.LineTotal.ToString("N0", vi) ₫
+                            </strong>
+                        </div>
+                    }
+                </div>
+
+                <div class="checkout-summary-row">
+                    <span>Tạm tính</span>
+                    <strong>@Model.Subtotal.ToString("N0", vi) ₫</strong>
+                </div>
+
+                <div class="checkout-summary-row">
+                    <span>Phí vận chuyển</span>
+                    <strong>
+                        @(Model.ShippingFee == 0
+                            ? "Miễn phí"
+                            : Model.ShippingFee.ToString("N0", vi) + " ₫")
+                    </strong>
+                </div>
+
+                @if (Model.DiscountAmount > 0)
+                {
+                    <div class="checkout-summary-row">
+                        <span>Giảm giá</span>
+                        <strong>-@Model.DiscountAmount.ToString("N0", vi) ₫</strong>
+                    </div>
+                }
+
+                <div class="checkout-summary-total">
+                    <span>Tổng thanh toán</span>
+                    <strong>@Model.TotalAmount.ToString("N0", vi) ₫</strong>
+                </div>
+
+                <button type="submit" class="checkout-submit" id="placeOrderButton">
+                    <i class="bi bi-shield-check"></i>
+                    <span>Đặt hàng</span>
+                </button>
+
+                <a class="checkout-summary-back"
+                   href="@Url.Action("Index", "Cart", new { area = "Store" })">
+                    <i class="bi bi-arrow-left"></i> Quay lại giỏ hàng
+                </a>
+            </aside>
+        </div>
+    }
+</main>
+
+@section scripts {
+    <script>(function () {
+            var radios = document.querySelectorAll(".checkout-payment-radio");
+            var bankInfo = document.getElementById("bankTransferInfo");
+            var form = document.getElementById("checkoutForm");
+            var submitButton = document.getElementById("placeOrderButton");
+
+            function updatePaymentInfo() {
+                var selected = document.querySelector(".checkout-payment-radio:checked");
+                bankInfo.hidden = !selected || selected.value !== "BANK_TRANSFER";
+            }
+
+            radios.forEach(function (radio) {
+                radio.addEventListener("change", updatePaymentInfo);
+            });
+
+            form.addEventListener("submit", function () {
+                if (!form.checkValidity()) return;
+
+                submitButton.disabled = true;
+                submitButton.querySelector("span").textContent = "Đang xử lý...";
+            });
+
+            updatePaymentInfo();
+        })();</script>
+}

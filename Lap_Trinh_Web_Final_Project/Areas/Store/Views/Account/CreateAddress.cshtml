@@ -1,0 +1,57 @@
+﻿@using Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels.Account
+@model AccountAddressViewModel
+
+@{
+    ViewBag.Title = "Thêm địa chỉ nhận hàng";
+}
+
+<main class="address-page">
+    <div class="account-layout">
+        @Html.Partial("~/Areas/Store/Views/Account/_AccountSidebar.cshtml",
+                 "Addresses")
+
+        <section class="account-panel">
+            <header class="account-panel__header account-panel__header--form">
+                <div>
+                    <h1>Thêm địa chỉ nhận hàng</h1>
+                    <p>Nhập thông tin người nhận và địa chỉ giao hàng.</p>
+                </div>
+            </header>
+
+            @Html.ValidationSummary(false, "", new { @class = "address-validation-summary" })
+
+            @using (Html.BeginForm(
+                "CreateAddress",
+                "Account",
+                new
+                {
+                    area = "Store"
+                },
+                FormMethod.Post,
+                new
+                {
+                    @class = "address-form"
+                }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.Partial(
+                         "~/Areas/Store/Views/Account/_AddressFields.cshtml",
+                         Model)
+
+                <div class="address-form__row">
+                    <span class="address-form__label"></span>
+                    <div class="address-form__actions">
+                        <button type="submit"
+                                class="address-button address-button--primary">
+                            Lưu địa chỉ
+                        </button>
+                        <a class="address-button address-button--secondary"
+                           href="@Url.Action("Addresses", "Account", new { area = "Store" })">
+                            Quay lại
+                        </a>
+                    </div>
+                </div>
+            }
+        </section>
+    </div>
+</main>
