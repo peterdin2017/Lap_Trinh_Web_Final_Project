@@ -1,0 +1,30 @@
+﻿@model Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels.OrderSuccessViewModel
+@using System.Globalization
+@{
+    ViewBag.Title = "Đặt hàng thành công";
+    var vnCulture = new CultureInfo("vi-VN");
+}
+
+<div class="container py-5">
+    <div class="card shadow-sm border-0 mx-auto" style="max-width: 640px;">
+        <div class="card-body p-4 p-md-5 text-center">
+            <h1 class="h3 fw-bold text-success mb-2">Đặt hàng thành công!</h1>
+            <p class="text-muted mb-4">Cảm ơn bạn đã mua sắm linh kiện tại cửa hàng.</p>
+
+            <div class="bg-light rounded p-3 text-start mb-4">
+                <div class="mb-1"><strong>Mã đơn hàng:</strong> @Model.OrderCode</div>
+                <div class="mb-1"><strong>Người nhận:</strong> @Model.FullName (@Model.PhoneNumber)</div>
+                <div class="mb-1"><strong>Địa chỉ:</strong> @Model.ShippingAddress</div>
+                <div class="mb-1">
+                    <strong>Phương thức thanh toán:</strong>
+                    @(Model.PaymentMethod == "BANK_TRANSFER" ? "Chuyển khoản ngân hàng" : "Thanh toán khi nhận hàng (COD)")
+                </div>
+                <div><strong>Tổng tiền:</strong> <span class="text-danger fw-bold">@Model.TotalAmount.ToString("#,##0", vnCulture) ₫</span></div>
+            </div>
+
+            <a href="@Url.Action("Index", "Home", new { area = "Store" })" class="btn btn-primary px-4">
+                Tiếp tục mua sắm
+            </a>
+        </div>
+    </div>
+</div>
