@@ -1,0 +1,30 @@
+﻿.store-header {
+    position: relative;
+    z-index: 1200;
+}
+
+    .store-header .store-header__account-dropdown {
+        position: relative;
+        z-index: 1201;
+    }
+
+    .store-header .store-header__dropdown {
+        z-index: 1202;
+        pointer-events: auto;
+    }
+
+        .store-header .store-header__dropdown li,
+        .store-header .store-header__dropdown a,
+        .store-header .store-header__dropdown form,
+        .store-header .store-header__dropdown button {
+            pointer-events: auto;
+        }
+
+        .store-header .store-header__dropdown .dropdown-item {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .store-header .store-header__dropdown form {
+            margin: 0;
+        }

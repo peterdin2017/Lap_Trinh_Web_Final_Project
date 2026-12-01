@@ -36,5 +36,6 @@ namespace Lap_Trinh_Web_Final_Project.Models
         public virtual DbSet<CartItem> CartItems { get; set; }
         public virtual DbSet<OrderDetail> OrderDetails { get; set; }
         public virtual DbSet<Order> Orders { get; set; }
+        public virtual DbSet<UserAddress> UserAddresses { get; set; }
     }
 }

@@ -1,0 +1,115 @@
+﻿@using System
+
+@{
+    string ten = ((Session["AccountName"] as string)
+        ?? (Session["AccountEmail"] as string)
+        ?? "Tài khoản").Trim();
+
+    string chuCai = "A";
+
+    if (!string.IsNullOrWhiteSpace(ten))
+    {
+        string[] cacTu = ten.Split(
+            new[] { ' ' },
+            StringSplitOptions.RemoveEmptyEntries);
+
+        string tuCuoi = cacTu.Length > 0
+            ? cacTu[cacTu.Length - 1]
+            : ten;
+
+        chuCai = new System.Globalization.StringInfo(tuCuoi)
+            .SubstringByTextElements(0, 1)
+            .ToUpperInvariant();
+    }
+
+    string avatar = ((Session["AccountAvatar"] as string) ?? "").Trim();
+    string avatarUrl = null;
+
+    if (avatar.Length > 0)
+    {
+        bool laLinkNgoai =
+            avatar.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+            || avatar.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
+
+        avatarUrl = laLinkNgoai
+            ? avatar
+            : Url.Content("~/" + avatar.TrimStart('~', '/'));
+    }
+}
+
+<div class="dropdown store-header__account-dropdown">
+    <button type="button"
+            class="store-header__profile dropdown-toggle"
+            data-bs-toggle="dropdown"
+            data-bs-auto-close="outside"
+            aria-expanded="false">
+        <span class="store-avatar" aria-hidden="true">
+            <span class="store-avatar__letter">@chuCai</span>
+
+            @if (!string.IsNullOrWhiteSpace(avatarUrl))
+            {
+                <img src="@avatarUrl"
+                     alt=""
+                     referrerpolicy="no-referrer"
+                     onerror="this.remove()" />
+            }
+        </span>
+
+        <span class="store-header__profile-name">@ten</span>
+    </button>
+
+    <ul class="dropdown-menu dropdown-menu-end store-header__dropdown">
+        <li>
+            <a class="dropdown-item"
+               href="@Url.Action("Profile", "Account", new { area = "Store" })">
+                <i class="bi bi-person me-2" aria-hidden="true"></i>
+                Hồ sơ của tôi
+            </a>
+        </li>
+
+        <li>
+            <a class="dropdown-item"
+               href="@Url.Action("Addresses", "Account", new { area = "Store" })">
+                <i class="bi bi-geo-alt me-2" aria-hidden="true"></i>
+                Địa chỉ nhận hàng
+            </a>
+        </li>
+
+        <li>
+            <a class="dropdown-item"
+               href="@Url.Action("ChangePassword", "Account", new { area = "Store" })">
+                <i class="bi bi-lock me-2" aria-hidden="true"></i>
+                Đổi mật khẩu
+            </a>
+        </li>
+
+        <li>
+            <a class="dropdown-item"
+               href="@Url.Action("Orders", "Account", new { area = "Store" })">
+                <i class="bi bi-receipt me-2" aria-hidden="true"></i>
+                Đơn hàng của tôi
+            </a>
+        </li>
+
+        <li><hr class="dropdown-divider" /></li>
+
+        <li>
+            @using (Html.BeginForm(
+                "Logout",
+                "Account",
+                new
+                {
+                    area = "Store"
+                },
+                FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+
+                <button type="submit" class="dropdown-item store-header__logout">
+                    <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>
+                    Đăng xuất
+                </button>
+            }
+        </li>
+    </ul>
+</div>

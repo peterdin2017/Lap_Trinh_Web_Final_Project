@@ -1,21 +1,24 @@
-﻿@using Lap_Trinh_Web_Final_Project.Services
+﻿@using System
+@using Lap_Trinh_Web_Final_Project.Services
 
 @{
     bool daDangNhap = Session["AccountId"] != null;
 
     string ten = ((Session["AccountName"] as string)
         ?? (Session["AccountEmail"] as string)
-        ?? "").Trim();
+        ?? "Tài khoản").Trim();
 
-    string chuCai = "?";
+    string chuCai = "A";
 
-    if (ten.Length > 0)
+    if (!string.IsNullOrWhiteSpace(ten))
     {
         string[] cacTu = ten.Split(
             new[] { ' ' },
             StringSplitOptions.RemoveEmptyEntries);
 
-        string tuCuoi = cacTu.Length > 0 ? cacTu[cacTu.Length - 1] : ten;
+        string tuCuoi = cacTu.Length > 0
+            ? cacTu[cacTu.Length - 1]
+            : ten;
 
         chuCai = new System.Globalization.StringInfo(tuCuoi)
             .SubstringByTextElements(0, 1)
@@ -57,7 +60,6 @@
     }
     catch (Exception ex)
     {
-        // Không để lỗi lấy badge làm hỏng toàn bộ header.
         System.Diagnostics.Trace.TraceError(ex.ToString());
         soSanPhamTrongGio = 0;
     }
@@ -87,63 +89,8 @@
                     }
                 </a>
 
-                <div class="dropdown store-header__account-dropdown">
-                    <button type="button"
-                            class="store-header__profile dropdown-toggle"
-                            data-bs-toggle="dropdown"
-                            aria-expanded="false">
-                        <span class="store-avatar" aria-hidden="true">
-                            <span class="store-avatar__letter">@chuCai</span>
-
-                            @if (avatarUrl != null)
-                            {
-                                <img src="@avatarUrl"
-                                     alt=""
-                                     referrerpolicy="no-referrer"
-                                     onerror="this.remove()" />
-                            }
-                        </span>
-
-                        <span class="store-header__profile-name">@ten</span>
-                    </button>
-
-                    <ul class="dropdown-menu dropdown-menu-end store-header__dropdown">
-                        <li>
-                            <a class="dropdown-item" href="#">
-                                <i class="bi bi-person me-2" aria-hidden="true"></i>
-                                Hồ sơ của tôi
-                            </a>
-                        </li>
-
-                        <li>
-                            <a class="dropdown-item" href="#">
-                                <i class="bi bi-receipt me-2" aria-hidden="true"></i>
-                                Đơn hàng của tôi
-                            </a>
-                        </li>
-
-                        <li><hr class="dropdown-divider" /></li>
-
-                        <li>
-                            @using (Html.BeginForm(
-                                "Logout",
-                                "Login",
-                                new
-                                {
-                                    area = "Store"
-                                },
-                                FormMethod.Post))
-                            {
-                                @Html.AntiForgeryToken()
-
-                                <button type="submit" class="dropdown-item text-danger">
-                                    <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>
-                                    Đăng xuất
-                                </button>
-                            }
-                        </li>
-                    </ul>
-                </div>
+                @Html.Partial(
+                         "~/Areas/Store/Views/Shared/_AccountDropdown.cshtml")
             }
             else
             {
@@ -207,16 +154,28 @@
 
                 <span class="store-header__cart-label">Giỏ hàng</span>
 
-                <span class="store-header__cart-count"
-                      data-cart-count
-                      hidden="@(soSanPhamTrongGio <= 0 ? "hidden" : null)">
-                    @soSanPhamTrongGio
-                </span>
+                @if (soSanPhamTrongGio > 0)
+                {
+                    <span class="store-header__cart-count" data-cart-count>
+                        @(soSanPhamTrongGio > 99
+                            ? "99+"
+                            : soSanPhamTrongGio.ToString())
+                    </span>
+                }
+                else
+                {
+                    <span class="store-header__cart-count"
+                          data-cart-count
+                          hidden>0</span>
+                }
             </a>
         </div>
 
         <nav class="store-nav" aria-label="Điều hướng cửa hàng">
-            <a class="store-nav__link is-active" href="@Url.Content("~/")">Trang chủ</a>
+            <a class="store-nav__link is-active"
+               href="@Url.Action("Index", "Home", new { area = "Store" })">
+                Trang chủ
+            </a>
             <a class="store-nav__link" href="#store-products">Sản phẩm</a>
             <a class="store-nav__link" href="#store-promotions">Khuyến mãi</a>
             <a class="store-nav__link" href="#store-support">Hỗ trợ</a>

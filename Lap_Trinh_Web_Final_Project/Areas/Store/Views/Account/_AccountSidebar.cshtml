@@ -1,0 +1,43 @@
+﻿@{
+    string activePage = Model as string ?? "Addresses";
+}
+
+<aside class="account-sidebar">
+    <h2>Tài khoản của tôi</h2>
+
+    <a class="account-sidebar__link @(activePage == "Profile" ? "is-active" : "")"
+       href="@Url.Action("Profile", "Account", new { area = "Store" })">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M4 21a8 8 0 0 1 16 0"></path>
+        </svg>
+        <span>Hồ sơ</span>
+    </a>
+
+    <a class="account-sidebar__link @(activePage == "ChangePassword" ? "is-active" : "")"
+       href="@Url.Action("ChangePassword", "Account", new { area = "Store" })">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="4" y="10" width="16" height="11" rx="2"></rect>
+            <path d="M8 10V7a4 4 0 1 1 8 0v3"></path>
+        </svg>
+        <span>Đổi mật khẩu</span>
+    </a>
+
+    <a class="account-sidebar__link @(activePage == "Addresses" ? "is-active" : "")"
+       href="@Url.Action("Addresses", "Account", new { area = "Store" })">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"></path>
+            <circle cx="12" cy="10" r="2.5"></circle>
+        </svg>
+        <span>Địa chỉ nhận hàng</span>
+    </a>
+
+    <a class="account-sidebar__link @(activePage == "Orders" ? "is-active" : "")"
+       href="@Url.Action("Orders", "Account", new { area = "Store" })">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 3h10l3 3v15H4V3h3Z"></path>
+            <path d="M8 9h8M8 13h8M8 17h5"></path>
+        </svg>
+        <span>Đơn hàng của tôi</span>
+    </a>
+</aside>

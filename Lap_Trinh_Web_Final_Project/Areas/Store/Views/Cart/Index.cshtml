@@ -9,7 +9,9 @@
 
     var vi = new CultureInfo("vi-VN");
     var items = Model == null ? null : Model.Items;
-    var isAuthenticated = Session["AccountId"] != null;
+    var isAuthenticated =
+        Session["AccountId"] != null &&
+        Session["UserId"] != null;
 }
 
 @section styles {
@@ -62,8 +64,10 @@
             <div class="store-cart__empty-icon">
                 <i class="bi bi-cart3" aria-hidden="true"></i>
             </div>
+
             <h2>Giỏ hàng của bạn đang trống</h2>
             <p>Hãy khám phá sản phẩm và chọn món bạn yêu thích.</p>
+
             <a class="store-cart__checkout"
                href="@Url.Action("Index", "Home", new { area = "Store" })">
                 Khám phá sản phẩm ngay
@@ -76,10 +80,10 @@
             <div class="store-cart__list-column">
                 <div class="store-cart__selection-bar">
                     <label class="store-cart__select-all">
-                        <input type="checkbox" data-select-all checked />
-                        <span data-select-all-label>
-                            Chọn tất cả
-                        </span>
+                        <input type="checkbox"
+                               data-select-all
+                               checked />
+                        <span data-select-all-label>Chọn tất cả</span>
                     </label>
 
                     <button type="button"
@@ -95,6 +99,7 @@
                     @foreach (var item in items)
                     {
                         var maxStock = Math.Max(1, item.AvailableStock);
+
                         var detailsUrl = Url.Action(
                             "Details",
                             "Home",
@@ -107,7 +112,7 @@
                         <article class="store-cart__item"
                                  data-cart-row
                                  data-product-id="@item.ProductId"
-                                 data-variant-id="@(item.VariantId.HasValue ? item.VariantId.Value.ToString() : "")"
+                                 data-variant-id="@(item.VariantId.HasValue ? item.VariantId.Value.ToString(CultureInfo.InvariantCulture) : "")"
                                  data-unit-price="@item.UnitPrice.ToString(CultureInfo.InvariantCulture)"
                                  data-available-stock="@item.AvailableStock"
                                  data-details-url="@detailsUrl"
@@ -289,8 +294,8 @@
 
         value = value.Trim();
 
-        if (value.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
-            || value.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+        if (value.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+            value.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
         {
             return value;
         }
