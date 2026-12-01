@@ -13,7 +13,7 @@
     string adminInitial = adminEmail.Substring(0, 1).ToUpper();
 
     string homeUrl = Url.Action("Index", "Home", new { area = "Admin" });
-    bool inProduct = activeMenu.StartsWith("product") || activeMenu.StartsWith("category");   // đang ở nhóm Quản lý sản phẩm -> mở sẵn menu con
+    bool inProduct = activeMenu.StartsWith("product") || activeMenu.StartsWith("category") || activeMenu.StartsWith("brand") || activeMenu == "inventory";   // đang ở nhóm Quản lý sản phẩm -> mở sẵn menu con
 }
 <!DOCTYPE html>
 <html lang="vi" data-bs-theme="light">
@@ -85,8 +85,8 @@
                 <li><a href="@Url.Action("Index", "Products", new { area = "Admin" })" class="@(activeMenu == "product" ? "active" : "")">Tất cả sản phẩm</a></li>
                 <li><a href="@Url.Action("Create", "Products", new { area = "Admin" })" class="@(activeMenu == "product-create" ? "active" : "")">Thêm sản phẩm</a></li>
                 <li><a href="@Url.Action("Index", "Categories", new { area = "Admin" })" class="@(activeMenu.StartsWith("category") ? "active" : "")">Danh mục</a></li>
-                <li><a href="#">Thương hiệu</a></li>
-                <li><a href="#">Tồn kho</a></li>
+                <li><a href="@Url.Action("Index", "Brands", new { area = "Admin" })" class="@(activeMenu.StartsWith("brand") ? "active" : "")">Thương hiệu</a></li>
+                <li><a href="@Url.Action("Inventory", "Products", new { area = "Admin" })" class="@(activeMenu == "inventory" ? "active" : "")">Tồn kho</a></li>
             </ul>
 
             <a href="#subAccount" class="ad-link" data-bs-toggle="collapse" role="button" aria-expanded="false" data-tip="Quản lý tài khoản">

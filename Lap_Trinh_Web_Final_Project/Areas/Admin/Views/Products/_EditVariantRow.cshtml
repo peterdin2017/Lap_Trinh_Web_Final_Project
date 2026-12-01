@@ -63,7 +63,7 @@
 
         @if (!string.IsNullOrWhiteSpace(Model.CurrentImageUrl))
         {
-            <img src="@Url.Content(Model.CurrentImageUrl)"
+            <img src="@Lap_Trinh_Web_Final_Project.Services.ImageService.ResolveUrl(Model.CurrentImageUrl)"
                  class="pf-edit-variant-image"
                  alt="Ảnh hiện tại của biến thể" />
         }

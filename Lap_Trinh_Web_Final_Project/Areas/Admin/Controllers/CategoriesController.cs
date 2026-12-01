@@ -17,23 +17,38 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Admin.Controllers
         }
 
         [HttpGet]
-        public ActionResult Create()
+        public ActionResult Create(long? parentId)
         {
+            long? validParent = (parentId.HasValue && categoryService.LaDanhMucGoc(parentId.Value))
+                ? parentId
+                : null;
+
             var vm = new CategoryCreateViewModel
             {
-                ParentOptions = categoryService.LayDanhMucGocSelect()
+                ParentId = validParent,
+                ParentOptions = categoryService.LayDanhMucGocSelect(validParent)
             };
             return View(vm);
         }
 
+        // Chỉ bind các trường nghiệp vụ, không cho người dùng gửi trường hệ thống (CategoryId, CreatedAt, UpdatedAt)
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Create(CategoryCreateViewModel vm)
+        public ActionResult Create([Bind(Include = "CategoryName,ParentId")] CategoryCreateViewModel vm)
         {
             if (vm == null) return new HttpStatusCodeResult(400);
 
+            if (vm.CategoryName != null)
+            {
+                vm.CategoryName = vm.CategoryName.Trim();
+                if (vm.CategoryName.Length == 0)
+                {
+                    ModelState.AddModelError("CategoryName", "Vui lòng nhập tên danh mục.");
+                }
+            }
+
             if (vm.ParentId.HasValue && !categoryService.LaDanhMucGoc(vm.ParentId.Value))
-                ModelState.AddModelError("ParentId", "Danh mục cha không hợp lệ.");
+                ModelState.AddModelError("ParentId", "Danh mục cha không hợp lệ (chỉ danh mục gốc mới có thể làm cha).");
 
             if (ModelState.IsValid && categoryService.TrungTen(vm.CategoryName, vm.ParentId))
                 ModelState.AddModelError("CategoryName", "Tên danh mục đã tồn tại trong cùng cấp.");
@@ -41,7 +56,7 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Admin.Controllers
             if (!ModelState.IsValid)
             {
                 ViewBag.ErrorMessage = "Dữ liệu chưa hợp lệ. Vui lòng kiểm tra lại.";
-                vm.ParentOptions = categoryService.LayDanhMucGocSelect();
+                vm.ParentOptions = categoryService.LayDanhMucGocSelect(vm.ParentId);
                 return View(vm);
             }
 
@@ -55,7 +70,7 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Admin.Controllers
             {
                 System.Diagnostics.Trace.TraceError(ex.ToString());
                 ViewBag.ErrorMessage = "Không thể lưu danh mục. Vui lòng thử lại.";
-                vm.ParentOptions = categoryService.LayDanhMucGocSelect();
+                vm.ParentOptions = categoryService.LayDanhMucGocSelect(vm.ParentId);
                 return View(vm);
             }
         }
@@ -70,12 +85,21 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Admin.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Edit(CategoryEditViewModel vm)
+        public ActionResult Edit([Bind(Include = "CategoryId,CategoryName,ParentId")] CategoryEditViewModel vm)
         {
             if (vm == null) return new HttpStatusCodeResult(400);
 
+            if (vm.CategoryName != null)
+            {
+                vm.CategoryName = vm.CategoryName.Trim();
+                if (vm.CategoryName.Length == 0)
+                {
+                    ModelState.AddModelError("CategoryName", "Vui lòng nhập tên danh mục.");
+                }
+            }
+
             if (ModelState.IsValid && !categoryService.ChaHopLe(vm.CategoryId, vm.ParentId))
-                ModelState.AddModelError("ParentId", "Danh mục cha không hợp lệ hoặc có thể tạo vòng lặp.");
+                ModelState.AddModelError("ParentId", "Danh mục cha không hợp lệ hoặc danh mục đang có danh mục con nên phải giữ ở cấp gốc.");
 
             if (ModelState.IsValid
                 && categoryService.TrungTen(vm.CategoryName, vm.ParentId, vm.CategoryId))
@@ -84,10 +108,7 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Admin.Controllers
             if (!ModelState.IsValid)
             {
                 ViewBag.ErrorMessage = "Dữ liệu chưa hợp lệ. Vui lòng kiểm tra lại.";
-                CategoryEditViewModel fresh = categoryService.LayThongTinSua(vm.CategoryId);
-                if (fresh == null) return HttpNotFound();
-                vm.CanChangeParent = fresh.CanChangeParent;
-                vm.ParentOptions = fresh.ParentOptions;
+                NapLaiThongTinHeThong(vm);
                 return View(vm);
             }
 
@@ -103,10 +124,7 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Admin.Controllers
             {
                 System.Diagnostics.Trace.TraceError(ex.ToString());
                 ViewBag.ErrorMessage = "Không thể cập nhật danh mục. Vui lòng thử lại.";
-                CategoryEditViewModel fresh = categoryService.LayThongTinSua(vm.CategoryId);
-                if (fresh == null) return HttpNotFound();
-                vm.CanChangeParent = fresh.CanChangeParent;
-                vm.ParentOptions = fresh.ParentOptions;
+                NapLaiThongTinHeThong(vm);
                 return View(vm);
             }
         }
@@ -117,18 +135,27 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Admin.Controllers
         {
             try
             {
-                CategoryDeleteResult result = categoryService.Xoa(id);
-                switch (result)
+                CategoryDeleteInfo info = categoryService.XoaChiTiet(id);
+                switch (info.Status)
                 {
                     case CategoryDeleteResult.Deleted:
-                        TempData["Success"] = "Đã xóa danh mục.";
+                        TempData["Success"] = "Đã xóa danh mục \"" + info.CategoryName + "\".";
                         break;
+
                     case CategoryDeleteResult.HasChildren:
-                        TempData["Warning"] = "Không thể xóa: danh mục vẫn còn danh mục con.";
+                        TempData["Error"] = string.Format(
+                            "Không thể xóa danh mục \"{0}\" vì đang có {1} danh mục con trực thuộc.",
+                            info.CategoryName,
+                            info.ChildCount);
                         break;
+
                     case CategoryDeleteResult.HasProducts:
-                        TempData["Warning"] = "Không thể xóa: vẫn còn sản phẩm đang dùng danh mục này.";
+                        TempData["Error"] = string.Format(
+                            "Không thể xóa danh mục \"{0}\" vì đang có {1} sản phẩm sử dụng danh mục này.",
+                            info.CategoryName,
+                            info.ProductCount);
                         break;
+
                     default:
                         TempData["Error"] = "Không tìm thấy danh mục cần xóa.";
                         break;
@@ -137,10 +164,23 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Admin.Controllers
             catch (Exception ex)
             {
                 System.Diagnostics.Trace.TraceError(ex.ToString());
-                TempData["Error"] = "Không thể xóa danh mục. Hãy kiểm tra các dữ liệu liên quan.";
+                TempData["Error"] = "Không thể xóa danh mục vì đang có dữ liệu liên quan.";
             }
 
             return RedirectToAction("Index");
+        }
+
+        private void NapLaiThongTinHeThong(CategoryEditViewModel vm)
+        {
+            CategoryEditViewModel fresh = categoryService.LayThongTinSua(vm.CategoryId);
+            if (fresh == null) return;
+
+            vm.CanChangeParent = fresh.CanChangeParent;
+            vm.ChildCount = fresh.ChildCount;
+            vm.ProductCount = fresh.ProductCount;
+            vm.CreatedAt = fresh.CreatedAt;
+            vm.UpdatedAt = fresh.UpdatedAt;
+            vm.ParentOptions = categoryService.LayDanhMucChaSelect(vm.CategoryId, vm.ParentId);
         }
     }
 }

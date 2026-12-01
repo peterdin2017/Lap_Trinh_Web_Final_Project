@@ -1,0 +1,310 @@
+@using System.Globalization
+@using Lap_Trinh_Web_Final_Project.Areas.Admin.ViewModels
+@using Lap_Trinh_Web_Final_Project.Services
+@model ProductInventoryViewModel
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Quản lý tồn kho";
+    ViewBag.PageTitle = "Quản lý tồn kho";
+    ViewBag.PageSubtitle = "Theo dõi hàng sắp hết, hết hàng và điều chỉnh nhanh tồn kho sản phẩm / biến thể";
+    ViewBag.ActiveMenu = "inventory";
+
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+    var items = Model.Items ?? new List<InventoryProductRow>();
+    string returnUrl = Request != null && Request.RawUrl != null
+        ? Request.RawUrl
+        : Url.Action("Inventory", "Products", new { area = "Admin" });
+}
+
+@section styles {
+    <link href="~/Content/admin/product.css?v=5" rel="stylesheet" />
+    <style>
+        .inv-stock-form {
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 6px;
+            margin: 0;
+        }
+
+        .inv-stock-input {
+            width: 88px;
+            height: 32px;
+            min-height: 32px !important;
+            text-align: right;
+            font-size: 12.5px;
+        }
+
+        .inv-variant-list {
+            display: grid;
+            gap: 6px;
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px dashed #E5E7EB;
+        }
+
+        .inv-variant-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 5px 8px;
+            border-radius: 7px;
+            background: #F8FAFC;
+            font-size: 12px;
+        }
+
+        .inv-badge-low {
+            color: #B54708;
+            background: #FFFAEB;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .inv-badge-out {
+            color: #B42318;
+            background: #FEF3F2;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .inv-badge-ok {
+            color: #067647;
+            background: #ECFDF3;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+    </style>
+}
+
+@section headerActions {
+    <a href="@Url.Action("Index", "Products", new { area = "Admin" })" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-list-ul me-1"></i>Tất cả sản phẩm
+    </a>
+    <a href="@Url.Action("Create", "Products", new { area = "Admin" })" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-lg me-1"></i>Thêm sản phẩm
+    </a>
+}
+
+<section class="ad-card pf-list-card">
+    <div class="pf-toolbar">
+        <div class="pf-filter-fields">
+            <label class="pf-search" for="invSearch">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input type="search" id="invSearch" class="form-control form-control-sm" placeholder="Tìm sản phẩm, biến thể, thương hiệu..." autocomplete="off" />
+            </label>
+            <select id="invCategory" class="form-select form-select-sm pf-category-filter" aria-label="Lọc theo danh mục">
+                <option value="">Tất cả danh mục</option>
+                @foreach (var cat in Model.Categories)
+                {
+                    <option value="@cat.Value">@cat.Text</option>
+                }
+            </select>
+        </div>
+
+        <div class="pf-tabs" role="group" aria-label="Lọc mức tồn kho" id="invTabs" data-initial="@Model.InitialStockFilter">
+            <button type="button" class="@(Model.InitialStockFilter == "all" ? "active" : "")" data-stock="all">
+                Tất cả <span class="pf-count">@Model.TotalProducts</span>
+            </button>
+            <button type="button" class="@(Model.InitialStockFilter == "out" ? "active" : "")" data-stock="out">
+                Hết hàng <span class="pf-count">@Model.OutOfStockCount</span>
+            </button>
+            <button type="button" class="@(Model.InitialStockFilter == "low" ? "active" : "")" data-stock="low">
+                Sắp hết (1-@Model.LowStockThreshold) <span class="pf-count">@Model.LowStockCount</span>
+            </button>
+            <button type="button" class="@(Model.InitialStockFilter == "in" ? "active" : "")" data-stock="in">
+                Đủ hàng <span class="pf-count">@Model.InStockCount</span>
+            </button>
+        </div>
+    </div>
+
+    @if (items.Count == 0)
+    {
+        <div class="pf-empty-state">
+            <span class="pf-empty-icon"><i class="bi bi-box-seam"></i></span>
+            <h3>Kho hàng đang trống</h3>
+            <p>Hãy thêm sản phẩm mới để bắt đầu quản lý tồn kho.</p>
+            <a href="@Url.Action("Create", "Products", new { area = "Admin" })" class="btn btn-primary btn-sm">Thêm sản phẩm</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table pf-table align-middle" id="invTable" style="table-layout:auto;">
+                <thead>
+                    <tr>
+                        <th style="min-width: 260px;">Sản phẩm</th>
+                        <th style="width: 170px;">Danh mục</th>
+                        <th style="width: 115px;">Trạng thái bán</th>
+                        <th style="width: 135px;" class="text-center">Tình trạng kho</th>
+                        <th style="min-width: 310px;" class="text-end">Điều chỉnh số lượng tồn kho</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in items)
+                    {
+                        var statusClass = item.Status == "active" ? "is-active" : item.Status == "hidden" ? "is-hidden" : "is-draft";
+                        var statusLabel = item.Status == "active" ? "Đang bán" : item.Status == "hidden" ? "Ẩn" : "Bản nháp";
+                        var varNames = item.HasVariants ? string.Join(" ", item.Variants.Select(v => v.VariantName)) : "";
+                        var searchBlob = ((item.ProductName ?? "") + " " + (item.Brand ?? "") + " " + varNames).ToLowerInvariant();
+                        string stockBucket = item.StockQuantity <= 0
+                            ? "out"
+                            : (item.StockQuantity <= Model.LowStockThreshold ? "low" : "in");
+
+                        <tr data-bucket="@stockBucket"
+                            data-cat-id="@item.CategoryId"
+                            data-parent-cat-id="@(item.ParentCategoryId.HasValue ? item.ParentCategoryId.Value.ToString() : "")"
+                            data-search="@searchBlob">
+                            <td>
+                                <div class="pf-product-cell">
+                                    <span class="pf-thumb-sm">
+                                        <i class="bi bi-image pf-image-fallback" aria-hidden="true"></i>
+                                        @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+                                        {
+                                            <img src="@ImageService.ResolveUrl(item.ImageUrl)" alt="" loading="lazy" onerror="this.style.display='none';" />
+                                        }
+                                    </span>
+                                    <div class="pf-name-box">
+                                        <a href="@Url.Action("Edit", "Products", new { area = "Admin", id = item.ProductId })"
+                                           class="pf-name text-decoration-none d-block" title="@item.ProductName">
+                                            @item.ProductName
+                                        </a>
+                                        <div class="pf-meta">
+                                            Mã #@item.ProductId · @(string.IsNullOrWhiteSpace(item.Brand) ? "Chưa rõ hãng" : item.Brand) · @string.Format(vi, "{0:N0} đ", item.Price)
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="pf-category-name" title="@item.CategoryPath">@item.CategoryPath</span>
+                            </td>
+                            <td>
+                                <span class="pf-status @statusClass">@statusLabel</span>
+                            </td>
+                            <td class="text-center">
+                                @if (item.StockQuantity <= 0)
+                                {
+                                    <span class="inv-badge-out">Hết hàng (0)</span>
+                                }
+                                else if (item.StockQuantity <= Model.LowStockThreshold)
+                                {
+                                    <span class="inv-badge-low">Sắp hết (@item.StockQuantity)</span>
+                                }
+                                else
+                                {
+                                    <span class="inv-badge-ok">Tổng: @item.StockQuantity</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                @if (!item.HasVariants)
+                                {
+                                    using (Html.BeginForm("UpdateStock", "Products", new { area = "Admin" }, FormMethod.Post, new { @class = "inv-stock-form" }))
+                                    {
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@item.ProductId" />
+                                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                        <input type="number" name="stockQuantity" value="@item.StockQuantity" min="0" step="1"
+                                               class="form-control form-control-sm inv-stock-input" aria-label="Tồn kho @item.ProductName" />
+                                        <button type="submit" class="btn btn-primary btn-sm">Lưu</button>
+                                    }
+                                }
+                                else
+                                {
+                                    <div class="small text-muted mb-1">Cập nhật theo từng biến thể (tự cộng vào tổng kho):</div>
+                                    <div class="inv-variant-list text-start">
+                                        @foreach (var v in item.Variants)
+                                        {
+                                            <div class="inv-variant-item">
+                                                <div>
+                                                    <strong>@v.VariantName</strong>
+                                                    <span class="text-muted ms-1">(@string.Format(vi, "{0:N0} đ", v.Price))</span>
+                                                    @if (v.StockQuantity <= 0)
+                                                    {
+                                                        <span class="text-danger ms-1 fw-semibold">· Hết</span>
+                                                    }
+                                                </div>
+                                                @using (Html.BeginForm("UpdateVariantStock", "Products", new { area = "Admin" }, FormMethod.Post, new { @class = "inv-stock-form" }))
+                                                {
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="variantId" value="@v.VariantId" />
+                                                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                                    <input type="number" name="stockQuantity" value="@v.StockQuantity" min="0" step="1"
+                                                           class="form-control form-control-sm inv-stock-input" aria-label="Tồn kho @v.VariantName" />
+                                                    <button type="submit" class="btn btn-outline-primary btn-sm">Lưu</button>
+                                                }
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    <tr id="invNoResult" hidden>
+                        <td colspan="5" class="pf-no-result">Không có mặt hàng nào khớp bộ lọc.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pf-list-foot">
+            <span>Đang hiển thị <strong id="invShown">@items.Count</strong> / @items.Count sản phẩm</span>
+            <span class="small">Mọi thay đổi tồn kho được đồng bộ trực tiếp sang Store và Giỏ hàng.</span>
+        </div>
+    }
+</section>
+
+@section scripts {
+    <script>
+        (function () {
+            var search = document.getElementById('invSearch');
+            var cat = document.getElementById('invCategory');
+            var tabs = document.getElementById('invTabs');
+            var table = document.getElementById('invTable');
+            var noResult = document.getElementById('invNoResult');
+            var shown = document.getElementById('invShown');
+            if (!table) return;
+
+            var rows = Array.prototype.slice.call(table.querySelectorAll('tbody tr[data-bucket]'));
+            var currentStock = tabs ? (tabs.getAttribute('data-initial') || 'all') : 'all';
+
+            function applyFilter() {
+                var q = (search.value || '').trim().toLocaleLowerCase('vi-VN');
+                var catId = cat.value || '';
+                var visibleCount = 0;
+
+                rows.forEach(function (row) {
+                    var okBucket = currentStock === 'all' || row.dataset.bucket === currentStock;
+                    var okSearch = !q || (row.dataset.search || '').indexOf(q) >= 0;
+                    var okCat = !catId || row.dataset.catId === catId || row.dataset.parentCatId === catId;
+                    var show = okBucket && okSearch && okCat;
+                    row.hidden = !show;
+                    if (show) visibleCount++;
+                });
+
+                if (noResult) noResult.hidden = visibleCount > 0;
+                if (shown) shown.textContent = visibleCount;
+            }
+
+            search.addEventListener('input', applyFilter);
+            cat.addEventListener('change', applyFilter);
+
+            if (tabs) {
+                tabs.addEventListener('click', function (e) {
+                    var btn = e.target.closest('button[data-stock]');
+                    if (!btn) return;
+                    tabs.querySelectorAll('button').forEach(function (b) { b.classList.remove('active'); });
+                    btn.classList.add('active');
+                    currentStock = btn.getAttribute('data-stock');
+                    applyFilter();
+                });
+            }
+
+            applyFilter();
+        })();
+    </script>
+}

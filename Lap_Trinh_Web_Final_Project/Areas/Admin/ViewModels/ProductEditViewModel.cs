@@ -1,10 +1,34 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Web;
 using System.Web.Mvc;
 
 namespace Lap_Trinh_Web_Final_Project.Areas.Admin.ViewModels
 {
+    public class ProductExtraImageEditInput
+    {
+        public long ImageId
+        {
+            get; set;
+        }
+
+        public string ImageUrl
+        {
+            get; set;
+        }
+
+        public int SortOrder
+        {
+            get; set;
+        }
+
+        public bool IsDeleted
+        {
+            get; set;
+        }
+    }
+
     public class ProductEditViewModel
     {
         public long ProductId
@@ -74,7 +98,25 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Admin.ViewModels
             get; set;
         }
 
+        public bool RemoveMainImage
+        {
+            get; set;
+        }
+
         public HttpPostedFileBase MainImage
+        {
+            get; set;
+        }
+
+        // Ảnh phụ hiện có trong bảng ProductImages
+        public List<ProductExtraImageEditInput> ExistingExtraImages
+        {
+            get; set;
+        }
+            = new List<ProductExtraImageEditInput>();
+
+        // Ảnh phụ tải thêm mới khi sửa sản phẩm
+        public IEnumerable<HttpPostedFileBase> ExtraImages
         {
             get; set;
         }
@@ -96,5 +138,31 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Admin.ViewModels
             get; set;
         }
             = new List<ProductVariantEditInput>();
+
+        // Thông tin hệ thống chỉ đọc để hiển thị ở trang Sửa (không bind từ form POST)
+        public DateTime? CreatedAt
+        {
+            get; set;
+        }
+
+        public DateTime? UpdatedAt
+        {
+            get; set;
+        }
+
+        public DateTime? PublishedAt
+        {
+            get; set;
+        }
+
+        public int SoldCount
+        {
+            get; set;
+        }
+
+        public bool IsInUse
+        {
+            get; set;
+        }
     }
 }

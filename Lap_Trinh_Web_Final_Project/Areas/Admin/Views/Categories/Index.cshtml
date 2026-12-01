@@ -5,7 +5,7 @@
     Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
     ViewBag.Title = "Danh mục";
     ViewBag.PageTitle = "Danh mục sản phẩm";
-    ViewBag.PageSubtitle = "Quản lý nhóm sản phẩm hiển thị trên cửa hàng";
+    ViewBag.PageSubtitle = "Quản lý nhóm sản phẩm cha - con hiển thị trên cửa hàng";
     ViewBag.ActiveMenu = "category";
     var categories = Model ?? new List<CategoryListItem>();
     var roots = categories.Where(c => c.Cap == 0).OrderBy(c => c.CategoryName).ToList();
@@ -14,7 +14,7 @@
 }
 
 @section styles {
-    <link href="~/Content/admin/category-admin.css?v=2" rel="stylesheet" />
+    <link href="~/Content/admin/category-admin.css?v=3" rel="stylesheet" />
 }
 
 @section headerActions {
@@ -52,7 +52,7 @@
                     <th class="text-end cat-number-col">Danh mục con</th>
                     <th class="text-end cat-number-col">Sản phẩm</th>
                     <th class="text-end cat-date-col">Ngày tạo</th>
-                    <th class="text-end cat-actions-col">Thao tác</th>
+                    <th class="text-end cat-actions-col" style="width: 205px;">Thao tác</th>
                 </tr>
             </thead>
             <tbody>
@@ -60,6 +60,7 @@
                 {
                     string parentName = category.ParentName ?? string.Empty;
                     string searchText = ((category.CategoryName ?? string.Empty) + " " + parentName).ToLowerInvariant();
+                    bool inUse = category.SoDanhMucCon > 0 || category.SoSanPham > 0;
                     <tr data-level="@(category.Cap == 0 ? "root" : "child")"
                         data-name="@searchText"
                         data-category="@category.CategoryName"
@@ -76,10 +77,30 @@
                         </td>
                         <td>@(string.IsNullOrWhiteSpace(category.ParentName) ? "—" : category.ParentName)</td>
                         <td class="text-end">@category.SoDanhMucCon</td>
-                        <td class="text-end">@category.SoSanPham</td>
+                        <td class="text-end">
+                            <a href="@Url.Action("Index", "Products", new { area = "Admin", categoryId = category.CategoryId })"
+                               class="text-decoration-none fw-semibold"
+                               title="Xem sản phẩm thuộc danh mục này">
+                                @if (category.Cap == 0 && category.SoSanPhamCaNhanh != category.SoSanPham)
+                                {
+                                    <span>@category.SoSanPham (@category.SoSanPhamCaNhanh nhánh)</span>
+                                }
+                                else
+                                {
+                                    <span>@category.SoSanPham</span>
+                                }
+                            </a>
+                        </td>
                         <td class="text-end cat-date">@(category.CreatedAt.HasValue ? category.CreatedAt.Value.ToString("dd/MM/yyyy HH:mm") : "—")</td>
                         <td>
                             <div class="cat-actions">
+                                @if (category.Cap == 0)
+                                {
+                                    <a href="@Url.Action("Create", "Categories", new { area = "Admin", parentId = category.CategoryId })"
+                                       class="btn cat-action-btn cat-edit-btn" title="Thêm danh mục con cho @(category.CategoryName)">
+                                        <i class="bi bi-plus-lg"></i><span>Con</span>
+                                    </a>
+                                }
                                 <a href="@Url.Action("Edit", "Categories", new { area = "Admin", id = category.CategoryId })"
                                    class="btn cat-action-btn cat-edit-btn" title="Sửa danh mục">
                                     <i class="bi bi-pencil-square"></i><span>Sửa</span>
@@ -91,7 +112,9 @@
                                 }, FormMethod.Post, new
                                 {
                                     @class = "cat-delete-form",
-                                    data_confirm = "Bạn có chắc muốn xóa danh mục này? Nếu danh mục có danh mục con hoặc sản phẩm, hệ thống sẽ không xóa."
+                                    data_confirm = inUse
+                                        ? "Danh mục \"" + category.CategoryName + "\" đang có dữ liệu liên quan (danh mục con hoặc sản phẩm). Hệ thống sẽ kiểm tra và chặn xóa nếu đang sử dụng. Tiếp tục?"
+                                        : "Bạn có chắc muốn xóa danh mục \"" + category.CategoryName + "\"?"
                                 }))
                                 {
                                     @Html.AntiForgeryToken()

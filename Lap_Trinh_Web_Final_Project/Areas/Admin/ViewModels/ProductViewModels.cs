@@ -112,4 +112,62 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Admin.ViewModels
                 && (Image == null || Image.ContentLength == 0);
         }
     }
+
+    public class InventoryVariantRow
+    {
+        public long VariantId { get; set; }
+        public string VariantName { get; set; }
+        public decimal Price { get; set; }
+        public int StockQuantity { get; set; }
+        public string ImageUrl { get; set; }
+    }
+
+    public class InventoryProductRow
+    {
+        public long ProductId { get; set; }
+        public long CategoryId { get; set; }
+        public long? ParentCategoryId { get; set; }
+        public string CategoryPath { get; set; }
+        public string ProductName { get; set; }
+        public string Brand { get; set; }
+        public decimal Price { get; set; }
+        public int StockQuantity { get; set; }
+        public string Status { get; set; }
+        public string ImageUrl { get; set; }
+        public List<InventoryVariantRow> Variants { get; set; } = new List<InventoryVariantRow>();
+
+        public bool HasVariants
+        {
+            get { return Variants != null && Variants.Count > 0; }
+        }
+    }
+
+    public class ProductInventoryViewModel
+    {
+        public int LowStockThreshold { get; set; } = 5;
+        public string InitialStockFilter { get; set; }
+        public int TotalProducts { get; set; }
+        public int InStockCount { get; set; }
+        public int LowStockCount { get; set; }
+        public int OutOfStockCount { get; set; }
+
+        public List<SelectListItem> Categories { get; set; } = new List<SelectListItem>();
+        public List<InventoryProductRow> Items { get; set; } = new List<InventoryProductRow>();
+    }
+
+    public class BrandSummaryItem
+    {
+        public string BrandName { get; set; }
+        public int ProductCount { get; set; }
+        public int ActiveProductCount { get; set; }
+        public int TotalStock { get; set; }
+    }
+
+    public class ProductBrandIndexViewModel
+    {
+        public int TotalBrands { get; set; }
+        public int BrandedProductCount { get; set; }
+        public int UnbrandedProductCount { get; set; }
+        public List<BrandSummaryItem> Items { get; set; } = new List<BrandSummaryItem>();
+    }
 }

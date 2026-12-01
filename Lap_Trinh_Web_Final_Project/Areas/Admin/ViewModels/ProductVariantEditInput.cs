@@ -38,5 +38,11 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Admin.ViewModels
         {
             get; set;
         }
+
+        // Chỉ đọc: biến thể đã nằm trong đơn hàng / giỏ hàng thì không được xóa
+        public bool IsInUse
+        {
+            get; set;
+        }
     }
 }

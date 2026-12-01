@@ -1,0 +1,422 @@
+@using System.Globalization
+@using Lap_Trinh_Web_Final_Project.Areas.Admin.ViewModels
+@using Lap_Trinh_Web_Final_Project.Services
+@model BrandsIndexViewModel
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Thương hiệu";
+    ViewBag.PageTitle = "Thương hiệu sản phẩm";
+    ViewBag.PageSubtitle = "Quản lý hãng sản xuất, chuẩn hóa tên thương hiệu và theo dõi sản phẩm theo hãng";
+    ViewBag.ActiveMenu = "brand";
+
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+    var brands = Model.Brands ?? new List<BrandListItem>();
+    int activeBrandCount = brands.Count(b => b.ActiveProductCount > 0);
+    int outStockBrandCount = brands.Count(b => b.OutOfStockCount > 0);
+}
+
+@section styles {
+    <link href="~/Content/admin/product.css?v=5" rel="stylesheet" />
+    <style>
+        .br-unbranded-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 12px 16px;
+            margin-bottom: 14px;
+            border: 1px solid #FEDF89;
+            border-radius: 10px;
+            background: #FFFAEB;
+            color: #93370D;
+            font-size: 12.5px;
+        }
+
+        .br-product-Checklist {
+            max-height: 260px;
+            overflow-y: auto;
+            border: 1px solid #E5E7EB;
+            border-radius: 8px;
+            padding: 8px 12px;
+            background: #FAFBFC;
+        }
+
+        .br-product-check-item {
+            padding: 6px 0;
+            border-bottom: 1px dashed #EAECF0;
+            font-size: 12.5px;
+        }
+
+        .br-product-check-item:last-child {
+            border-bottom: 0;
+        }
+    </style>
+}
+
+@section headerActions {
+    <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#assignBrandModal">
+        <i class="bi bi-tag me-1"></i>Gán / Thêm thương hiệu
+    </button>
+    <a href="@Url.Action("Create", "Products", new { area = "Admin" })" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-lg me-1"></i>Thêm sản phẩm
+    </a>
+}
+
+@if (Model.UnbrandedProductCount > 0)
+{
+    <div class="br-unbranded-banner">
+        <div>
+            <i class="bi bi-info-circle me-1"></i>
+            Hiện có <strong>@Model.UnbrandedProductCount sản phẩm</strong> chưa được gắn thương hiệu.
+        </div>
+        <div class="d-flex gap-2">
+            <a href="@Url.Action("Index", "Products", new { area = "Admin", brand = "__none__" })" class="btn btn-sm btn-outline-secondary bg-white">
+                Xem SP chưa có hãng
+            </a>
+            <button type="button" class="btn btn-sm btn-warning" data-bs-toggle="modal" data-bs-target="#assignBrandModal">
+                Gán thương hiệu ngay
+            </button>
+        </div>
+    </div>
+}
+
+<section class="ad-card pf-list-card">
+    <div class="pf-toolbar">
+        <div class="pf-filter-fields">
+            <label class="pf-search" for="brSearch">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input type="search" id="brSearch" class="form-control form-control-sm" placeholder="Tìm tên thương hiệu..." autocomplete="off" />
+            </label>
+        </div>
+
+        <div class="pf-tabs" role="group" aria-label="Lọc thương hiệu" id="brTabs">
+            <button type="button" class="active" data-filter="all">
+                Tất cả <span class="pf-count">@brands.Count</span>
+            </button>
+            <button type="button" data-filter="active">
+                Đang mở bán <span class="pf-count">@activeBrandCount</span>
+            </button>
+            <button type="button" data-filter="out">
+                Có mã hết hàng <span class="pf-count">@outStockBrandCount</span>
+            </button>
+        </div>
+    </div>
+
+    @if (brands.Count == 0)
+    {
+        <div class="pf-empty-state">
+            <span class="pf-empty-icon"><i class="bi bi-award"></i></span>
+            <h3>Chưa có thương hiệu nào</h3>
+            <p>Hãy gán thương hiệu cho sản phẩm có sẵn hoặc tạo sản phẩm mới kèm tên thương hiệu.</p>
+            <div class="d-flex gap-2">
+                @if (Model.AllProducts.Count > 0)
+                {
+                    <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#assignBrandModal">
+                        Gán thương hiệu cho sản phẩm
+                    </button>
+                }
+                <a href="@Url.Action("Create", "Products", new { area = "Admin" })" class="btn btn-primary btn-sm">
+                    Thêm sản phẩm
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table pf-table align-middle" id="brTable" style="table-layout:auto;">
+                <thead>
+                    <tr>
+                        <th style="min-width: 220px;">Thương hiệu</th>
+                        <th class="text-center" style="width: 150px;">Sản phẩm</th>
+                        <th class="text-end" style="width: 150px;">Tổng tồn kho</th>
+                        <th class="text-end" style="width: 210px;">Khoảng giá</th>
+                        <th class="text-end" style="width: 250px;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var b in brands)
+                    {
+                        string sampleSrc = ImageService.ResolveUrl(b.SampleImageUrl);
+                        <tr data-search="@b.BrandName.ToLowerInvariant()"
+                            data-active="@(b.ActiveProductCount > 0 ? "1" : "0")"
+                            data-out="@(b.OutOfStockCount > 0 ? "1" : "0")">
+                            <td>
+                                <div class="pf-product-cell">
+                                    <span class="pf-thumb-sm">
+                                        <i class="bi bi-award pf-image-fallback" aria-hidden="true"></i>
+                                        @if (!string.IsNullOrEmpty(sampleSrc))
+                                        {
+                                            <img src="@sampleSrc" alt="" loading="lazy" onerror="this.style.display='none';" />
+                                        }
+                                    </span>
+                                    <div class="pf-name-box">
+                                        <a href="@Url.Action("Index", "Products", new { area = "Admin", brand = b.BrandName })"
+                                           class="pf-name text-decoration-none d-block">
+                                            @b.BrandName
+                                        </a>
+                                        <div class="pf-meta">
+                                            @b.ActiveProductCount đang bán / @b.ProductCount sản phẩm
+                                            @if (b.HasOrdersOrCarts)
+                                            {
+                                                <span> · Đã phát sinh đơn/giỏ</span>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="text-center">
+                                <a href="@Url.Action("Index", "Products", new { area = "Admin", brand = b.BrandName })"
+                                   class="text-decoration-none fw-semibold">
+                                    @b.ProductCount sản phẩm
+                                </a>
+                            </td>
+                            <td class="text-end">
+                                <div class="fw-semibold">@b.TotalStock</div>
+                                @if (b.OutOfStockCount > 0)
+                                {
+                                    <div class="pf-out-stock">@b.OutOfStockCount mã hết hàng</div>
+                                }
+                            </td>
+                            <td class="text-end fw-semibold">
+                                @if (b.MinPrice == b.MaxPrice)
+                                {
+                                    <span>@string.Format(vi, "{0:N0} đ", b.MinPrice)</span>
+                                }
+                                else
+                                {
+                                    <span>@string.Format(vi, "{0:N0}", b.MinPrice) - @string.Format(vi, "{0:N0} đ", b.MaxPrice)</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <div class="pf-row-actions">
+                                    <a class="btn pf-action-btn pf-edit-btn"
+                                       href="@Url.Action("Create", "Products", new { area = "Admin", brand = b.BrandName })"
+                                       title="Thêm sản phẩm mới thuộc hãng @b.BrandName">
+                                        <i class="bi bi-plus-lg"></i><span>SP</span>
+                                    </a>
+
+                                    <button type="button"
+                                            class="btn pf-action-btn pf-edit-btn"
+                                            data-rename-brand="@b.BrandName"
+                                            data-product-count="@b.ProductCount"
+                                            title="Đổi tên hoặc gộp thương hiệu">
+                                        <i class="bi bi-pencil-square"></i><span>Đổi tên</span>
+                                    </button>
+
+                                    @using (Html.BeginForm("Remove", "Brands", new { area = "Admin" }, FormMethod.Post, new
+                                    {
+                                        @class = "br-remove-form d-inline",
+                                        data_confirm = b.IsProtected
+                                            ? "Thương hiệu \"" + b.BrandName + "\" đang có sản phẩm mở bán hoặc đã có đơn/giỏ hàng. Hệ thống sẽ chặn gỡ để bảo vệ dữ liệu. Tiếp tục kiểm tra?"
+                                            : "Gỡ thương hiệu \"" + b.BrandName + "\" khỏi " + b.ProductCount + " sản phẩm nháp/ẩn (không xóa sản phẩm)?"
+                                    }))
+                                    {
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="brandName" value="@b.BrandName" />
+                                        <button type="submit" class="btn pf-action-btn pf-delete-btn" title="Gỡ thương hiệu">
+                                            <i class="bi bi-trash3"></i>
+                                        </button>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    <tr id="brNoResult" hidden>
+                        <td colspan="5" class="pf-no-result">Không tìm thấy thương hiệu phù hợp.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pf-list-foot">
+            <span>Đang hiển thị <strong id="brShown">@brands.Count</strong> / @brands.Count thương hiệu (@Model.BrandedProductCount sản phẩm có hãng)</span>
+        </div>
+    }
+</section>
+
+@* Modal Đổi tên / Chuẩn hóa thương hiệu *@
+<div class="modal fade" id="renameBrandModal" tabindex="-1" aria-labelledby="renameBrandModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            @using (Html.BeginForm("Rename", "Brands", new { area = "Admin" }, FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="oldBrand" id="renameOldBrand" />
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="renameBrandModalLabel">Đổi tên / Chuẩn hóa thương hiệu</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small text-muted mb-3" id="renameBrandInfo">
+                        Tên mới sẽ được cập nhật đồng bộ cho toàn bộ sản phẩm thuộc thương hiệu này.
+                    </p>
+                    <div class="mb-2">
+                        <label class="form-label fw-semibold" for="renameNewBrand">Tên thương hiệu mới <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="renameNewBrand" name="newBrand" maxlength="100" required />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary btn-sm">Lưu tên thương hiệu</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@* Modal Thêm / Gán thương hiệu nhanh cho sản phẩm *@
+<div class="modal fade" id="assignBrandModal" tabindex="-1" aria-labelledby="assignBrandModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            @using (Html.BeginForm("Assign", "Brands", new { area = "Admin" }, FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="assignBrandModalLabel">Thêm / Gán thương hiệu cho sản phẩm</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="assignBrandInput">
+                            Tên thương hiệu muốn gán (nhập mới hoặc chọn hãng có sẵn) <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="assignBrandInput" name="brandName"
+                               list="existingBrandSuggestions" maxlength="100" required
+                               placeholder="VD: Intel, AMD, Kingston, ASUS, Logitech..." />
+                        <datalist id="existingBrandSuggestions">
+                            @foreach (var b in brands)
+                            {
+                                <option value="@b.BrandName"></option>
+                            }
+                        </datalist>
+                    </div>
+
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label class="form-label fw-semibold mb-0">Chọn sản phẩm áp dụng <span class="text-danger">*</span></label>
+                            <input type="search" id="assignProdFilter" class="form-control form-control-sm" style="max-width:240px;"
+                                   placeholder="Lọc nhanh tên sản phẩm..." />
+                        </div>
+
+                        @if (Model.AllProducts.Count == 0)
+                        {
+                            <div class="text-muted small">Chưa có sản phẩm nào trong hệ thống.</div>
+                        }
+                        else
+                        {
+                            <div class="br-product-Checklist" id="assignProductList">
+                                @foreach (var p in Model.AllProducts)
+                                {
+                                    <div class="form-check br-product-check-item" data-prod-search="@((p.ProductName + " " + (p.CurrentBrand ?? "")).ToLowerInvariant())">
+                                        <input class="form-check-input" type="checkbox" name="productIds" value="@p.ProductId" id="chkProd_@p.ProductId" />
+                                        <label class="form-check-label d-flex justify-content-between gap-2" for="chkProd_@p.ProductId">
+                                            <span>@p.ProductName <small class="text-muted">(#@p.ProductId · @p.CategoryName)</small></span>
+                                            @if (string.IsNullOrEmpty(p.CurrentBrand))
+                                            {
+                                                <span class="badge bg-warning text-dark">Chưa có hãng</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-light text-secondary border">@p.CurrentBrand</span>
+                                            }
+                                        </label>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary btn-sm" @(Model.AllProducts.Count == 0 ? "disabled" : "")>
+                        Lưu gán thương hiệu
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        (function () {
+            var search = document.getElementById('brSearch');
+            var tabs = document.getElementById('brTabs');
+            var table = document.getElementById('brTable');
+            var noResult = document.getElementById('brNoResult');
+            var shown = document.getElementById('brShown');
+            var filterMode = 'all';
+
+            if (table) {
+                var rows = Array.prototype.slice.call(table.querySelectorAll('tbody tr[data-search]'));
+
+                function render() {
+                    var q = (search.value || '').trim().toLocaleLowerCase('vi-VN');
+                    var count = 0;
+
+                    rows.forEach(function (row) {
+                        var okSearch = !q || (row.dataset.search || '').indexOf(q) >= 0;
+                        var okTab = filterMode === 'all'
+                            || (filterMode === 'active' && row.dataset.active === '1')
+                            || (filterMode === 'out' && row.dataset.out === '1');
+                        var visible = okSearch && okTab;
+                        row.hidden = !visible;
+                        if (visible) count++;
+                    });
+
+                    if (noResult) noResult.hidden = count > 0;
+                    if (shown) shown.textContent = count;
+                }
+
+                if (search) search.addEventListener('input', render);
+                if (tabs) {
+                    tabs.addEventListener('click', function (e) {
+                        var btn = e.target.closest('button[data-filter]');
+                        if (!btn) return;
+                        tabs.querySelectorAll('button').forEach(function (b) { b.classList.remove('active'); });
+                        btn.classList.add('active');
+                        filterMode = btn.getAttribute('data-filter');
+                        render();
+                    });
+                }
+
+                table.addEventListener('click', function (e) {
+                    var renameBtn = e.target.closest('[data-rename-brand]');
+                    if (!renameBtn) return;
+
+                    var oldName = renameBtn.getAttribute('data-rename-brand');
+                    var prodCount = renameBtn.getAttribute('data-product-count');
+                    document.getElementById('renameOldBrand').value = oldName;
+                    document.getElementById('renameNewBrand').value = oldName;
+                    document.getElementById('renameBrandInfo').textContent =
+                        'Đổi tên thương hiệu "' + oldName + '" (áp dụng đồng bộ cho ' + prodCount + ' sản phẩm):';
+
+                    var modalEl = document.getElementById('renameBrandModal');
+                    if (modalEl && window.bootstrap) {
+                        window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+                    }
+                });
+            }
+
+            document.querySelectorAll('.br-remove-form').forEach(function (form) {
+                form.addEventListener('submit', function (e) {
+                    if (!window.confirm(form.getAttribute('data-confirm'))) {
+                        e.preventDefault();
+                    }
+                });
+            });
+
+            var prodFilter = document.getElementById('assignProdFilter');
+            var prodList = document.getElementById('assignProductList');
+            if (prodFilter && prodList) {
+                prodFilter.addEventListener('input', function () {
+                    var q = (prodFilter.value || '').trim().toLocaleLowerCase('vi-VN');
+                    Array.prototype.forEach.call(prodList.querySelectorAll('[data-prod-search]'), function (item) {
+                        item.hidden = Boolean(q && item.getAttribute('data-prod-search').indexOf(q) < 0);
+                    });
+                });
+            }
+        })();
+    </script>
+}

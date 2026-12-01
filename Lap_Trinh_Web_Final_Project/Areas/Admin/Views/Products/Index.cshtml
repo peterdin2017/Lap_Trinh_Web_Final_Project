@@ -1,37 +1,70 @@
 ﻿@using System.Globalization
 @using Lap_Trinh_Web_Final_Project.Areas.Admin.ViewModels
+@using Lap_Trinh_Web_Final_Project.Services
 @model List<ProductListItem>
 @{
     Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
     ViewBag.Title = "Sản phẩm";
     ViewBag.PageTitle = "Tất cả sản phẩm";
-    ViewBag.PageSubtitle = "Tìm kiếm và quản lý sản phẩm trong cửa hàng";
+    ViewBag.PageSubtitle = "Tìm kiếm, lọc và quản lý sản phẩm trong cửa hàng";
     ViewBag.ActiveMenu = "product";
     var vi = CultureInfo.GetCultureInfo("vi-VN");
     var products = Model ?? new List<ProductListItem>();
-    var categories = products.Select(p => p.CategoryName).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().OrderBy(x => x).ToList();
+    var categoryOptions = ViewBag.CategoryOptions as List<SelectListItem> ?? new List<SelectListItem>();
+    var brandOptions = ViewBag.Brands as List<string> ?? new List<string>();
+    long? selectedCategoryId = ViewBag.SelectedCategoryId as long?;
+    string selectedBrand = ViewBag.SelectedBrand as string ?? "";
+    string initialStock = (ViewBag.InitialStock as string ?? "all").ToLowerInvariant();
     int allCount = products.Count;
     int activeCount = products.Count(p => p.Status == "active");
     int draftCount = products.Count(p => p.Status == "draft");
     int hiddenCount = products.Count(p => p.Status == "hidden");
+    int lowOrOutCount = products.Count(p => p.StockQuantity <= 5);
 }
 
 @section styles {
-    <link href="~/Content/admin/product.css?v=4" rel="stylesheet" /> }
+    <link href="~/Content/admin/product.css?v=5" rel="stylesheet" />
+}
+
 @section headerActions {
-    <a href="@Url.Action("Create", "Products", new { area = "Admin" })" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Thêm sản phẩm</a>
+    <a href="@Url.Action("Index", "Brands", new { area = "Admin" })" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-award me-1"></i>Thương hiệu
+    </a>
+    <a href="@Url.Action("Inventory", "Products", new { area = "Admin" })" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-box-seam me-1"></i>Tồn kho (@lowOrOutCount cần chú ý)
+    </a>
+    <a href="@Url.Action("Create", "Products", new { area = "Admin" })" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-lg me-1"></i>Thêm sản phẩm
+    </a>
 }
 
 <section class="ad-card pf-list-card">
     <div class="pf-toolbar">
-        <div class="pf-filter-fields">
-            <label class="pf-search" for="pfSearch"><i class="bi bi-search" aria-hidden="true"></i><input type="search" id="pfSearch" class="form-control form-control-sm" placeholder="Tìm tên hoặc thương hiệu..." autocomplete="off" /></label>
+        <div class="pf-filter-fields" style="max-width: 780px; flex-wrap: wrap;">
+            <label class="pf-search" for="pfSearch">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input type="search" id="pfSearch" class="form-control form-control-sm" placeholder="Tìm tên hoặc thương hiệu..." autocomplete="off" />
+            </label>
             <select id="pfCategory" class="form-select form-select-sm pf-category-filter" aria-label="Lọc theo danh mục">
                 <option value="">Tất cả danh mục</option>
-                @foreach (var category in categories)
+                @foreach (var opt in categoryOptions)
                 {
-                    <option value="@category">@category</option>
-}
+                    <option value="@opt.Value" @(selectedCategoryId.HasValue && opt.Value == selectedCategoryId.Value.ToString() ? "selected" : null)>@opt.Text</option>
+                }
+            </select>
+            <select id="pfBrand" class="form-select form-select-sm pf-category-filter" style="flex:0 1 155px; min-width:135px;" aria-label="Lọc theo thương hiệu">
+                <option value="">Tất cả thương hiệu</option>
+                <option value="__none__" @(selectedBrand == "__none__" ? "selected" : null)>Chưa gắn hãng</option>
+                @foreach (var b in brandOptions)
+                {
+                    <option value="@b" @(string.Equals(selectedBrand, b, StringComparison.OrdinalIgnoreCase) ? "selected" : null)>@b</option>
+                }
+            </select>
+            <select id="pfStock" class="form-select form-select-sm pf-category-filter" style="flex:0 1 145px; min-width:130px;" aria-label="Lọc tồn kho">
+                <option value="all" @(initialStock == "all" ? "selected" : null)>Tất cả tồn kho</option>
+                <option value="in" @(initialStock == "in" ? "selected" : null)>Còn hàng (&gt; 0)</option>
+                <option value="low" @(initialStock == "low" ? "selected" : null)>Sắp hết (1 - 5)</option>
+                <option value="out" @(initialStock == "out" ? "selected" : null)>Hết hàng (0)</option>
             </select>
         </div>
         <div class="pf-tabs" role="group" aria-label="Lọc trạng thái" id="pfTabs">
@@ -41,35 +74,97 @@
             <button type="button" data-status="hidden">Ẩn <span class="pf-count">@hiddenCount</span></button>
         </div>
     </div>
+
     @if (allCount == 0)
     {
-        <div class="pf-empty-state"><span class="pf-empty-icon"><i class="bi bi-box-seam"></i></span><h3>Chưa có sản phẩm</h3><p>Thêm sản phẩm đầu tiên để bắt đầu quản lý cửa hàng.</p><a href="@Url.Action("Create", "Products", new { area = "Admin" })" class="btn btn-primary btn-sm">Thêm sản phẩm</a></div>
+        <div class="pf-empty-state">
+            <span class="pf-empty-icon"><i class="bi bi-box-seam"></i></span>
+            <h3>Chưa có sản phẩm</h3>
+            <p>Thêm sản phẩm đầu tiên để bắt đầu quản lý cửa hàng.</p>
+            <a href="@Url.Action("Create", "Products", new { area = "Admin" })" class="btn btn-primary btn-sm">Thêm sản phẩm</a>
+        </div>
     }
     else
     {
         <div class="table-responsive">
             <table class="table pf-table align-middle" id="pfTable">
-                <thead><tr><th class="pf-col-name">Sản phẩm</th><th class="pf-col-cat">Danh mục</th><th class="pf-col-price text-end">Giá bán</th><th class="pf-col-stock text-end">Tồn kho</th><th class="pf-col-status">Trạng thái</th><th class="pf-col-actions text-end">Thao tác</th></tr></thead>
+                <thead>
+                    <tr>
+                        <th class="pf-col-name">Sản phẩm</th>
+                        <th class="pf-col-cat">Danh mục</th>
+                        <th class="pf-col-price text-end">Giá bán</th>
+                        <th class="pf-col-stock text-end">Tồn kho</th>
+                        <th class="pf-col-status">Trạng thái</th>
+                        <th class="pf-col-actions text-end">Thao tác</th>
+                    </tr>
+                </thead>
                 <tbody>
                     @foreach (var p in products)
                     {
                         var statusClass = p.Status == "active" ? "is-active" : p.Status == "hidden" ? "is-hidden" : "is-draft";
                         var statusLabel = p.Status == "active" ? "Đang bán" : p.Status == "hidden" ? "Ẩn" : "Bản nháp";
                         var searchText = ((p.ProductName ?? "") + " " + (p.Brand ?? "")).ToLowerInvariant();
-                        <tr data-status="@p.Status" data-category="@p.CategoryName" data-search="@searchText">
-                            <td class="pf-col-name"><div class="pf-product-cell"><span class="pf-thumb-sm"><i class="bi bi-image pf-image-fallback" aria-hidden="true"></i>@if (!string.IsNullOrWhiteSpace(p.ImageUrl))
-                            {<img src="@p.ImageUrl" alt="" loading="lazy" onerror="this.style.display='none';" />}</span><div class="pf-name-box"><div class="pf-name" title="@p.ProductName">@p.ProductName</div><div class="pf-meta">@(string.IsNullOrWhiteSpace(p.Brand) ? "Chưa có thương hiệu" : p.Brand)@if (p.VariantCount > 0)
-                            {<span> · @p.VariantCount biến thể</span>}</div></div></div></td>
-                            <td class="pf-col-cat"><span class="pf-category-name">@p.CategoryName</span></td>
+                        var displayCat = !string.IsNullOrWhiteSpace(p.CategoryPath) ? p.CategoryPath : p.CategoryName;
+                        var thumbSrc = ImageService.ResolveUrl(p.ImageUrl);
+                        var brandKey = string.IsNullOrWhiteSpace(p.Brand) ? "__none__" : p.Brand.Trim().ToLowerInvariant();
+
+                        <tr data-status="@p.Status"
+                            data-cat-id="@p.CategoryId"
+                            data-parent-cat-id="@(p.ParentCategoryId.HasValue ? p.ParentCategoryId.Value.ToString() : "")"
+                            data-brand="@brandKey"
+                            data-stock="@p.StockQuantity"
+                            data-search="@searchText">
+                            <td class="pf-col-name">
+                                <div class="pf-product-cell">
+                                    <span class="pf-thumb-sm">
+                                        <i class="bi bi-image pf-image-fallback" aria-hidden="true"></i>
+                                        @if (!string.IsNullOrEmpty(thumbSrc))
+                                        {
+                                            <img src="@thumbSrc" alt="" loading="lazy" onerror="this.style.display='none';" />
+                                        }
+                                    </span>
+                                    <div class="pf-name-box">
+                                        <div class="pf-name" title="@p.ProductName">@p.ProductName</div>
+                                        <div class="pf-meta">
+                                            @(string.IsNullOrWhiteSpace(p.Brand) ? "Chưa có thương hiệu" : p.Brand)
+                                            @if (p.VariantCount > 0)
+                                            {
+                                                <span> · @p.VariantCount biến thể</span>
+                                            }
+                                            @if (p.IsInUse)
+                                            {
+                                                <span> · Đã có đơn/giỏ</span>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="pf-col-cat">
+                                <span class="pf-category-name" title="@displayCat">@displayCat</span>
+                            </td>
                             <td class="pf-col-price text-end">@string.Format(vi, "{0:N0} đ", p.Price)</td>
-                            <td class="pf-col-stock text-end">@if (p.StockQuantity <= 0)
-                            {<span class="pf-out-stock">Hết hàng</span> }
-                            else
-                            { @p.StockQuantity}</td>
-                            <td class="pf-col-status"><span class="pf-status @statusClass">@statusLabel</span></td>
+                            <td class="pf-col-stock text-end">
+                                @if (p.StockQuantity <= 0)
+                                {
+                                    <span class="pf-out-stock fw-semibold">Hết hàng</span>
+                                }
+                                else if (p.StockQuantity <= 5)
+                                {
+                                    <span style="color:#B54708; font-weight:600;" title="Sắp hết hàng">@p.StockQuantity <small>(sắp hết)</small></span>
+                                }
+                                else
+                                {
+                                    @p.StockQuantity
+                                }
+                            </td>
+                            <td class="pf-col-status">
+                                <span class="pf-status @statusClass">@statusLabel</span>
+                            </td>
                             <td class="pf-col-actions">
                                 <div class="pf-row-actions">
-                                    <a class="btn pf-action-btn pf-edit-btn" title="Sửa sản phẩm" href="@Url.Action("Edit", "Products", new { area = "Admin", id = p.ProductId })"><i class="bi bi-pencil-square"></i><span>Sửa</span></a>
+                                    <a class="btn pf-action-btn pf-edit-btn" title="Sửa sản phẩm" href="@Url.Action("Edit", "Products", new { area = "Admin", id = p.ProductId })">
+                                        <i class="bi bi-pencil-square"></i><span>Sửa</span>
+                                    </a>
                                     @using (Html.BeginForm("ChangeStatus", "Products", new
                                     {
                                         area = "Admin",
@@ -93,46 +188,120 @@
                                     }, FormMethod.Post, new
                                     {
                                         @class = "pf-delete-form",
-                                        data_confirm = "Bạn có chắc muốn xóa sản phẩm này?"
+                                        data_confirm = p.IsInUse
+                                            ? "Sản phẩm \"" + p.ProductName + "\" đang có trong đơn hàng hoặc giỏ hàng. Hệ thống sẽ chặn xóa để bảo vệ dữ liệu. Tiếp tục?"
+                                            : "Bạn có chắc muốn xóa sản phẩm \"" + p.ProductName + "\"?"
                                     }))
-                                    {@Html.AntiForgeryToken()<button class="btn pf-action-btn pf-delete-btn" type="submit" title="Xóa sản phẩm"><i class="bi bi-trash3"></i></button>}
+                                    {
+                                        @Html.AntiForgeryToken()
+                                        <button class="btn pf-action-btn pf-delete-btn" type="submit" title="Xóa sản phẩm">
+                                            <i class="bi bi-trash3"></i>
+                                        </button>
+                                    }
                                 </div>
                             </td>
                         </tr>
                     }
-                    <tr id="pfNoResult" hidden><td colspan="6" class="pf-no-result">Không tìm thấy sản phẩm phù hợp.</td></tr>
+                    <tr id="pfNoResult" hidden>
+                        <td colspan="6" class="pf-no-result">Không tìm thấy sản phẩm phù hợp.</td>
+                    </tr>
                 </tbody>
             </table>
         </div>
-        <div class="pf-list-foot"><span>Hiển thị <strong id="pfShown">@allCount</strong> / @allCount sản phẩm</span><nav class="pf-pagination" id="pfPagination" aria-label="Phân trang"></nav></div>
+        <div class="pf-list-foot">
+            <span>Hiển thị <strong id="pfShown">@allCount</strong> / @allCount sản phẩm</span>
+            <nav class="pf-pagination" id="pfPagination" aria-label="Phân trang"></nav>
+        </div>
     }
 </section>
 
 @section scripts {
     <script>
         (function () {
-            var search = document.getElementById('pfSearch'), category = document.getElementById('pfCategory'), tabs = document.getElementById('pfTabs');
-            var table = document.getElementById('pfTable'), shown = document.getElementById('pfShown'), noResult = document.getElementById('pfNoResult'), pager = document.getElementById('pfPagination');
+            var search = document.getElementById('pfSearch'),
+                category = document.getElementById('pfCategory'),
+                brandSel = document.getElementById('pfBrand'),
+                stockSel = document.getElementById('pfStock'),
+                tabs = document.getElementById('pfTabs');
+            var table = document.getElementById('pfTable'),
+                shown = document.getElementById('pfShown'),
+                noResult = document.getElementById('pfNoResult'),
+                pager = document.getElementById('pfPagination');
             if (!table) return;
-            var rows = Array.prototype.slice.call(table.querySelectorAll('tbody tr[data-status]')), status = 'all', page = 1, pageSize = 10;
+            var rows = Array.prototype.slice.call(table.querySelectorAll('tbody tr[data-status]')),
+                status = 'all',
+                page = 1,
+                pageSize = 10;
+
+            function matchesStock(row, mode) {
+                var qty = parseInt(row.dataset.stock || '0', 10) || 0;
+                if (mode === 'in') return qty > 0;
+                if (mode === 'low') return qty > 0 && qty <= 5;
+                if (mode === 'out') return qty <= 0;
+                return true;
+            }
+
             function render() {
-                var q = (search.value || '').trim().toLocaleLowerCase(), c = (category.value || '').toLocaleLowerCase();
-                var filtered = rows.filter(function (r) { return (status === 'all' || r.dataset.status === status) && (!q || (r.dataset.search || '').indexOf(q) >= 0) && (!c || (r.dataset.category || '').toLocaleLowerCase() === c); });
-                var pages = Math.max(1, Math.ceil(filtered.length / pageSize)); page = Math.min(page, pages);
+                var q = (search.value || '').trim().toLocaleLowerCase('vi-VN'),
+                    catId = category.value || '',
+                    brandVal = brandSel ? (brandSel.value || '').toLocaleLowerCase('vi-VN') : '',
+                    stockMode = stockSel ? stockSel.value : 'all';
+
+                var filtered = rows.filter(function (r) {
+                    var okStatus = status === 'all' || r.dataset.status === status;
+                    var okSearch = !q || (r.dataset.search || '').indexOf(q) >= 0;
+                    var okCat = !catId || r.dataset.catId === catId || r.dataset.parentCatId === catId;
+                    var okBrand = !brandVal || r.dataset.brand === brandVal;
+                    var okStock = matchesStock(r, stockMode);
+                    return okStatus && okSearch && okCat && okBrand && okStock;
+                });
+
+                var pages = Math.max(1, Math.ceil(filtered.length / pageSize));
+                page = Math.min(page, pages);
                 rows.forEach(function (r) { r.hidden = true; });
                 filtered.slice((page - 1) * pageSize, page * pageSize).forEach(function (r) { r.hidden = false; });
-                noResult.hidden = filtered.length > 0; shown.textContent = filtered.length;
+                noResult.hidden = filtered.length > 0;
+                shown.textContent = filtered.length;
                 pager.innerHTML = '';
                 if (filtered.length <= pageSize) return;
-                function add(label, target, disabled, active) { var b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.disabled = !!disabled; if (active) b.className = 'active'; b.addEventListener('click', function () { page = target; render(); }); pager.appendChild(b); }
+
+                function add(label, target, disabled, active) {
+                    var b = document.createElement('button');
+                    b.type = 'button';
+                    b.textContent = label;
+                    b.disabled = !!disabled;
+                    if (active) b.className = 'active';
+                    b.addEventListener('click', function () { page = target; render(); });
+                    pager.appendChild(b);
+                }
                 add('‹', page - 1, page === 1, false);
                 for (var i = 1; i <= pages; i++) add(String(i), i, false, page === i);
                 add('›', page + 1, page === pages, false);
             }
-            search.addEventListener('input', function () { page = 1; render(); }); category.addEventListener('change', function () { page = 1; render(); });
-            tabs.addEventListener('click', function (e) { var b = e.target.closest('button[data-status]'); if (!b) return; tabs.querySelectorAll('button').forEach(function (x) { x.classList.remove('active'); }); b.classList.add('active'); status = b.dataset.status; page = 1; render(); });
-            document.querySelectorAll('.pf-status-select').forEach(function (s) { s.addEventListener('change', function () { s.form.submit(); }); });
-            document.querySelectorAll('.pf-delete-form').forEach(function (f) { f.addEventListener('submit', function (e) { if (!window.confirm(f.dataset.confirm)) e.preventDefault(); }); });
+
+            search.addEventListener('input', function () { page = 1; render(); });
+            category.addEventListener('change', function () { page = 1; render(); });
+            if (brandSel) brandSel.addEventListener('change', function () { page = 1; render(); });
+            if (stockSel) stockSel.addEventListener('change', function () { page = 1; render(); });
+
+            tabs.addEventListener('click', function (e) {
+                var b = e.target.closest('button[data-status]');
+                if (!b) return;
+                tabs.querySelectorAll('button').forEach(function (x) { x.classList.remove('active'); });
+                b.classList.add('active');
+                status = b.dataset.status;
+                page = 1;
+                render();
+            });
+
+            document.querySelectorAll('.pf-status-select').forEach(function (s) {
+                s.addEventListener('change', function () { s.form.submit(); });
+            });
+            document.querySelectorAll('.pf-delete-form').forEach(function (f) {
+                f.addEventListener('submit', function (e) {
+                    if (!window.confirm(f.dataset.confirm)) e.preventDefault();
+                });
+            });
             render();
         })();
     </script>

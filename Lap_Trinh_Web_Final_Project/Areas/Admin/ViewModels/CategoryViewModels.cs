@@ -63,7 +63,17 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Admin.ViewModels
             get; set;
         }
 
+        public int SoSanPhamCaNhanh
+        {
+            get; set;
+        }
+
         public DateTime? CreatedAt
+        {
+            get; set;
+        }
+
+        public DateTime? UpdatedAt
         {
             get; set;
         }

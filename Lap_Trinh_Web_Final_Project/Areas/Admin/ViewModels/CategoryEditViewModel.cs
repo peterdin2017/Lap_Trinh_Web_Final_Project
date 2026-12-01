@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Web.Mvc;
 
@@ -24,6 +25,26 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Admin.ViewModels
         }
 
         public bool CanChangeParent
+        {
+            get; set;
+        }
+
+        public int ChildCount
+        {
+            get; set;
+        }
+
+        public int ProductCount
+        {
+            get; set;
+        }
+
+        public DateTime? CreatedAt
+        {
+            get; set;
+        }
+
+        public DateTime? UpdatedAt
         {
             get; set;
         }

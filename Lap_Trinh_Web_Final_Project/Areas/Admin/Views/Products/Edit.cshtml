@@ -1,30 +1,33 @@
-﻿@using Lap_Trinh_Web_Final_Project.Areas.Admin.ViewModels
+﻿@using System.Globalization
+@using Lap_Trinh_Web_Final_Project.Areas.Admin.ViewModels
+@using Lap_Trinh_Web_Final_Project.Services
 @model ProductEditViewModel
 
 @{
     Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
     ViewBag.Title = "Sửa sản phẩm";
     ViewBag.PageTitle = "Sửa sản phẩm";
-    ViewBag.PageSubtitle = "Cập nhật thông tin sản phẩm";
+    ViewBag.PageSubtitle = "Cập nhật thông tin, hình ảnh, biến thể và tồn kho sản phẩm";
     ViewBag.ActiveMenu = "product";
 
     var dsTrangThai = new List<SelectListItem>
-{
+    {
         new SelectListItem { Value = "draft", Text = "Bản nháp" },
         new SelectListItem { Value = "active", Text = "Đang bán" },
         new SelectListItem { Value = "hidden", Text = "Ẩn" }
     };
 
     var variants = Model.Variants ?? new List<ProductVariantEditInput>();
+    var existingExtras = Model.ExistingExtraImages ?? new List<ProductExtraImageEditInput>();
     string listUrl = Url.Action("Index", "Products", new { area = "Admin" });
 }
 
 @section styles {
-    <link href="~/Content/admin/product.css?v=4" rel="stylesheet" />
+    <link href="~/Content/admin/product.css?v=5" rel="stylesheet" />
 
     <style>
         .pf-edit-variants {
-            margin-top: 22px;
+            margin-top: 14px;
         }
 
         .pf-edit-variants__heading {
@@ -37,7 +40,7 @@
 
         .pf-edit-variant-row {
             display: grid;
-            grid-template-columns: minmax(150px, 1.2fr) minmax(110px, .7fr) minmax(100px, .65fr) minmax(180px, 1fr) 40px;
+            grid-template-columns: minmax(150px, 1.2fr) minmax(110px, .7fr) minmax(100px, .65fr) minmax(180px, 1fr) 44px;
             gap: 10px;
             align-items: end;
             padding: 14px;
@@ -45,11 +48,24 @@
             border: 1px solid #e5e7eb;
             border-radius: 10px;
             background: #fff;
+            transition: opacity .15s ease, background-color .15s ease;
         }
 
-            .pf-edit-variant-row.is-deleted {
-                display: none;
-            }
+        .pf-edit-variant-row.pf-dup {
+            background: #FFFAEB;
+            border-color: #F79009;
+        }
+
+        .pf-edit-variant-row.is-marked-delete {
+            background: #FEF3F2;
+            border-color: #FDA29B;
+            opacity: .62;
+        }
+
+        .pf-thumb.is-marked-delete {
+            border-color: #FDA29B;
+            opacity: .48;
+        }
 
         .pf-edit-variant-field label {
             display: block;
@@ -64,15 +80,15 @@
             gap: 9px;
         }
 
-            .pf-edit-variant-image img {
-                width: 42px;
-                height: 42px;
-                flex: 0 0 42px;
-                object-fit: contain;
-                border: 1px solid #e5e7eb;
-                border-radius: 7px;
-                background: #fff;
-            }
+        .pf-edit-variant-image img {
+            width: 42px;
+            height: 42px;
+            flex: 0 0 42px;
+            object-fit: contain;
+            border: 1px solid #e5e7eb;
+            border-radius: 7px;
+            background: #fff;
+        }
 
         .pf-edit-variant-delete {
             width: 38px;
@@ -90,6 +106,19 @@
             display: block;
             margin-top: 5px;
             color: #dc3545;
+            font-size: 12px;
+        }
+
+        .pf-sys-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+            border: 1px solid #E5E7EB;
+            border-radius: 10px;
+            background: #F8FAFC;
+            color: #475467;
             font-size: 12px;
         }
 
@@ -122,10 +151,21 @@
 }
 
 @section headerActions {
+    <a href="@Url.Action("Inventory", "Products", new { area = "Admin" })" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-box-seam me-1"></i>Quản lý tồn kho
+    </a>
     <a href="@listUrl" class="btn btn-outline-secondary btn-sm">
         <i class="bi bi-arrow-left me-1"></i>Danh sách sản phẩm
     </a>
 }
+
+<div class="pf-sys-meta">
+    <span><strong>Mã sản phẩm (hệ thống):</strong> #@Model.ProductId</span>
+    <span><strong>Đã bán:</strong> @Model.SoldCount</span>
+    <span><strong>Ngày tạo:</strong> @(Model.CreatedAt.HasValue ? Model.CreatedAt.Value.ToString("dd/MM/yyyy HH:mm") : "—")</span>
+    <span><strong>Xuất bản:</strong> @(Model.PublishedAt.HasValue ? Model.PublishedAt.Value.ToString("dd/MM/yyyy HH:mm") : "Chưa xuất bản")</span>
+    <span><strong>Cập nhật:</strong> @(Model.UpdatedAt.HasValue ? Model.UpdatedAt.Value.ToString("dd/MM/yyyy HH:mm") : "—")</span>
+</div>
 
 @using (Html.BeginForm(
     "Edit",
@@ -139,7 +179,8 @@
     new
     {
         id = "productEditForm",
-        enctype = "multipart/form-data"
+        enctype = "multipart/form-data",
+        novalidate = "novalidate"
     }))
 {
     @Html.AntiForgeryToken()
@@ -165,7 +206,7 @@
                         @class = "form-control",
                         maxlength = 200,
                         required = "required",
-                        placeholder = "VD: iPhone 15 128GB"
+                        placeholder = "VD: RAM Kingston Fury Beast DDR4 16GB"
                     })
 
                     @Html.ValidationMessageFor(m => m.ProductName, null, new { @class = "pf-error" })
@@ -179,7 +220,7 @@
                         @class = "form-control",
                         maxlength = 100,
                         list = "editBrandList",
-                        placeholder = "VD: Apple"
+                        placeholder = "VD: Kingston, Intel, Samsung..."
                     })
 
                     <datalist id="editBrandList">
@@ -198,7 +239,7 @@
                     @Html.TextAreaFor(m => m.Description, 6, 20, new
                     {
                         @class = "form-control pf-description",
-                        placeholder = "Mô tả đặc điểm, công dụng và thông tin nổi bật của sản phẩm..."
+                        placeholder = "Mô tả đặc điểm, thông số kỹ thuật và bảo hành của sản phẩm..."
                     })
 
                     @Html.ValidationMessageFor(m => m.Description, null, new { @class = "pf-error" })
@@ -209,16 +250,17 @@
                 <div class="pf-card-heading">
                     <div>
                         <span class="pf-card-kicker">HÌNH ẢNH</span>
-                        <h2 class="ad-card-title">Ảnh đại diện</h2>
+                        <h2 class="ad-card-title">Ảnh chính &amp; Ảnh phụ</h2>
                     </div>
-                    <span class="pf-card-caption">Chọn ảnh mới nếu muốn thay ảnh hiện tại</span>
+                    <span class="pf-card-caption">Lưu tự động định dạng WEBP tại <code>Uploads/products/</code></span>
                 </div>
 
+                <label class="form-label" for="editMainImage">Ảnh đại diện chính</label>
                 <div class="pf-main-wrap">
                     <div class="pf-main-preview" id="editMainPreview">
                         @if (!string.IsNullOrWhiteSpace(Model.CurrentImageUrl))
                         {
-                            <img src="@Model.CurrentImageUrl"
+                            <img src="@ImageService.ResolveUrl(Model.CurrentImageUrl)"
                                  alt="Ảnh sản phẩm hiện tại"
                                  id="editCurrentImage"
                                  onerror="this.style.display='none';" />
@@ -231,8 +273,6 @@
                     </div>
 
                     <div class="pf-main-input">
-                        <label class="form-label" for="editMainImage">Tải ảnh mới</label>
-
                         <input type="file"
                                name="MainImage"
                                id="editMainImage"
@@ -240,13 +280,83 @@
                                accept=".jpg,.jpeg,.png,.webp" />
 
                         <div class="pf-hint-text">
-                            JPG, PNG hoặc WEBP · tối đa 5 MB.
-                            Để trống nếu muốn giữ ảnh hiện tại.
+                            JPG, PNG hoặc WEBP · tối đa 5 MB. Để trống nếu giữ nguyên ảnh hiện tại.
                         </div>
+
+                        @if (!string.IsNullOrWhiteSpace(Model.CurrentImageUrl))
+                        {
+                            <div class="form-check mt-2">
+                                @Html.CheckBoxFor(m => m.RemoveMainImage, new { @class = "form-check-input", id = "RemoveMainImage" })
+                                <label class="form-check-label small text-danger" for="RemoveMainImage">
+                                    Gỡ bỏ ảnh đại diện hiện tại
+                                </label>
+                            </div>
+                        }
 
                         @Html.ValidationMessageFor(m => m.MainImage, null, new { @class = "pf-error" })
                     </div>
                 </div>
+
+                <div class="pf-extra-heading">
+                    <div>
+                        <label class="form-label mb-0">Ảnh phụ (ProductImages)</label>
+                        <span class="pf-card-caption">Tối đa 8 ảnh · bấm mũi tên để đổi thứ tự hoặc thùng rác để xóa</span>
+                    </div>
+
+                    <button type="button"
+                            class="btn btn-outline-primary btn-sm"
+                            id="btnEditPickExtra">
+                        <i class="bi bi-plus-lg me-1"></i>Thêm ảnh phụ
+                    </button>
+                </div>
+
+                <input type="file"
+                       id="editExtraPicker"
+                       accept=".jpg,.jpeg,.png,.webp"
+                       multiple
+                       hidden />
+
+                <input type="file"
+                       name="ExtraImages"
+                       id="editExtraImages"
+                       multiple
+                       hidden />
+
+                @Html.ValidationMessage("ExtraImages", new { @class = "pf-error" })
+
+                <div class="pf-gallery-count" id="editExtraCount">@existingExtras.Count/8 ảnh phụ</div>
+
+                @if (existingExtras.Count > 0)
+                {
+                    <div class="small text-muted mt-2">Ảnh phụ đang lưu:</div>
+                    <div class="pf-thumbs" id="existingExtraThumbs">
+                        @for (int i = 0; i < existingExtras.Count; i++)
+                        {
+                            var extra = existingExtras[i];
+                            string extraKey = "ex_" + i;
+                            <div class="pf-thumb @(extra.IsDeleted ? "is-marked-delete" : "")" data-existing-extra>
+                                <input type="hidden" name="ExistingExtraImages.Index" value="@extraKey" />
+                                <input type="hidden" name="ExistingExtraImages[@extraKey].ImageId" value="@extra.ImageId" />
+                                <input type="hidden" name="ExistingExtraImages[@extraKey].SortOrder" value="@extra.SortOrder" data-extra-sort />
+                                <input type="hidden" name="ExistingExtraImages[@extraKey].IsDeleted" value="@(extra.IsDeleted ? "true" : "false")" data-extra-deleted />
+
+                                <div class="pf-thumb-img">
+                                    <img src="@ImageService.ResolveUrl(extra.ImageUrl)" alt="Ảnh phụ @(i + 1)" onerror="this.style.display='none';" />
+                                    <span class="pf-thumb-order">@(i + 1)</span>
+                                </div>
+                                <div class="pf-thumb-tools">
+                                    <button type="button" data-extra-move="up" title="Chuyển lên trước"><i class="bi bi-chevron-left"></i></button>
+                                    <button type="button" data-extra-move="down" title="Chuyển ra sau"><i class="bi bi-chevron-right"></i></button>
+                                    <button type="button" class="pf-del" data-extra-toggle-del title="@(extra.IsDeleted ? "Hoàn tác xóa ảnh" : "Xóa ảnh phụ này")">
+                                        <i class="bi @(extra.IsDeleted ? "bi-arrow-counterclockwise" : "bi-trash3")"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+
+                <div class="pf-thumbs" id="newExtraThumbs"></div>
             </section>
 
             <section class="ad-card pf-card pf-edit-variants">
@@ -255,7 +365,7 @@
                         <span class="pf-card-kicker">TÙY CHỌN</span>
                         <h2 class="ad-card-title">Biến thể sản phẩm</h2>
                         <div class="pf-card-caption">
-                            Cập nhật tên, giá, tồn kho hoặc ảnh riêng của từng biến thể.
+                            Cập nhật tên, giá, tồn kho hoặc ảnh riêng của từng biến thể (tên không trùng trong cùng sản phẩm).
                         </div>
                     </div>
 
@@ -266,26 +376,39 @@
                     </button>
                 </div>
 
-                <div id="editVariantList">
+                @Html.ValidationMessage("Variants", new { @class = "pf-error mb-2" })
+
+                <div class="pf-alert" id="editVariantDuplicateWarning" hidden>
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <span>Tên biến thể bị trùng! Trong cùng một sản phẩm, mỗi biến thể phải có tên riêng biệt.</span>
+                </div>
+
+                <div id="editVariantList" data-next-index="@variants.Count">
                     @for (int i = 0; i < variants.Count; i++)
                     {
                         var variant = variants[i];
                         string prefix = "Variants[" + i + "]";
 
-                        <div class="pf-edit-variant-row" data-variant-row>
+                        <div class="pf-edit-variant-row @(variant.IsDeleted ? "is-marked-delete" : "")" data-variant-row>
                             @Html.Hidden("Variants.Index", i)
                             @Html.Hidden(prefix + ".VariantId", variant.VariantId)
                             @Html.Hidden(prefix + ".CurrentImageUrl", variant.CurrentImageUrl)
 
                             <div class="pf-edit-variant-field">
-                                <label for="variantName_@i">Tên biến thể</label>
+                                <label for="variantName_@i">
+                                    Tên biến thể
+                                    @if (variant.IsInUse)
+                                    {
+                                        <span class="badge bg-light text-secondary border ms-1" title="Biến thể đã có trong đơn hàng hoặc giỏ hàng">Đang dùng</span>
+                                    }
+                                </label>
                                 <input id="variantName_@i"
                                        class="form-control"
                                        type="text"
                                        name="@(prefix).VariantName"
                                        value="@variant.VariantName"
                                        maxlength="100"
-                                       placeholder="VD: 128GB - Đen"
+                                       placeholder="VD: 16GB - Đen"
                                        data-variant-name />
                                 @Html.ValidationMessage(prefix + ".VariantName", new { @class = "pf-edit-variant-error" })
                             </div>
@@ -296,10 +419,11 @@
                                        class="form-control"
                                        type="number"
                                        name="@(prefix).Price"
-                                       value="@(variant.Price.HasValue ? variant.Price.Value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) : "")"
+                                       value="@(variant.Price.HasValue ? variant.Price.Value.ToString("0.##", CultureInfo.InvariantCulture) : "")"
                                        min="0"
                                        step="1"
-                                       placeholder="0" />
+                                       placeholder="0"
+                                       data-variant-price />
                                 @Html.ValidationMessage(prefix + ".Price", new { @class = "pf-edit-variant-error" })
                             </div>
 
@@ -312,7 +436,8 @@
                                        value="@(variant.StockQuantity.HasValue ? variant.StockQuantity.Value.ToString() : "0")"
                                        min="0"
                                        step="1"
-                                       placeholder="0" />
+                                       placeholder="0"
+                                       data-variant-stock />
                                 @Html.ValidationMessage(prefix + ".StockQuantity", new { @class = "pf-edit-variant-error" })
                             </div>
 
@@ -321,7 +446,7 @@
                                 <div class="pf-edit-variant-image">
                                     @if (!string.IsNullOrWhiteSpace(variant.CurrentImageUrl))
                                     {
-                                        <img src="@variant.CurrentImageUrl"
+                                        <img src="@ImageService.ResolveUrl(variant.CurrentImageUrl)"
                                              alt="Ảnh biến thể hiện tại"
                                              onerror="this.style.display='none';" />
                                     }
@@ -330,7 +455,8 @@
                                            class="form-control"
                                            type="file"
                                            name="@(prefix).Image"
-                                           accept=".jpg,.jpeg,.png,.webp" />
+                                           accept=".jpg,.jpeg,.png,.webp"
+                                           data-variant-image />
                                 </div>
                                 @Html.ValidationMessage(prefix + ".Image", new { @class = "pf-edit-variant-error" })
                             </div>
@@ -342,12 +468,24 @@
                                     style = "display:none"
                                 })
 
-                                <button type="button"
-                                        class="btn btn-outline-danger pf-edit-variant-delete"
-                                        data-remove-variant
-                                        title="Xóa biến thể">
-                                    <i class="bi bi-trash"></i>
-                                </button>
+                                @if (variant.IsInUse)
+                                {
+                                    <button type="button"
+                                            class="btn btn-outline-secondary pf-edit-variant-delete"
+                                            disabled
+                                            title="Biến thể đang có trong đơn/giỏ hàng nên không thể xóa (hãy đặt tồn kho = 0 nếu ngừng bán)">
+                                        <i class="bi bi-lock"></i>
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button type="button"
+                                            class="btn btn-outline-danger pf-edit-variant-delete"
+                                            data-remove-variant
+                                            title="@(variant.IsDeleted ? "Hoàn tác xóa biến thể" : "Xóa biến thể")">
+                                        <i class="bi @(variant.IsDeleted ? "bi-arrow-counterclockwise" : "bi-trash")"></i>
+                                    </button>
+                                }
                             </div>
                         </div>
                     }
@@ -407,7 +545,7 @@
                              })
 
                     <div class="pf-hint-text">
-                        Trạng thái quyết định sản phẩm có hiển thị ở cửa hàng hay không.
+                        Chỉ sản phẩm <strong>Đang bán</strong> mới hiển thị cho khách trên Store.
                     </div>
                 </div>
             </section>
@@ -420,11 +558,15 @@
                     </div>
                 </div>
 
+                <div class="pf-hint mb-3" id="editPriceStockHint" hidden>
+                    Khi sản phẩm có biến thể, <strong>Giá bán</strong> (thấp nhất) và <strong>Tổng tồn kho</strong> được tự động đồng bộ từ các biến thể.
+                </div>
+
                 <div class="mb-3">
                     @Html.LabelFor(m => m.Price, "Giá bán (₫)", new { @class = "form-label" })
                     <span class="text-danger">*</span>
 
-                    @Html.TextBoxFor(m => m.Price, new
+                    @Html.TextBoxFor(m => m.Price, "{0:0}", new
                     {
                         @class = "form-control",
                         type = "number",
@@ -474,7 +616,7 @@
                 <span class="pf-card-kicker">HOÀN TẤT</span>
                 <h2 class="ad-card-title">Lưu thay đổi</h2>
                 <p class="pf-card-caption">
-                    Thông tin sản phẩm và biến thể sẽ được cập nhật sau khi lưu.
+                    Thông tin sản phẩm, ảnh phụ, biến thể và tồn kho sẽ phản ánh ngay sang Store sau khi lưu.
                 </p>
 
                 <button type="submit" class="btn btn-primary w-100 pf-publish-btn">
@@ -501,7 +643,7 @@
                    type="text"
                    name="Variants[__index__].VariantName"
                    maxlength="100"
-                   placeholder="VD: 128GB - Đen"
+                   placeholder="VD: 16GB - Đen"
                    data-variant-name />
         </div>
 
@@ -512,7 +654,8 @@
                    name="Variants[__index__].Price"
                    min="0"
                    step="1"
-                   placeholder="0" />
+                   placeholder="0"
+                   data-variant-price />
         </div>
 
         <div class="pf-edit-variant-field">
@@ -522,7 +665,8 @@
                    name="Variants[__index__].StockQuantity"
                    value="0"
                    min="0"
-                   step="1" />
+                   step="1"
+                   data-variant-stock />
         </div>
 
         <div class="pf-edit-variant-field">
@@ -531,7 +675,8 @@
                 <input class="form-control"
                        type="file"
                        name="Variants[__index__].Image"
-                       accept=".jpg,.jpeg,.png,.webp" />
+                       accept=".jpg,.jpeg,.png,.webp"
+                       data-variant-image />
             </div>
         </div>
 
@@ -553,69 +698,5 @@
 </template>
 
 @section scripts {
-    <script>
-        (function () {
-            var input = document.getElementById('editMainImage');
-            var preview = document.getElementById('editMainPreview');
-
-            if (input && preview) {
-                input.addEventListener('change', function () {
-                    var file = input.files && input.files[0];
-                    if (!file) return;
-
-                    if (preview.dataset.previewUrl) {
-                        URL.revokeObjectURL(preview.dataset.previewUrl);
-                    }
-
-                    var url = URL.createObjectURL(file);
-                    preview.dataset.previewUrl = url;
-                    preview.innerHTML = '';
-
-                    var image = document.createElement('img');
-                    image.src = url;
-                    image.alt = 'Ảnh mới xem trước';
-                    preview.appendChild(image);
-                });
-            }
-
-            var list = document.getElementById('editVariantList');
-            var addButton = document.getElementById('addEditVariant');
-            var template = document.getElementById('editVariantTemplate');
-            var emptyMessage = document.getElementById('editVariantEmpty');
-            var nextIndex = @variants.Count;
-
-            if (!list || !addButton || !template) return;
-
-            function updateEmptyMessage() {
-                var visibleRows = list.querySelectorAll('[data-variant-row]:not(.is-deleted)');
-                if (emptyMessage) {
-                    emptyMessage.style.display = visibleRows.length ? 'none' : '';
-                }
-            }
-
-            addButton.addEventListener('click', function () {
-                var html = template.innerHTML.split('__index__').join(String(nextIndex++));
-                list.insertAdjacentHTML('beforeend', html);
-                updateEmptyMessage();
-            });
-
-            list.addEventListener('click', function (event) {
-                var button = event.target.closest('[data-remove-variant]');
-                if (!button) return;
-
-                var row = button.closest('[data-variant-row]');
-                if (!row) return;
-
-                var deletedInput = row.querySelector('[data-variant-deleted]');
-                if (deletedInput) {
-                    deletedInput.checked = true;
-                }
-
-                row.classList.add('is-deleted');
-                updateEmptyMessage();
-            });
-
-            updateEmptyMessage();
-        })();
-    </script>
+    <script src="~/Scripts/admin/products/product-edit.js?v=1"></script>
 }

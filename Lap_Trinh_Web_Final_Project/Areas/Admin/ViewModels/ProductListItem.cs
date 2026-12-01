@@ -8,12 +8,27 @@
             get; set;
         }
 
+        public long CategoryId
+        {
+            get; set;
+        }
+
+        public long? ParentCategoryId
+        {
+            get; set;
+        }
+
         public string ProductName
         {
             get; set;
         }
 
         public string CategoryName
+        {
+            get; set;
+        }
+
+        public string CategoryPath
         {
             get; set;
         }
@@ -45,6 +60,12 @@
 
         // Số biến thể, được tính từ entity ProductVariants
         public int VariantCount
+        {
+            get; set;
+        }
+
+        // Đánh dấu sản phẩm đang có trong đơn hàng hoặc giỏ hàng (chặn xóa)
+        public bool IsInUse
         {
             get; set;
         }
