@@ -4,20 +4,14 @@ using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Security.Policy;
-using System.Web;
 using System.Web.Mvc;
-using static System.Collections.Specialized.BitVector32;
 
-namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers.Auth
+namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
 {
     public class CheckoutController : Controller
     {
         private const string PendingCheckoutSessionKey = "STORE_PENDING_CHECKOUT_ITEMS";
-
-        // TODO: Thay bằng service thực tế của dự án (IProductService / IOrderService / ICartService)
-        // private readonly IStoreProductService productService;
-        // private readonly IOrderService orderService;
+        private readonly CheckoutService _checkoutService = new CheckoutService();
 
         // Nhận danh sách item đã tick chọn từ cart.js qua AJAX POST trước khi điều hướng sang GET /Store/Checkout
         [HttpPost]
@@ -45,6 +39,17 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers.Auth
 
             Session[PendingCheckoutSessionKey] = JsonConvert.SerializeObject(validItems);
 
+            long? accountId = GetCurrentAccountId();
+            if (!accountId.HasValue)
+            {
+                string checkoutUrl = Url.Action("Index", "Checkout", new { area = "Store" });
+                return Json(new
+                {
+                    success = true,
+                    redirectUrl = Url.Action("Index", "Login", new { area = "Store", returnUrl = checkoutUrl })
+                });
+            }
+
             return Json(new
             {
                 success = true,
@@ -55,6 +60,14 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers.Auth
         [HttpGet]
         public ActionResult Index()
         {
+            long? accountId = GetCurrentAccountId();
+            if (!accountId.HasValue)
+            {
+                TempData["LoginError"] = "Vui lòng đăng nhập để tiến hành đặt hàng.";
+                string returnUrl = Url.Action("Index", "Checkout", new { area = "Store" });
+                return RedirectToAction("Index", "Login", new { area = "Store", returnUrl = returnUrl });
+            }
+
             var rawItems = LoadPendingItems();
             if (!rawItems.Any())
             {
@@ -62,9 +75,12 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers.Auth
                 return RedirectToAction("Index", "Cart", new { area = "Store" });
             }
 
-            var vm = BuildCheckoutViewModel(rawItems);
+            string defaultName = Session["AccountName"] as string;
+            var vm = _checkoutService.BuildCheckoutViewModel(rawItems, defaultName);
+
             if (!vm.Items.Any())
             {
+                Session.Remove(PendingCheckoutSessionKey);
                 TempData["Warning"] = "Các sản phẩm đã chọn hiện không khả dụng hoặc hết hàng.";
                 return RedirectToAction("Index", "Cart", new { area = "Store" });
             }
@@ -76,14 +92,22 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers.Auth
         [ValidateAntiForgeryToken]
         public ActionResult Index(CheckoutViewModel model)
         {
+            long? accountId = GetCurrentAccountId();
+            if (!accountId.HasValue)
+            {
+                TempData["LoginError"] = "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.";
+                string returnUrl = Url.Action("Index", "Checkout", new { area = "Store" });
+                return RedirectToAction("Index", "Login", new { area = "Store", returnUrl = returnUrl });
+            }
+
             var rawItems = LoadPendingItems();
-            var freshVm = BuildCheckoutViewModel(rawItems);
+            var freshVm = _checkoutService.BuildCheckoutViewModel(rawItems);
             model.Items = freshVm.Items;
             model.ShippingFee = freshVm.ShippingFee;
 
             if (!model.Items.Any())
             {
-                TempData["Warning"] = "Giỏ hàng thanh toán trống hoặc sản phẩm đã hết hàng.";
+                TempData["Warning"] = "Danh sách thanh toán trống hoặc sản phẩm đã hết hàng.";
                 return RedirectToAction("Index", "Cart", new { area = "Store" });
             }
 
@@ -92,58 +116,38 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers.Auth
                 return View(model);
             }
 
-            // Kiểm tra lại tồn kho từng dòng từ DB/service
-            foreach (var line in model.Items)
-            {
-                if (line.StockQuantity <= 0 || line.Quantity > line.StockQuantity)
-                {
-                    ModelState.AddModelError(string.Empty,
-                        string.Format("Sản phẩm \"{0}\" chỉ còn tối đa {1} sản phẩm trong kho.",
-                            line.ProductName, Math.Max(0, line.StockQuantity)));
-                }
-            }
+            long? userId = GetCurrentUserId();
+            var result = _checkoutService.PlaceOrder(accountId.Value, userId, model, rawItems);
 
-            if (!ModelState.IsValid)
+            if (!result.Success)
             {
+                ModelState.AddModelError(string.Empty, result.ErrorMessage);
+                var reloadedVm = _checkoutService.BuildCheckoutViewModel(rawItems);
+                model.Items = reloadedVm.Items;
+                model.ShippingFee = reloadedVm.ShippingFee;
                 return View(model);
             }
 
-            try
-            {
-                // TODO: Gọi service lưu Order + OrderDetail trong DB transaction và trừ tồn kho / xóa item đã mua khỏi giỏ
-                string generatedOrderCode = "DH" + DateTime.Now.ToString("yyyyMMddHHmmss");
+            Session.Remove(PendingCheckoutSessionKey);
 
-                Session.Remove(PendingCheckoutSessionKey);
-
-                TempData["LastOrder"] = JsonConvert.SerializeObject(new OrderSuccessViewModel
-                {
-                    OrderCode = generatedOrderCode,
-                    FullName = model.FullName,
-                    PhoneNumber = model.PhoneNumber,
-                    ShippingAddress = model.ShippingAddress,
-                    PaymentMethod = model.PaymentMethod,
-                    TotalAmount = model.TotalAmount
-                });
-
-                return RedirectToAction("Success", "Checkout", new { area = "Store" });
-            }
-            catch (Exception)
-            {
-                ModelState.AddModelError(string.Empty, "Không thể tạo đơn hàng lúc này. Vui lòng thử lại.");
-                return View(model);
-            }
+            return RedirectToAction("Success", "Checkout", new { area = "Store", id = result.OrderId });
         }
 
         [HttpGet]
-        public ActionResult Success()
+        public ActionResult Success(long? id)
         {
-            var raw = TempData["LastOrder"] as string;
-            if (string.IsNullOrWhiteSpace(raw))
+            long? accountId = GetCurrentAccountId();
+            if (!accountId.HasValue || !id.HasValue)
             {
                 return RedirectToAction("Index", "Home", new { area = "Store" });
             }
 
-            var successVm = JsonConvert.DeserializeObject<OrderSuccessViewModel>(raw);
+            var successVm = _checkoutService.GetOrderConfirmation(id.Value, accountId.Value);
+            if (successVm == null)
+            {
+                return RedirectToAction("Index", "Home", new { area = "Store" });
+            }
+
             return View(successVm);
         }
 
@@ -154,63 +158,45 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers.Auth
             {
                 try
                 {
-                    return JsonConvert.DeserializeObject<List<CheckoutItemRequest>>(json)
-                           ?? new List<CheckoutItemRequest>();
+                    var parsed = JsonConvert.DeserializeObject<List<CheckoutItemRequest>>(json);
+                    if (parsed != null && parsed.Any())
+                        return parsed;
                 }
                 catch
                 {
-                    return new List<CheckoutItemRequest>();
                 }
             }
 
-            // Fallback nếu người dùng mở trực tiếp /Store/Checkout mà chưa qua Prepare:
-            // có thể lấy từ giỏ khách / giỏ user hiện tại nếu bạn muốn
+            long? userId = GetCurrentUserId();
+            if (userId.HasValue)
+            {
+                var dbItems = _checkoutService.GetPendingRequestsFromUserCart(userId.Value);
+                if (dbItems.Any())
+                {
+                    Session[PendingCheckoutSessionKey] = JsonConvert.SerializeObject(dbItems);
+                    return dbItems;
+                }
+            }
+
             return new List<CheckoutItemRequest>();
         }
 
-        private CheckoutViewModel BuildCheckoutViewModel(List<CheckoutItemRequest> rawItems)
+        private long? GetCurrentAccountId()
         {
-            var vm = new CheckoutViewModel();
-            if (rawItems == null || !rawItems.Any())
+            if (Session["AccountId"] != null && long.TryParse(Session["AccountId"].ToString(), out long accountId) && accountId > 0)
             {
-                return vm;
+                return accountId;
             }
-
-            foreach (var req in rawItems)
-            {
-                // Thay bằng hàm lấy thông tin sản phẩm/biến thể chuẩn từ DB của bạn (VD: productService.LayThongTinThemGio(...))
-                // Lưu ý: luôn lấy giá và tồn kho từ DB, không lấy từ client.
-                var info = GetProductCheckoutInfoFromDb(req.ProductId, req.VariantId);
-                if (info == null || info.StockQuantity <= 0)
-                {
-                    continue;
-                }
-
-                int qty = Math.Min(Math.Max(1, req.Quantity), Math.Min(info.StockQuantity, 99));
-
-                vm.Items.Add(new CheckoutLineViewModel
-                {
-                    ProductId = req.ProductId,
-                    ProductName = info.ProductName,
-                    VariantId = req.VariantId,
-                    VariantName = info.VariantName,
-                    ImageUrl = info.ImageUrl,
-                    UnitPrice = info.UnitPrice,
-                    StockQuantity = info.StockQuantity,
-                    Quantity = qty
-                });
-            }
-
-            vm.ShippingFee = vm.Subtotal >= 2000000m || vm.Subtotal == 0m ? 0m : 30000m;
-            return vm;
+            return null;
         }
 
-        // Helper tạm để bạn nối đúng sang service/repository của dự án
-        private readonly ProductService _productService = new ProductService();
-
-        private CheckoutLineViewModel GetProductCheckoutInfoFromDb(long productId, long? variantId)
+        private long? GetCurrentUserId()
         {
-            return _productService.LayThongTinThanhToan(productId, variantId);
+            if (Session["UserId"] != null && long.TryParse(Session["UserId"].ToString(), out long userId) && userId > 0)
+            {
+                return userId;
+            }
+            return null;
         }
     }
 }

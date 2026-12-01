@@ -3,10 +3,12 @@
 @{
     ViewBag.Title = "Thanh toán đơn hàng";
     var vnCulture = new CultureInfo("vi-VN");
-    string fallbackImg = Url.Content("/images/fallback.jpg");
+    string fallbackImg = Url.Content("~/images/fallback.jpg");
 }
 
-<div class="container py-4">
+<link href="@Url.Content("~/Content/store/checkout.css")" rel="stylesheet" />
+
+<div class="container py-4 checkout-page">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <div class="text-uppercase small text-muted fw-semibold">Mua sắm / Thanh toán</div>
@@ -29,7 +31,7 @@
         </div>
     }
 
-    @using (Html.BeginForm("Index", "Checkout", new { area = "Store" }, FormMethod.Post, new { @class = "row g-4" }))
+    @using (Html.BeginForm("Index", "Checkout", new { area = "Store" }, FormMethod.Post, new { @class = "row g-4", id = "checkoutForm" }))
     {
         @Html.AntiForgeryToken()
         <div class="col-lg-7">
@@ -58,6 +60,7 @@
                     <div class="mb-0">
                         <label class="form-label fw-semibold">Ghi chú đơn hàng</label>
                         @Html.TextAreaFor(m => m.Note, new { @class = "form-control", rows = 2, placeholder = "Ghi chú thêm cho người giao hàng (không bắt buộc)" })
+                        @Html.ValidationMessageFor(m => m.Note, "", new { @class = "text-danger small" })
                     </div>
                 </div>
             </div>
@@ -88,12 +91,17 @@
 
                     @foreach (var item in Model.Items)
                     {
-                        var imgUrl = string.IsNullOrWhiteSpace(item.ImageUrl) ? fallbackImg : Url.Content(item.ImageUrl);
+                        var normalizedPath = string.IsNullOrWhiteSpace(item.ImageUrl)
+                            ? fallbackImg
+                            : (item.ImageUrl.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+                                ? item.ImageUrl
+                                : Url.Content("~/" + item.ImageUrl.TrimStart('~', '/')));
+
                         <div class="d-flex align-items-center justify-content-between py-3 border-bottom gap-3">
                             <div class="d-flex align-items-center gap-3">
-                                <img src="@imgUrl"
+                                <img src="@normalizedPath"
                                      alt="@item.ProductName"
-                                     style="width: 64px; height: 64px; object-fit: cover; border-radius: 8px;"
+                                     class="checkout-thumb"
                                      onerror="this.onerror=null;this.src='@fallbackImg';" />
                                 <div>
                                     <div class="fw-semibold">@item.ProductName</div>
@@ -137,7 +145,7 @@
                         <span class="fw-bold fs-4 text-danger">@Model.TotalAmount.ToString("#,##0", vnCulture) ₫</span>
                     </div>
 
-                    <button type="submit" class="btn btn-primary btn-lg w-100 fw-semibold">
+                    <button type="submit" id="btnPlaceOrder" class="btn btn-primary btn-lg w-100 fw-semibold">
                         Đặt hàng ngay
                     </button>
                 </div>
@@ -145,3 +153,5 @@
         </div>
     }
 </div>
+
+<script src="@Url.Content("~/Scripts/store/checkout.js")"></script>

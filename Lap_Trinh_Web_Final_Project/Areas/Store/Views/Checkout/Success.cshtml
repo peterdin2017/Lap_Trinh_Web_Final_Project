@@ -6,25 +6,79 @@
 }
 
 <div class="container py-5">
-    <div class="card shadow-sm border-0 mx-auto" style="max-width: 640px;">
-        <div class="card-body p-4 p-md-5 text-center">
-            <h1 class="h3 fw-bold text-success mb-2">Đặt hàng thành công!</h1>
-            <p class="text-muted mb-4">Cảm ơn bạn đã mua sắm linh kiện tại cửa hàng.</p>
+    <div class="card shadow-sm border-0 mx-auto" style="max-width: 720px;">
+        <div class="card-body p-4 p-md-5">
+            <div class="text-center mb-4">
+                <h1 class="h3 fw-bold text-success mb-2">Đặt hàng thành công!</h1>
+                <p class="text-muted mb-0">Cảm ơn bạn đã mua sắm linh kiện tại cửa hàng.</p>
+            </div>
 
             <div class="bg-light rounded p-3 text-start mb-4">
                 <div class="mb-1"><strong>Mã đơn hàng:</strong> @Model.OrderCode</div>
+                <div class="mb-1"><strong>Ngày đặt:</strong> @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</div>
                 <div class="mb-1"><strong>Người nhận:</strong> @Model.FullName (@Model.PhoneNumber)</div>
                 <div class="mb-1"><strong>Địa chỉ:</strong> @Model.ShippingAddress</div>
                 <div class="mb-1">
                     <strong>Phương thức thanh toán:</strong>
                     @(Model.PaymentMethod == "BANK_TRANSFER" ? "Chuyển khoản ngân hàng" : "Thanh toán khi nhận hàng (COD)")
                 </div>
-                <div><strong>Tổng tiền:</strong> <span class="text-danger fw-bold">@Model.TotalAmount.ToString("#,##0", vnCulture) ₫</span></div>
+                <div><strong>Trạng thái đơn:</strong> <span class="badge bg-warning text-dark">Chờ xác nhận</span></div>
             </div>
 
-            <a href="@Url.Action("Index", "Home", new { area = "Store" })" class="btn btn-primary px-4">
-                Tiếp tục mua sắm
-            </a>
+            @if (Model.Items != null && Model.Items.Any())
+            {
+                <div class="table-responsive mb-4">
+                    <table class="table table-bordered align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Sản phẩm</th>
+                                <th class="text-end">Đơn giá</th>
+                                <th class="text-center">SL</th>
+                                <th class="text-end">Thành tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Items)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">@item.ProductName</div>
+                                        @if (!string.IsNullOrWhiteSpace(item.VariantName))
+                                        {
+                                            <div class="small text-muted">Phiên bản: @item.VariantName</div>
+                                        }
+                                    </td>
+                                    <td class="text-end text-nowrap">@item.UnitPrice.ToString("#,##0", vnCulture) ₫</td>
+                                    <td class="text-center">@item.Quantity</td>
+                                    <td class="text-end fw-semibold text-nowrap">@item.LineTotal.ToString("#,##0", vnCulture) ₫</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="3" class="text-end text-muted">Tạm tính:</td>
+                                <td class="text-end fw-semibold">@Model.Subtotal.ToString("#,##0", vnCulture) ₫</td>
+                            </tr>
+                            <tr>
+                                <td colspan="3" class="text-end text-muted">Phí vận chuyển:</td>
+                                <td class="text-end fw-semibold">
+                                    @(Model.ShippingFee == 0 ? "Miễn phí" : Model.ShippingFee.ToString("#,##0", vnCulture) + " ₫")
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="3" class="text-end fw-bold">Tổng thanh toán:</td>
+                                <td class="text-end fw-bold text-danger fs-5">@Model.TotalAmount.ToString("#,##0", vnCulture) ₫</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            }
+
+            <div class="text-center">
+                <a href="@Url.Action("Index", "Home", new { area = "Store" })" class="btn btn-primary px-4">
+                    Tiếp tục mua sắm
+                </a>
+            </div>
         </div>
     </div>
 </div>
