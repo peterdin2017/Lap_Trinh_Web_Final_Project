@@ -40,6 +40,30 @@
           <Property Name="CreatedAt" Type="datetime2" Precision="7" />
           <Property Name="UpdatedAt" Type="datetime2" Precision="7" />
         </EntityType>
+        <EntityType Name="ChatConversations">
+          <Key>
+            <PropertyRef Name="ConversationId" />
+          </Key>
+          <Property Name="ConversationId" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="CustomerId" Type="bigint" Nullable="false" />
+          <Property Name="LastMessage" Type="nvarchar" MaxLength="500" />
+          <Property Name="LastMessageAt" Type="datetime" Nullable="false" />
+          <Property Name="UnreadAdminCount" Type="int" Nullable="false" />
+          <Property Name="UnreadCustomerCount" Type="int" Nullable="false" />
+          <Property Name="CreatedAt" Type="datetime" Nullable="false" />
+        </EntityType>
+        <EntityType Name="ChatMessages">
+          <Key>
+            <PropertyRef Name="MessageId" />
+          </Key>
+          <Property Name="MessageId" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="ConversationId" Type="bigint" Nullable="false" />
+          <Property Name="SenderId" Type="bigint" Nullable="false" />
+          <Property Name="SenderRole" Type="varchar" MaxLength="20" Nullable="false" />
+          <Property Name="Content" Type="nvarchar" MaxLength="2000" Nullable="false" />
+          <Property Name="IsRead" Type="bit" Nullable="false" />
+          <Property Name="CreatedAt" Type="datetime" Nullable="false" />
+        </EntityType>
         <EntityType Name="OrderDetails">
           <Key>
             <PropertyRef Name="OrderDetailId" />
@@ -77,6 +101,9 @@
           <Property Name="CancellationReason" Type="nvarchar" MaxLength="1000" />
           <Property Name="CreatedAt" Type="datetime2" Precision="0" Nullable="false" />
           <Property Name="UpdatedAt" Type="datetime2" Precision="0" />
+          <Property Name="CancelReason" Type="nvarchar" MaxLength="500" />
+          <Property Name="CancelledBy" Type="varchar" MaxLength="20" />
+          <Property Name="CancelledAt" Type="datetime" />
         </EntityType>
         <EntityType Name="Otps">
           <Key>
@@ -227,6 +254,44 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="FK_ChatConversations_Users_CustomerId">
+          <End Role="Users" Type="Self.Users" Multiplicity="1" />
+          <End Role="ChatConversations" Type="Self.ChatConversations" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Users">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="ChatConversations">
+              <PropertyRef Name="CustomerId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_ChatMessages_ChatConversations">
+          <End Role="ChatConversations" Type="Self.ChatConversations" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="ChatMessages" Type="Self.ChatMessages" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ChatConversations">
+              <PropertyRef Name="ConversationId" />
+            </Principal>
+            <Dependent Role="ChatMessages">
+              <PropertyRef Name="ConversationId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_ChatMessages_Users_SenderId">
+          <End Role="Users" Type="Self.Users" Multiplicity="1" />
+          <End Role="ChatMessages" Type="Self.ChatMessages" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Users">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="ChatMessages">
+              <PropertyRef Name="SenderId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="FK_OrderDetails_Orders">
           <End Role="Orders" Type="Self.Orders" Multiplicity="1" />
           <End Role="OrderDetails" Type="Self.OrderDetails" Multiplicity="*" />
@@ -361,6 +426,8 @@
           <EntitySet Name="Accounts" EntityType="Self.Accounts" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="CartItems" EntityType="Self.CartItems" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Categories" EntityType="Self.Categories" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="ChatConversations" EntityType="Self.ChatConversations" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="ChatMessages" EntityType="Self.ChatMessages" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="OrderDetails" EntityType="Self.OrderDetails" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Orders" EntityType="Self.Orders" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Otps" EntityType="Self.Otps" Schema="dbo" store:Type="Tables" />
@@ -385,6 +452,18 @@
           <AssociationSet Name="FK_Categories_Parent" Association="Self.FK_Categories_Parent">
             <End Role="Categories" EntitySet="Categories" />
             <End Role="Categories1" EntitySet="Categories" />
+          </AssociationSet>
+          <AssociationSet Name="FK_ChatConversations_Users_CustomerId" Association="Self.FK_ChatConversations_Users_CustomerId">
+            <End Role="Users" EntitySet="Users" />
+            <End Role="ChatConversations" EntitySet="ChatConversations" />
+          </AssociationSet>
+          <AssociationSet Name="FK_ChatMessages_ChatConversations" Association="Self.FK_ChatMessages_ChatConversations">
+            <End Role="ChatConversations" EntitySet="ChatConversations" />
+            <End Role="ChatMessages" EntitySet="ChatMessages" />
+          </AssociationSet>
+          <AssociationSet Name="FK_ChatMessages_Users_SenderId" Association="Self.FK_ChatMessages_Users_SenderId">
+            <End Role="Users" EntitySet="Users" />
+            <End Role="ChatMessages" EntitySet="ChatMessages" />
           </AssociationSet>
           <AssociationSet Name="FK_OrderDetails_Orders" Association="Self.FK_OrderDetails_Orders">
             <End Role="Orders" EntitySet="Orders" />
@@ -480,6 +559,8 @@
           <Property Name="UpdatedAt" Type="DateTime" Precision="0" />
           <NavigationProperty Name="Account" Relationship="Self.FK_Users_Accounts" FromRole="Users" ToRole="Accounts" />
           <NavigationProperty Name="CartItems" Relationship="ltw_final_projectModel.FK_CartItems_Users" FromRole="User" ToRole="CartItem" />
+          <NavigationProperty Name="ChatConversations" Relationship="ltw_final_projectModel.FK_ChatConversations_Users_CustomerId" FromRole="User" ToRole="ChatConversation" />
+          <NavigationProperty Name="ChatMessages" Relationship="ltw_final_projectModel.FK_ChatMessages_Users_SenderId" FromRole="User" ToRole="ChatMessage" />
         </EntityType>
         <Association Name="FK_Otps_Accounts">
           <End Role="Accounts" Type="Self.Account" Multiplicity="1">
@@ -577,6 +658,20 @@
           <AssociationSet Name="FK_UserAddresses_Accounts" Association="ltw_final_projectModel.FK_UserAddresses_Accounts">
             <End Role="Account" EntitySet="Accounts" />
             <End Role="UserAddress" EntitySet="UserAddresses" />
+          </AssociationSet>
+          <EntitySet Name="ChatConversations" EntityType="ltw_final_projectModel.ChatConversation" />
+          <EntitySet Name="ChatMessages" EntityType="ltw_final_projectModel.ChatMessage" />
+          <AssociationSet Name="FK_ChatConversations_Users_CustomerId" Association="ltw_final_projectModel.FK_ChatConversations_Users_CustomerId">
+            <End Role="User" EntitySet="Users" />
+            <End Role="ChatConversation" EntitySet="ChatConversations" />
+          </AssociationSet>
+          <AssociationSet Name="FK_ChatMessages_ChatConversations" Association="ltw_final_projectModel.FK_ChatMessages_ChatConversations">
+            <End Role="ChatConversation" EntitySet="ChatConversations" />
+            <End Role="ChatMessage" EntitySet="ChatMessages" />
+          </AssociationSet>
+          <AssociationSet Name="FK_ChatMessages_Users_SenderId" Association="ltw_final_projectModel.FK_ChatMessages_Users_SenderId">
+            <End Role="User" EntitySet="Users" />
+            <End Role="ChatMessage" EntitySet="ChatMessages" />
           </AssociationSet>
         </EntityContainer>
         <EntityType Name="Category">
@@ -765,6 +860,9 @@
           <Property Name="UpdatedAt" Type="DateTime" Precision="0" />
           <NavigationProperty Name="Account" Relationship="ltw_final_projectModel.FK_Orders_Accounts" FromRole="Order" ToRole="Account" />
           <NavigationProperty Name="OrderDetails" Relationship="ltw_final_projectModel.FK_OrderDetails_Orders" FromRole="Order" ToRole="OrderDetail" />
+          <Property Name="CancelReason" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="CancelledBy" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
+          <Property Name="CancelledAt" Type="DateTime" Precision="3" />
         </EntityType>
         <Association Name="FK_Orders_Accounts">
           <End Type="ltw_final_projectModel.Account" Role="Account" Multiplicity="1" />
@@ -878,6 +976,72 @@
             </Principal>
             <Dependent Role="UserAddress">
               <PropertyRef Name="AccountId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityType Name="ChatConversation">
+          <Key>
+            <PropertyRef Name="ConversationId" />
+          </Key>
+          <Property Name="ConversationId" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="CustomerId" Type="Int64" Nullable="false" />
+          <Property Name="LastMessage" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="LastMessageAt" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="UnreadAdminCount" Type="Int32" Nullable="false" />
+          <Property Name="UnreadCustomerCount" Type="Int32" Nullable="false" />
+          <Property Name="CreatedAt" Type="DateTime" Nullable="false" Precision="3" />
+          <NavigationProperty Name="User" Relationship="ltw_final_projectModel.FK_ChatConversations_Users_CustomerId" FromRole="ChatConversation" ToRole="User" />
+          <NavigationProperty Name="ChatMessages" Relationship="ltw_final_projectModel.FK_ChatMessages_ChatConversations" FromRole="ChatConversation" ToRole="ChatMessage" />
+        </EntityType>
+        <EntityType Name="ChatMessage">
+          <Key>
+            <PropertyRef Name="MessageId" />
+          </Key>
+          <Property Name="MessageId" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="ConversationId" Type="Int64" Nullable="false" />
+          <Property Name="SenderId" Type="Int64" Nullable="false" />
+          <Property Name="SenderRole" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="false" />
+          <Property Name="Content" Type="String" Nullable="false" MaxLength="2000" FixedLength="false" Unicode="true" />
+          <Property Name="IsRead" Type="Boolean" Nullable="false" />
+          <Property Name="CreatedAt" Type="DateTime" Nullable="false" Precision="3" />
+          <NavigationProperty Name="ChatConversation" Relationship="ltw_final_projectModel.FK_ChatMessages_ChatConversations" FromRole="ChatMessage" ToRole="ChatConversation" />
+          <NavigationProperty Name="User" Relationship="ltw_final_projectModel.FK_ChatMessages_Users_SenderId" FromRole="ChatMessage" ToRole="User" />
+        </EntityType>
+        <Association Name="FK_ChatConversations_Users_CustomerId">
+          <End Type="ltw_final_projectModel.User" Role="User" Multiplicity="1" />
+          <End Type="ltw_final_projectModel.ChatConversation" Role="ChatConversation" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="User">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="ChatConversation">
+              <PropertyRef Name="CustomerId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_ChatMessages_ChatConversations">
+          <End Type="ltw_final_projectModel.ChatConversation" Role="ChatConversation" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Type="ltw_final_projectModel.ChatMessage" Role="ChatMessage" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ChatConversation">
+              <PropertyRef Name="ConversationId" />
+            </Principal>
+            <Dependent Role="ChatMessage">
+              <PropertyRef Name="ConversationId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_ChatMessages_Users_SenderId">
+          <End Type="ltw_final_projectModel.User" Role="User" Multiplicity="1" />
+          <End Type="ltw_final_projectModel.ChatMessage" Role="ChatMessage" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="User">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="ChatMessage">
+              <PropertyRef Name="SenderId" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -1036,6 +1200,9 @@
           <EntitySetMapping Name="Orders">
             <EntityTypeMapping TypeName="ltw_final_projectModel.Order">
               <MappingFragment StoreEntitySet="Orders">
+                <ScalarProperty Name="CancelledAt" ColumnName="CancelledAt" />
+                <ScalarProperty Name="CancelledBy" ColumnName="CancelledBy" />
+                <ScalarProperty Name="CancelReason" ColumnName="CancelReason" />
                 <ScalarProperty Name="UpdatedAt" ColumnName="UpdatedAt" />
                 <ScalarProperty Name="CreatedAt" ColumnName="CreatedAt" />
                 <ScalarProperty Name="CancellationReason" ColumnName="CancellationReason" />
@@ -1070,6 +1237,32 @@
                 <ScalarProperty Name="RecipientName" ColumnName="RecipientName" />
                 <ScalarProperty Name="AccountId" ColumnName="AccountId" />
                 <ScalarProperty Name="AddressId" ColumnName="AddressId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ChatConversations">
+            <EntityTypeMapping TypeName="ltw_final_projectModel.ChatConversation">
+              <MappingFragment StoreEntitySet="ChatConversations">
+                <ScalarProperty Name="CreatedAt" ColumnName="CreatedAt" />
+                <ScalarProperty Name="UnreadCustomerCount" ColumnName="UnreadCustomerCount" />
+                <ScalarProperty Name="UnreadAdminCount" ColumnName="UnreadAdminCount" />
+                <ScalarProperty Name="LastMessageAt" ColumnName="LastMessageAt" />
+                <ScalarProperty Name="LastMessage" ColumnName="LastMessage" />
+                <ScalarProperty Name="CustomerId" ColumnName="CustomerId" />
+                <ScalarProperty Name="ConversationId" ColumnName="ConversationId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ChatMessages">
+            <EntityTypeMapping TypeName="ltw_final_projectModel.ChatMessage">
+              <MappingFragment StoreEntitySet="ChatMessages">
+                <ScalarProperty Name="CreatedAt" ColumnName="CreatedAt" />
+                <ScalarProperty Name="IsRead" ColumnName="IsRead" />
+                <ScalarProperty Name="Content" ColumnName="Content" />
+                <ScalarProperty Name="SenderRole" ColumnName="SenderRole" />
+                <ScalarProperty Name="SenderId" ColumnName="SenderId" />
+                <ScalarProperty Name="ConversationId" ColumnName="ConversationId" />
+                <ScalarProperty Name="MessageId" ColumnName="MessageId" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

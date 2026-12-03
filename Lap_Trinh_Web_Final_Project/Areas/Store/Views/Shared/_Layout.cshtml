@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#087df1" />
+    <meta name="theme-color" content="#1A94FF" />
 
     <title>
         @(ViewBag.Title == null
@@ -34,6 +34,10 @@
 
     <link rel="stylesheet"
           href="@Url.Content("~/Content/store/account/account-menu.css")" />
+
+    <link rel="stylesheet"
+          href="@Url.Content("~/Content/store/support-chat.css")?v=1" />
+
     @RenderSection("styles", required: false)
 </head>
 <body class="store-page">
@@ -47,11 +51,16 @@
 
     @Html.Partial("~/Areas/Store/Views/Shared/_StoreFooter.cshtml")
 
+    @* Widget chat dùng chung trên Storefront *@
+    @Html.Partial("~/Areas/Store/Views/Shared/_SupportChatWidget.cshtml")
+
     @Html.Partial("~/Views/Shared/_Flash.cshtml")
 
     <script src="@Url.Content("~/Scripts/jquery-3.7.0.min.js")"></script>
+    <script src="@Url.Content("~/Scripts/jquery.signalR-2.4.3.min.js")"></script>
     <script src="@Url.Content("~/Scripts/bootstrap.bundle.min.js")"></script>
     <script src="@Url.Content("~/Scripts/store/flash.js")"></script>
+    <script src="@Url.Content("~/Scripts/store/support-chat.js")?v=1"></script>
 
     @if (Session["AccountId"] != null)
     {

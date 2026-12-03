@@ -18,6 +18,8 @@ namespace Lap_Trinh_Web_Final_Project.Models
         public User()
         {
             this.CartItems = new HashSet<CartItem>();
+            this.ChatConversations = new HashSet<ChatConversation>();
+            this.ChatMessages = new HashSet<ChatMessage>();
         }
     
         public long UserId { get; set; }
@@ -33,5 +35,9 @@ namespace Lap_Trinh_Web_Final_Project.Models
         public virtual Account Account { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<CartItem> CartItems { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<ChatConversation> ChatConversations { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<ChatMessage> ChatMessages { get; set; }
     }
 }

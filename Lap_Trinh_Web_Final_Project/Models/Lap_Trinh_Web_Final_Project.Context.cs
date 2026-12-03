@@ -37,5 +37,7 @@ namespace Lap_Trinh_Web_Final_Project.Models
         public virtual DbSet<OrderDetail> OrderDetails { get; set; }
         public virtual DbSet<Order> Orders { get; set; }
         public virtual DbSet<UserAddress> UserAddresses { get; set; }
+        public virtual DbSet<ChatConversation> ChatConversations { get; set; }
+        public virtual DbSet<ChatMessage> ChatMessages { get; set; }
     }
 }

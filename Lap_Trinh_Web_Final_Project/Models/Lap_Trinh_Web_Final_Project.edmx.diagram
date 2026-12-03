@@ -31,6 +31,11 @@
         <AssociationConnector Association="ltw_final_projectModel.FK_OrderDetails_ProductVariants" />
         <EntityTypeShape EntityType="ltw_final_projectModel.UserAddress" Width="1.5" PointX="3" PointY="15.25" />
         <AssociationConnector Association="ltw_final_projectModel.FK_UserAddresses_Accounts" />
+        <EntityTypeShape EntityType="ltw_final_projectModel.ChatConversation" Width="1.5" PointX="5.25" PointY="10.625" />
+        <EntityTypeShape EntityType="ltw_final_projectModel.ChatMessage" Width="1.5" PointX="8.5" PointY="9" />
+        <AssociationConnector Association="ltw_final_projectModel.FK_ChatConversations_Users_CustomerId" />
+        <AssociationConnector Association="ltw_final_projectModel.FK_ChatMessages_ChatConversations" />
+        <AssociationConnector Association="ltw_final_projectModel.FK_ChatMessages_Users_SenderId" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>
