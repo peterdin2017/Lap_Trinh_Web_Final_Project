@@ -90,9 +90,14 @@
         var rows = Array.prototype.slice.call(
             document.querySelectorAll("[data-cart-row]")
         );
-        var selectedRows = rows.filter(function (row) {
+        var eligibleRows = rows.filter(function (row) {
             var checkbox = row.querySelector("[data-item-select]");
-            return checkbox && checkbox.checked;
+            return checkbox && !checkbox.disabled &&
+                row.dataset.unavailable !== "true";
+        });
+        var selectedRows = eligibleRows.filter(function (row) {
+            var checkbox = row.querySelector("[data-item-select]");
+            return checkbox.checked;
         });
 
         var selectedItems = 0;
@@ -142,16 +147,19 @@
         }
 
         if (selectAll) {
+            selectAll.disabled = eligibleRows.length === 0;
             selectAll.checked =
-                rows.length > 0 && selectedRows.length === rows.length;
+                eligibleRows.length > 0 &&
+                selectedRows.length === eligibleRows.length;
             selectAll.indeterminate =
-                selectedRows.length > 0 && selectedRows.length < rows.length;
+                selectedRows.length > 0 &&
+                selectedRows.length < eligibleRows.length;
         }
 
         if (selectAllLabel) {
             selectAllLabel.textContent =
-                "Chọn tất cả (" + rows.length + " sản phẩm · " +
-                rows.reduce(function (sum, row) {
+                "Chọn tất cả (" + eligibleRows.length + " sản phẩm · " +
+                eligibleRows.reduce(function (sum, row) {
                     return sum + (parseInt(
                         row.querySelector("[data-cart-quantity]").value,
                         10
@@ -440,7 +448,8 @@
                 document.querySelectorAll("[data-cart-row]")
             ).filter(function (row) {
                 var checkbox = row.querySelector("[data-item-select]");
-                return checkbox && checkbox.checked;
+                return checkbox && checkbox.checked && !checkbox.disabled &&
+                    row.dataset.unavailable !== "true";
             });
 
             if (!selectedRows.length) return;
@@ -464,7 +473,8 @@
                 document.querySelectorAll("[data-cart-row]")
             ).filter(function (row) {
                 var checkbox = row.querySelector("[data-item-select]");
-                return checkbox && checkbox.checked;
+                return checkbox && checkbox.checked && !checkbox.disabled &&
+                    row.dataset.unavailable !== "true";
             }).map(function (row) {
                 return row.dataset.productId + ":" +
                     (row.dataset.variantId || "") + ":" +
@@ -493,7 +503,7 @@
 
         if (selectAll) {
             document.querySelectorAll("[data-item-select]").forEach(function (checkbox) {
-                checkbox.checked = selectAll.checked;
+                if (!checkbox.disabled) checkbox.checked = selectAll.checked;
             });
             updateSelectionSummary();
             return;

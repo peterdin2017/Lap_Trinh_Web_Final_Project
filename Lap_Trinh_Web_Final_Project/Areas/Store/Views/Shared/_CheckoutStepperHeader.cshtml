@@ -1,0 +1,60 @@
+﻿@{
+    int currentStep = Convert.ToInt32(ViewData["CurrentStep"] ?? 1);
+    string title = Convert.ToString(ViewData["HeaderTitle"] ?? "");
+    string description = Convert.ToString(ViewData["HeaderDescription"] ?? "");
+    string badge = Convert.ToString(ViewData["HeaderBadge"] ?? "");
+    string icon = Convert.ToString(ViewData["HeaderIcon"] ?? "bi-cart3");
+
+    var steps = new[]
+    {
+        new { Number = 1, Label = "Giỏ hàng" },
+        new { Number = 2, Label = "Thanh toán" },
+        new { Number = 3, Label = "Hoàn tất" }
+    };
+}
+
+<header class="checkout-page-header">
+    <div class="checkout-page-header__identity">
+        <span class="checkout-page-header__icon" aria-hidden="true">
+            <i class="bi @icon"></i>
+        </span>
+
+        <div class="checkout-page-header__copy">
+            <div class="checkout-page-header__title-row">
+                <h1>@title</h1>
+                @if (!string.IsNullOrWhiteSpace(badge))
+                {
+                    <span class="checkout-page-header__badge">@badge</span>
+                }
+            </div>
+            <p>@description</p>
+        </div>
+    </div>
+
+    <nav class="checkout-stepper" aria-label="Tiến trình đặt hàng">
+        @for (int i = 0; i < steps.Length; i++)
+        {
+            var step = steps[i];
+            string state = step.Number < currentStep
+                ? "checkout-stepper__step--done"
+                : step.Number == currentStep
+                    ? "checkout-stepper__step--active"
+                    : "checkout-stepper__step--pending";
+
+            <span class="checkout-stepper__step @state"
+                  aria-current="@(step.Number == currentStep ? "step" : null)">
+                <span>@step.Number</span>
+                <b>@step.Label</b>
+            </span>
+
+            if (i < steps.Length - 1)
+            {
+                string lineState = step.Number < currentStep
+                    ? "checkout-stepper__line--done"
+                    : "";
+
+                <i class="checkout-stepper__line @lineState" aria-hidden="true"></i>
+            }
+        }
+    </nav>
+</header>

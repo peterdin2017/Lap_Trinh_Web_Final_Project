@@ -1,7 +1,9 @@
 ﻿using Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels.Account;
 using Lap_Trinh_Web_Final_Project.Models;
 using System;
+using System.Collections.Generic;
 using System.Data;
+using System.Data.Entity;
 using System.Data.SqlClient;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -14,6 +16,498 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
     {
         private readonly Lap_Trinh_Web_Final_Project_Entities db =
             new Lap_Trinh_Web_Final_Project_Entities();
+
+        [HttpGet]
+        public ActionResult Orders(string status = "All")
+        {
+            long accountId;
+            if (!TryGetAccountId(out accountId))
+                return RedirectToAction("Index", "Login", new { area = "Store" });
+
+            var allOrders = db.Orders.AsNoTracking()
+                .Include(x => x.OrderDetails)
+                .Where(x => x.AccountId == accountId)
+                .OrderByDescending(x => x.CreatedAt)
+                .ThenByDescending(x => x.OrderId)
+                .ToList();
+
+            var counts = allOrders.GroupBy(x => x.OrderStatus ?? string.Empty, StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(x => x.Key ?? string.Empty, x => x.Count(), StringComparer.OrdinalIgnoreCase);
+
+            string[] allowedStatuses = { "All", "Pending", "Confirmed", "Shipping", "Completed", "Cancelled" };
+            string normalizedStatus = allowedStatuses.FirstOrDefault(x =>
+                string.Equals(x, (status ?? string.Empty).Trim(), StringComparison.OrdinalIgnoreCase)) ?? "All";
+
+            var visibleOrders = string.Equals(normalizedStatus, "All", StringComparison.OrdinalIgnoreCase)
+                ? allOrders
+                : allOrders.Where(x => string.Equals(x.OrderStatus, normalizedStatus, StringComparison.OrdinalIgnoreCase)).ToList();
+
+            var cancelInfo = GetOrderCancellationInfo(allOrders.Select(x => x.OrderId).ToList(), accountId);
+            var model = new AccountOrdersViewModel
+            {
+                SelectedStatus = normalizedStatus,
+                AllCount = allOrders.Count,
+                PendingCount = GetStatusCount(counts, "Pending"),
+                ConfirmedCount = GetStatusCount(counts, "Confirmed"),
+                ShippingCount = GetStatusCount(counts, "Shipping"),
+                CompletedCount = GetStatusCount(counts, "Completed"),
+                CancelledCount = GetStatusCount(counts, "Cancelled"),
+                Orders = visibleOrders.Select(order =>
+                {
+                    OrderCancellationInfo info;
+                    cancelInfo.TryGetValue(order.OrderId, out info);
+                    return new AccountOrderViewModel
+                    {
+                        OrderId = order.OrderId,
+                        OrderCode = order.OrderCode,
+                        CreatedAt = order.CreatedAt,
+                        OrderStatus = order.OrderStatus,
+                        ReceiverName = order.ShippingName,
+                        ReceiverPhone = order.ShippingPhone,
+                        PaymentMethod = order.PaymentMethod,
+                        PaymentStatus = order.PaymentStatus,
+                        Subtotal = order.Subtotal,
+                        ShippingFee = order.ShippingFee,
+                        DiscountAmount = order.DiscountAmount,
+                        TotalAmount = order.TotalAmount,
+                        ShippingAddress = order.ShippingAddress,
+                        Note = order.Note,
+                        CancelReason = info == null ? order.CancellationReason : info.CancelReason,
+                        CancelledBy = info == null ? null : info.CancelledBy,
+                        CancelledAt = info == null ? (DateTime?)null : info.CancelledAt,
+                        Items = order.OrderDetails.OrderBy(x => x.OrderDetailId)
+                            .Select(line => new AccountOrderLineViewModel
+                            {
+                                ProductName = line.ProductNameSnapshot,
+                                VariantName = line.VariantNameSnapshot,
+                                ImageUrl = line.ImageUrlSnapshot,
+                                UnitPrice = line.UnitPrice,
+                                Quantity = line.Quantity,
+                                LineTotal = line.LineTotal
+                            }).ToList()
+                    };
+                }).ToList()
+            };
+
+            return View("~/Areas/Store/Views/Account/Orders.cshtml", model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult Reorder(long orderId)
+        {
+            long accountId;
+            long userId;
+            if (!TryGetAccountId(out accountId) ||
+                Session["UserId"] == null ||
+                !long.TryParse(Session["UserId"].ToString(), out userId) || userId <= 0)
+            {
+                return RedirectToAction("Index", "Login", new { area = "Store" });
+            }
+
+            using (var transaction = db.Database.BeginTransaction(IsolationLevel.Serializable))
+            {
+                try
+                {
+                    var order = db.Orders.Include(x => x.OrderDetails)
+                        .SingleOrDefault(x => x.OrderId == orderId && x.AccountId == accountId);
+                    if (order == null)
+                    {
+                        transaction.Rollback();
+                        TempData["Error"] = "Không tìm thấy đơn hàng của bạn.";
+                        return RedirectToAction("Orders");
+                    }
+
+                    if (!string.Equals(order.OrderStatus, "Completed", StringComparison.OrdinalIgnoreCase) &&
+                        !string.Equals(order.OrderStatus, "Cancelled", StringComparison.OrdinalIgnoreCase))
+                    {
+                        transaction.Rollback();
+                        TempData["Warning"] = "Chỉ có thể mua lại đơn đã hoàn thành hoặc đã hủy.";
+                        return RedirectToAction("Orders");
+                    }
+
+                    int addedQuantity = 0;
+                    var remainingProductStock = new Dictionary<long, int>();
+                    foreach (var group in order.OrderDetails
+                        .GroupBy(x => new { x.ProductId, x.VariantId }))
+                    {
+                        var product = db.Products.SingleOrDefault(x => x.ProductId == group.Key.ProductId);
+                        if (product == null || !string.Equals(product.Status, "active", StringComparison.OrdinalIgnoreCase))
+                            continue;
+
+                        ProductVariant variant = null;
+                        if (group.Key.VariantId.HasValue)
+                        {
+                            variant = db.ProductVariants.SingleOrDefault(x =>
+                                x.VariantId == group.Key.VariantId.Value && x.ProductId == product.ProductId);
+                            if (variant == null) continue;
+                        }
+
+                        var cartItem = db.CartItems.FirstOrDefault(x =>
+                            x.UserId == userId &&
+                            x.ProductId == product.ProductId &&
+                            x.VariantId == group.Key.VariantId);
+                        int requested = group.Sum(x => x.Quantity);
+                        int current = cartItem == null ? 0 : cartItem.Quantity;
+                        int productRemaining;
+                        if (!remainingProductStock.TryGetValue(product.ProductId, out productRemaining))
+                        {
+                            int alreadyInCart = db.CartItems
+                                .Where(x => x.UserId == userId && x.ProductId == product.ProductId)
+                                .Select(x => (int?)x.Quantity)
+                                .Sum() ?? 0;
+                            productRemaining = Math.Max(0, product.StockQuantity - alreadyInCart);
+                        }
+
+                        int variantRemaining = variant == null
+                            ? productRemaining
+                            : Math.Max(0, variant.StockQuantity - current);
+                        int delta = Math.Min(requested, Math.Min(productRemaining, variantRemaining));
+                        if (delta <= 0) continue;
+                        int nextQuantity = current + delta;
+                        remainingProductStock[product.ProductId] = productRemaining - delta;
+
+                        if (cartItem == null)
+                        {
+                            db.CartItems.Add(new CartItem
+                            {
+                                UserId = userId,
+                                ProductId = product.ProductId,
+                                VariantId = group.Key.VariantId,
+                                Quantity = nextQuantity
+                            });
+                        }
+                        else
+                        {
+                            cartItem.Quantity = nextQuantity;
+                        }
+
+                        addedQuantity += delta;
+                    }
+
+                    if (addedQuantity == 0)
+                    {
+                        transaction.Rollback();
+                        TempData["Warning"] = "Các sản phẩm trong đơn cũ hiện đã hết hàng hoặc ngừng kinh doanh.";
+                        return RedirectToAction("Index", "Cart", new { area = "Store" });
+                    }
+
+                    db.SaveChanges();
+                    transaction.Commit();
+                    TempData["Success"] = "Đã thêm " + addedQuantity + " sản phẩm còn hàng vào giỏ.";
+                }
+                catch (Exception ex)
+                {
+                    try { transaction.Rollback(); } catch { }
+                    System.Diagnostics.Trace.TraceError("Account Reorder failed: " + ex);
+                    TempData["Error"] = "Không thể mua lại đơn hàng. Vui lòng thử lại.";
+                }
+            }
+
+            return RedirectToAction("Index", "Cart", new { area = "Store" });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult CancelOrder(long orderId, string cancelReason)
+        {
+            long accountId;
+            if (!TryGetAccountId(out accountId))
+                return RedirectToAction("Index", "Login", new { area = "Store" });
+
+            cancelReason = (cancelReason ?? string.Empty).Trim();
+            if (cancelReason.Length < 5 || cancelReason.Length > 500)
+                return CancelOrderError("Vui lòng nhập lý do hủy từ 5 đến 500 ký tự.", 400);
+
+            using (var transaction = db.Database.BeginTransaction(IsolationLevel.Serializable))
+            {
+                string orderCode;
+                try
+                {
+                    var order = db.Orders.Include(x => x.OrderDetails)
+                        .SingleOrDefault(x => x.OrderId == orderId && x.AccountId == accountId);
+                    if (order == null)
+                    {
+                        transaction.Rollback();
+                        return CancelOrderError("Không tìm thấy đơn hàng của bạn.", 404);
+                    }
+
+                    if (!string.Equals(order.OrderStatus, "Pending", StringComparison.OrdinalIgnoreCase))
+                    {
+                        transaction.Rollback();
+                        return CancelOrderError("Chỉ có thể tự hủy đơn hàng đang chờ xác nhận.", 409);
+                    }
+
+                    RestockCancelledOrder(order);
+                    int affected = db.Database.ExecuteSqlCommand(
+                        @"UPDATE dbo.Orders
+                          SET OrderStatus = 'Cancelled',
+                              CancelReason = @reason,
+                              CancelledBy = 'Customer',
+                              CancelledAt = GETDATE(),
+                              CancellationReason = @reason,
+                              UpdatedAt = GETDATE()
+                          WHERE OrderId = @orderId
+                            AND AccountId = @accountId
+                            AND UPPER(OrderStatus) = 'PENDING'",
+                        new SqlParameter("@reason", cancelReason),
+                        new SqlParameter("@orderId", orderId),
+                        new SqlParameter("@accountId", accountId));
+
+                    if (affected != 1)
+                        throw new InvalidOperationException("Đơn hàng vừa được cập nhật. Vui lòng tải lại trang.");
+
+                    db.SaveChanges();
+                    orderCode = order.OrderCode;
+                    transaction.Commit();
+                }
+                catch (Exception ex)
+                {
+                    try { transaction.Rollback(); } catch { }
+                    System.Diagnostics.Trace.TraceError(ex.ToString());
+                    return CancelOrderError("Không thể hủy đơn hàng. Dữ liệu chưa được thay đổi.", 500);
+                }
+
+                string message = "Đã hủy đơn " + orderCode + ".";
+                if (Request.IsAjaxRequest())
+                    return Json(new { success = true, message = message });
+
+                TempData["Success"] = message;
+                return RedirectToAction("Orders");
+            }
+        }
+
+        private ActionResult CancelOrderError(string message, int statusCode)
+        {
+            Response.StatusCode = statusCode;
+            Response.TrySkipIisCustomErrors = true;
+            if (Request.IsAjaxRequest())
+                return Json(new { success = false, message = message });
+
+            TempData["Error"] = message;
+            return RedirectToAction("Orders");
+        }
+
+        [HttpGet]
+        public ActionResult OrderDetail(string orderCode)
+        {
+            long accountId;
+            if (!TryGetAccountId(out accountId))
+                return RedirectToAction("Index", "Login", new { area = "Store" });
+
+            if (string.IsNullOrWhiteSpace(orderCode))
+                return HttpNotFound();
+
+            var order = db.Orders.AsNoTracking()
+                .Include(x => x.OrderDetails)
+                .SingleOrDefault(x => x.AccountId == accountId && x.OrderCode == orderCode.Trim());
+            if (order == null)
+                return HttpNotFound();
+
+            var cancellation = GetOrderCancellationInfo(
+                new[] { order.OrderId }, accountId).FirstOrDefault().Value;
+
+            var model = new AccountOrderViewModel
+            {
+                OrderId = order.OrderId,
+                OrderCode = order.OrderCode,
+                CreatedAt = order.CreatedAt,
+                OrderStatus = order.OrderStatus,
+                ReceiverName = order.ShippingName,
+                ReceiverPhone = order.ShippingPhone,
+                PaymentMethod = order.PaymentMethod,
+                PaymentStatus = order.PaymentStatus,
+                Subtotal = order.Subtotal,
+                ShippingFee = order.ShippingFee,
+                DiscountAmount = order.DiscountAmount,
+                TotalAmount = order.TotalAmount,
+                ShippingAddress = order.ShippingAddress,
+                Note = order.Note,
+                CancelReason = cancellation == null ? order.CancellationReason : cancellation.CancelReason,
+                CancelledBy = cancellation == null ? null : cancellation.CancelledBy,
+                CancelledAt = cancellation == null ? (DateTime?)null : cancellation.CancelledAt,
+                Items = order.OrderDetails.OrderBy(x => x.OrderDetailId)
+                    .Select(line => new AccountOrderLineViewModel
+                    {
+                        ProductName = line.ProductNameSnapshot,
+                        VariantName = line.VariantNameSnapshot,
+                        ImageUrl = line.ImageUrlSnapshot,
+                        UnitPrice = line.UnitPrice,
+                        Quantity = line.Quantity,
+                        LineTotal = line.LineTotal
+                    }).ToList()
+            };
+
+            return View("~/Areas/Store/Views/Account/OrderDetail.cshtml", model);
+        }
+
+        [HttpGet]
+        public ActionResult Profile()
+        {
+            long accountId;
+            if (!TryGetAccountId(out accountId))
+                return RedirectToAction("Index", "Login", new { area = "Store" });
+
+            var account = db.Accounts.SingleOrDefault(x => x.AccountId == accountId);
+            var user = db.Users.SingleOrDefault(x => x.AccountId == accountId);
+            if (account == null || user == null)
+                return HttpNotFound();
+
+            var model = new AccountProfileViewModel
+            {
+                Email = account.Email,
+                FullName = user.FullName,
+                Phone = user.Phone,
+                CreatedAt = account.CreatedAt
+            };
+            return View("~/Areas/Store/Views/Account/Profile.cshtml", model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult Profile(AccountProfileViewModel model)
+        {
+            long accountId;
+            if (!TryGetAccountId(out accountId))
+                return RedirectToAction("Index", "Login", new { area = "Store" });
+
+            model = model ?? new AccountProfileViewModel();
+            model.FullName = (model.FullName ?? string.Empty).Trim();
+            model.Phone = (model.Phone ?? string.Empty).Trim();
+
+            if (model.FullName.Length == 0 || model.FullName.Length > 100)
+                ModelState.AddModelError("FullName", "Họ tên bắt buộc và không quá 100 ký tự.");
+            if (!Regex.IsMatch(model.Phone, @"^0[0-9]{9}$"))
+                ModelState.AddModelError("Phone", "Số điện thoại phải gồm 10 chữ số và bắt đầu bằng số 0.");
+
+            var account = db.Accounts.SingleOrDefault(x => x.AccountId == accountId);
+            var user = db.Users.SingleOrDefault(x => x.AccountId == accountId);
+            if (account == null || user == null)
+                return HttpNotFound();
+
+            model.Email = account.Email;
+            model.CreatedAt = account.CreatedAt;
+            if (!ModelState.IsValid)
+            {
+                ViewBag.ErrorMessage = FirstModelError();
+                return View("~/Areas/Store/Views/Account/Profile.cshtml", model);
+            }
+
+            user.FullName = model.FullName;
+            user.Phone = model.Phone;
+            user.UpdatedAt = DateTime.Now;
+            db.SaveChanges();
+
+            // Storefront header sử dụng Session để hiển thị tên tài khoản.
+            Session["AccountName"] = user.FullName;
+            Session["FullName"] = user.FullName;
+            TempData["Success"] = "Đã cập nhật hồ sơ của bạn.";
+            return RedirectToAction("Profile");
+        }
+
+        [HttpGet]
+        public ActionResult ChangePassword()
+        {
+            long accountId;
+            if (!TryGetAccountId(out accountId))
+                return RedirectToAction("Index", "Login", new { area = "Store" });
+
+            return View(
+                "~/Areas/Store/Views/Account/ChangePassword.cshtml",
+                new AccountChangePasswordViewModel());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult ChangePassword(AccountChangePasswordViewModel model)
+        {
+            long accountId;
+            if (!TryGetAccountId(out accountId))
+                return RedirectToAction("Index", "Login", new { area = "Store" });
+
+            model = model ?? new AccountChangePasswordViewModel();
+            if (string.IsNullOrEmpty(model.CurrentPassword))
+                ModelState.AddModelError("CurrentPassword", "Vui lòng nhập mật khẩu hiện tại.");
+            if (string.IsNullOrEmpty(model.NewPassword) || model.NewPassword.Length < 6)
+                ModelState.AddModelError("NewPassword", "Mật khẩu mới phải có ít nhất 6 ký tự.");
+            if (!string.Equals(model.NewPassword, model.ConfirmPassword, StringComparison.Ordinal))
+                ModelState.AddModelError("ConfirmPassword", "Mật khẩu xác nhận không khớp.");
+
+            var account = db.Accounts.SingleOrDefault(x => x.AccountId == accountId);
+            if (account == null)
+                return HttpNotFound();
+
+            if (ModelState.IsValid)
+            {
+                bool currentMatches;
+                try
+                {
+                    currentMatches = !string.IsNullOrWhiteSpace(account.PasswordHash) &&
+                        BCrypt.Net.BCrypt.Verify(model.CurrentPassword, account.PasswordHash);
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Trace.TraceError("Password hash verification failed: " + ex);
+                    currentMatches = false;
+                }
+
+                if (!currentMatches)
+                    ModelState.AddModelError("CurrentPassword", "Mật khẩu hiện tại không chính xác.");
+                else if (BCrypt.Net.BCrypt.Verify(model.NewPassword, account.PasswordHash))
+                    ModelState.AddModelError("NewPassword", "Mật khẩu mới phải khác mật khẩu hiện tại.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                ViewBag.ErrorMessage = FirstModelError();
+                return View(
+                    "~/Areas/Store/Views/Account/ChangePassword.cshtml",
+                    new AccountChangePasswordViewModel());
+            }
+
+            account.PasswordHash = BCrypt.Net.BCrypt.HashPassword(model.NewPassword);
+            account.UpdatedAt = DateTime.Now;
+            db.SaveChanges();
+
+            TempData["Success"] = "Đã cập nhật mật khẩu.";
+            return RedirectToAction("ChangePassword");
+        }
+
+        private void RestockCancelledOrder(Order order)
+        {
+            foreach (var line in order.OrderDetails)
+            {
+                var product = db.Products.SingleOrDefault(x => x.ProductId == line.ProductId);
+                if (product == null)
+                    throw new InvalidOperationException("Không tìm thấy sản phẩm thuộc đơn hàng.");
+
+                product.StockQuantity += line.Quantity;
+                product.SoldCount = Math.Max(0, product.SoldCount - line.Quantity);
+
+                if (!line.VariantId.HasValue) continue;
+                var variant = db.ProductVariants.SingleOrDefault(x =>
+                    x.VariantId == line.VariantId.Value && x.ProductId == line.ProductId);
+                if (variant == null)
+                    throw new InvalidOperationException("Không tìm thấy phiên bản sản phẩm để hoàn kho.");
+                variant.StockQuantity += line.Quantity;
+            }
+        }
+
+        private Dictionary<long, OrderCancellationInfo> GetOrderCancellationInfo(IList<long> orderIds, long accountId)
+        {
+            if (orderIds == null || orderIds.Count == 0)
+                return new Dictionary<long, OrderCancellationInfo>();
+
+            var parameters = orderIds.Select((id, index) =>
+                new SqlParameter("@id" + index, id)).ToArray();
+            string inClause = string.Join(",", parameters.Select(x => x.ParameterName));
+            string sql = @"SELECT OrderId, CancelReason, CancelledBy, CancelledAt
+                           FROM dbo.Orders
+                           WHERE AccountId = @accountId AND OrderId IN (" + inClause + ")";
+            var allParameters = parameters.Concat(new[] { new SqlParameter("@accountId", accountId) }).ToArray();
+            return db.Database.SqlQuery<OrderCancellationInfo>(sql, allParameters)
+                .ToList().ToDictionary(x => x.OrderId);
+        }
 
         [HttpGet]
         public ActionResult Addresses()
@@ -383,6 +877,16 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
             return Session["AccountId"] != null &&
                    long.TryParse(Session["AccountId"].ToString(), out accountId) &&
                    accountId > 0;
+        }
+
+        private static int GetStatusCount(
+            IDictionary<string, int> counts,
+            string status)
+        {
+            int count;
+            return counts != null && counts.TryGetValue(status, out count)
+                ? count
+                : 0;
         }
 
         private string FirstModelError()

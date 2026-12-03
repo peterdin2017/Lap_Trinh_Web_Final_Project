@@ -60,13 +60,50 @@
 
     /* ---------- 4. Giao diện sáng / tối ---------- */
     var themeBtn = document.getElementById('adThemeBtn');
+    var themeIcon = themeBtn && themeBtn.querySelector('[data-theme-icon]');
+    var themeLabel = themeBtn && themeBtn.querySelector('[data-theme-label]');
+    var themeSwitch = themeBtn && themeBtn.querySelector('[data-theme-switch]');
+
+    function applyTheme(theme, persist) {
+        theme = theme === 'dark' ? 'dark' : 'light';
+        html.setAttribute('data-theme', theme);
+        html.setAttribute('data-bs-theme', theme);
+
+        if (persist) {
+            save('admin_theme', theme);
+            save('adminTheme', theme); // đọc tương thích với các bản cũ
+        }
+
+        var isDark = theme === 'dark';
+        var nextLabel = isDark ? 'Giao diện sáng' : 'Giao diện tối';
+
+        if (themeIcon) {
+            themeIcon.classList.toggle('bi-sun', isDark);
+            themeIcon.classList.toggle('bi-moon-stars', !isDark);
+        }
+        if (themeLabel) themeLabel.textContent = nextLabel;
+        if (themeSwitch) themeSwitch.classList.toggle('is-dark', isDark);
+        if (themeBtn) {
+            themeBtn.setAttribute('data-tip', nextLabel);
+            themeBtn.setAttribute('aria-label', nextLabel);
+            themeBtn.setAttribute('aria-pressed', String(isDark));
+            themeBtn.title = nextLabel;
+        }
+
+        // Báo cho biểu đồ hoặc widget cần cập nhật màu chữ/lưới.
+        document.dispatchEvent(new CustomEvent('admin:theme'));
+    }
+
     if (themeBtn) {
+        applyTheme(
+            html.getAttribute('data-theme') || html.getAttribute('data-bs-theme'),
+            false
+        );
         themeBtn.addEventListener('click', function () {
-            var next = html.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
-            html.setAttribute('data-bs-theme', next);
-            save('adminTheme', next);
-            // Báo cho biểu đồ đổi màu chữ / lưới
-            document.dispatchEvent(new CustomEvent('admin:theme'));
+            var next = html.getAttribute('data-theme') === 'dark'
+                ? 'light'
+                : 'dark';
+            applyTheme(next, true);
         });
     }
 

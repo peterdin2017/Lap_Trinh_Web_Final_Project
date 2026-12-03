@@ -1,0 +1,66 @@
+﻿@using System.Globalization
+@model Lap_Trinh_Web_Final_Project.Areas.Admin.ViewModels.AdminUserListViewModel
+@{ var vi = CultureInfo.GetCultureInfo("vi-VN"); }
+@section styles {
+    <link rel="stylesheet" href="@Url.Content("~/Content/admin/account-management.css")?v=1" /> }
+<div class="am-page">
+    <div class="am-kpis">
+        <div class="am-kpi"><span>Tổng số người dùng</span><strong>@Model.TotalUsers</strong></div>
+        <div class="am-kpi"><span>Đang hoạt động</span><strong class="am-positive">@Model.ActiveUsers</strong></div>
+        <div class="am-kpi"><span>Đang bị khóa</span><strong class="am-negative">@Model.LockedUsers</strong></div>
+    </div>
+    <form method="get" class="am-filter">
+        <div class="am-search"><i class="bi bi-search"></i><input type="search" name="q" value="@Model.Search" placeholder="Tìm họ tên, email hoặc số điện thoại" /></div>
+        <select name="status" aria-label="Lọc trạng thái">
+            <option value="all" @(Model.Status == "all" ? "selected" : "")>Tất cả trạng thái</option>
+            <option value="active" @(Model.Status == "active" ? "selected" : "")>Đang hoạt động</option>
+            <option value="locked" @(Model.Status == "locked" ? "selected" : "")>Đã khóa</option>
+        </select>
+        <button class="am-btn am-btn-primary" type="submit"><i class="bi bi-funnel"></i> Lọc</button>
+        <a class="am-btn am-btn-outline" href="@Url.Action("Index")">Xóa lọc</a>
+    </form>
+    <section class="am-card">
+        <div class="am-card-heading"><div><h2>Danh sách người dùng</h2><p>Đang hiển thị tối đa 300 tài khoản gần đây.</p></div></div>
+        <div class="table-responsive">
+            <table class="table am-table align-middle mb-0">
+                <thead><tr><th>Tài khoản</th><th>Số điện thoại</th><th>Mua hàng</th><th>Ngày đăng ký</th><th>Trạng thái</th><th class="text-end">Thao tác</th></tr></thead>
+                <tbody>
+                    @if (Model.Users.Count == 0)
+                    {
+                        <tr><td colspan="6" class="am-empty">Không tìm thấy người dùng phù hợp.</td></tr>
+}
+                    @foreach (var user in Model.Users)
+                    {
+                        var displayName = string.IsNullOrWhiteSpace(user.FullName) ? "Chưa cập nhật họ tên" : user.FullName;
+                        <tr>
+                            <td><div class="am-person"><span class="am-avatar">@(string.IsNullOrWhiteSpace(displayName) ? "U" : displayName.Substring(0, 1).ToUpperInvariant())</span><span><strong>@displayName</strong><small>@user.Email</small></span></div></td>
+                            <td>@(string.IsNullOrWhiteSpace(user.Phone) ? "—" : user.Phone)</td>
+                            <td><strong>@user.OrderCount đơn</strong><small class="am-subline">Chi tiêu hoàn thành: @user.CompletedSpend.ToString("N0", vi) đ</small></td>
+                            <td>@user.CreatedAt.ToString("dd/MM/yyyy")</td>
+                            <td><span class="am-status @(user.Status == "active" ? "is-active" : "is-locked")">@(user.Status == "active" ? "Đang hoạt động" : "Đã khóa")</span></td>
+                            <td>
+                                <div class="am-actions">
+                                    <a class="am-btn am-btn-outline am-btn-sm" href="@Url.Action("Details", new { id = user.AccountId })"><i class="bi bi-eye"></i> Chi tiết</a>
+                                    @using (Html.BeginForm("ToggleStatus", "Users", new
+                                    {
+                                        area = "Admin",
+                                        id = user.AccountId
+                                    }, FormMethod.Post, new
+                                    {
+                                        @class = "am-inline-form",
+                                        onsubmit = user.Status == "active" ? "return confirm('Khóa tài khoản này? Người dùng sẽ không thể đăng nhập.');" : "return true;"
+                                    }))
+                                    {
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="q" value="@Model.Search" /><input type="hidden" name="status" value="@Model.Status" />
+                                        <button class="am-btn am-btn-sm @(user.Status == "active" ? "am-btn-danger" : "am-btn-success")" type="submit">@(user.Status == "active" ? "Khóa tài khoản" : "Mở khóa")</button>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>

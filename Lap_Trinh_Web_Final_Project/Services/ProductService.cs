@@ -550,53 +550,5 @@ namespace Lap_Trinh_Web_Final_Project.Services
             }
         }
 
-        public List<string> Xoa(long productId)
-        {
-            using (var db = new Lap_Trinh_Web_Final_Project_Entities())
-            using (var transaction = db.Database.BeginTransaction())
-            {
-                Product product = db.Products
-                    .SingleOrDefault(p => p.ProductId == productId);
-
-                if (product == null)
-                {
-                    return null;
-                }
-
-                var images = new List<string>();
-
-                if (!string.IsNullOrWhiteSpace(product.ImageUrl))
-                {
-                    images.Add(product.ImageUrl);
-                }
-
-                images.AddRange(
-                    db.ProductImages
-                        .Where(image => image.ProductId == productId)
-                        .Select(image => image.ImageUrl)
-                        .ToList());
-
-                images.AddRange(
-                    db.ProductVariants
-                        .Where(variant => variant.ProductId == productId)
-                        .Select(variant => variant.ImageUrl)
-                        .Where(url => url != null)
-                        .ToList());
-
-                db.ProductImages.RemoveRange(
-                    db.ProductImages.Where(image =>
-                        image.ProductId == productId));
-
-                db.ProductVariants.RemoveRange(
-                    db.ProductVariants.Where(variant =>
-                        variant.ProductId == productId));
-
-                db.Products.Remove(product);
-                db.SaveChanges();
-                transaction.Commit();
-
-                return images;
-            }
-        }
     }
 }

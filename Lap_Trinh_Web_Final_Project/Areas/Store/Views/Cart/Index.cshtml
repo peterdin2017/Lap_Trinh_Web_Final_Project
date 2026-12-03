@@ -9,6 +9,11 @@
 
     var vi = new CultureInfo("vi-VN");
     var items = Model == null ? null : Model.Items;
+    int soSanPham = items == null ? 0 : items.Count;
+    int soSanPhamKhaDung = items == null
+        ? 0
+        : items.Count(x => !x.IsUnavailable);
+
     var isAuthenticated =
         Session["AccountId"] != null &&
         Session["UserId"] != null;
@@ -18,7 +23,9 @@
     <link rel="stylesheet"
           href="@Url.Content("~/Content/store/home.css?v=6")" />
     <link rel="stylesheet"
-          href="@Url.Content("~/Content/store/cart/cart.css?v=2")" />
+          href="@Url.Content("~/Content/store/cart/cart.css?v=4")" />
+    <link rel="stylesheet"
+          href="@Url.Content("~/Content/store/checkout/checkout.css")?v=5" />
 }
 
 <section class="store-cart"
@@ -44,19 +51,17 @@
         @Html.AntiForgeryToken()
     }
 
-    <header class="store-cart__heading">
-        <div>
-            <span class="store-cart__eyebrow">MUA SẮM / ĐƠN HÀNG CỦA BẠN</span>
-            <h1>Giỏ hàng của bạn</h1>
-            <p>Kiểm tra sản phẩm và số lượng trước khi thanh toán.</p>
-        </div>
-
-        <a class="store-cart__continue"
-           href="@Url.Action("Index", "Home", new { area = "Store" })">
-            <i class="bi bi-arrow-left" aria-hidden="true"></i>
-            Tiếp tục mua sắm
-        </a>
-    </header>
+    @Html.Partial(
+                "~/Areas/Store/Views/Shared/_CheckoutStepperHeader.cshtml",
+                null,
+                new ViewDataDictionary
+                {
+            { "CurrentStep", 1 },
+            { "HeaderTitle", "Giỏ hàng của bạn" },
+            { "HeaderBadge", soSanPham + " sản phẩm" },
+            { "HeaderDescription", "Kiểm tra sản phẩm, số lượng và ưu đãi trước khi tiến hành thanh toán." },
+            { "HeaderIcon", "bi-cart3" }
+                                })
 
     @if (items == null || items.Count == 0)
     {
@@ -68,7 +73,7 @@
             <h2>Giỏ hàng của bạn đang trống</h2>
             <p>Hãy khám phá sản phẩm và chọn món bạn yêu thích.</p>
 
-            <a class="store-cart__checkout"
+            <a class="store-cart__checkout store-cart__empty-action"
                href="@Url.Action("Index", "Home", new { area = "Store" })">
                 Khám phá sản phẩm ngay
             </a>
@@ -82,7 +87,8 @@
                     <label class="store-cart__select-all">
                         <input type="checkbox"
                                data-select-all
-                               checked />
+                               @(soSanPhamKhaDung > 0 ? "checked" : null)
+                               @(soSanPhamKhaDung == 0 ? "disabled" : null) />
                         <span data-select-all-label>Chọn tất cả</span>
                     </label>
 
@@ -109,12 +115,13 @@
                                 id = item.ProductId
                             });
 
-                        <article class="store-cart__item"
+                        <article class="store-cart__item @(item.IsUnavailable ? "is-unavailable" : "")"
                                  data-cart-row
                                  data-product-id="@item.ProductId"
                                  data-variant-id="@(item.VariantId.HasValue ? item.VariantId.Value.ToString(CultureInfo.InvariantCulture) : "")"
                                  data-unit-price="@item.UnitPrice.ToString(CultureInfo.InvariantCulture)"
                                  data-available-stock="@item.AvailableStock"
+                                 data-unavailable="@(item.IsUnavailable ? "true" : "false")"
                                  data-details-url="@detailsUrl"
                                  data-update-ajax-url="@Url.Action("UpdateAjax", "Cart", new { area = "Store" })"
                                  data-remove-ajax-url="@Url.Action("RemoveAjax", "Cart", new { area = "Store" })">
@@ -122,31 +129,63 @@
                             <label class="store-cart__check">
                                 <input type="checkbox"
                                        data-item-select
-                                       checked
+                                       @(item.IsUnavailable ? "disabled" : null)
+                                       @(!item.IsUnavailable ? "checked" : null)
                                        aria-label="Chọn @item.ProductName" />
                             </label>
 
-                            <a class="store-cart__image"
-                               href="@detailsUrl"
-                               aria-label="Xem @item.ProductName">
-                                @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+                            @if (item.IsUnavailable)
+                            {
+                                <div class="store-cart__image" aria-hidden="true">
+                                    @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+                                    {
+                                        <img src="@ResolveImage(item.ImageUrl)"
+                                             alt=""
+                                             loading="lazy"
+                                             onerror="this.hidden=true;this.nextElementSibling.hidden=false;" />
+                                        <span hidden>Không tải được ảnh</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Không có ảnh</span>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <a class="store-cart__image"
+                                   href="@detailsUrl"
+                                   aria-label="Xem @item.ProductName">
+                                    @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+                                    {
+                                        <img src="@ResolveImage(item.ImageUrl)"
+                                             alt="@item.ProductName"
+                                             loading="lazy"
+                                             onerror="this.hidden=true;this.nextElementSibling.hidden=false;" />
+                                        <span hidden>Không tải được ảnh</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Không có ảnh</span>
+                                    }
+                                </a>
+                            }
+
+                            <div class="store-cart__product-info">
+                                @if (item.IsUnavailable)
                                 {
-                                    <img src="@ResolveImage(item.ImageUrl)"
-                                         alt="@item.ProductName"
-                                         loading="lazy"
-                                         onerror="this.hidden=true;this.nextElementSibling.hidden=false;" />
-                                    <span hidden>Không tải được ảnh</span>
+                                    <span class="store-cart__name">@item.ProductName</span>
+                                    <span class="store-cart__unavailable-badge">
+                                        <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+                                        @(item.UnavailableMessage ?? "Sản phẩm hiện không khả dụng")
+                                    </span>
                                 }
                                 else
                                 {
-                                    <span>Không có ảnh</span>
+                                    <a class="store-cart__name" href="@detailsUrl">
+                                        @item.ProductName
+                                    </a>
                                 }
-                            </a>
-
-                            <div class="store-cart__product-info">
-                                <a class="store-cart__name" href="@detailsUrl">
-                                    @item.ProductName
-                                </a>
 
                                 @if (!string.IsNullOrWhiteSpace(item.VariantName))
                                 {
@@ -160,9 +199,12 @@
                                     <span>/ sản phẩm</span>
                                 </div>
 
-                                <div class="store-cart__stock">
-                                    Còn @item.AvailableStock sản phẩm
-                                </div>
+                                @if (!item.IsUnavailable)
+                                {
+                                    <div class="store-cart__stock">
+                                        Còn @item.AvailableStock sản phẩm
+                                    </div>
+                                }
 
                                 @using (Html.BeginForm(
                                     "Update",
@@ -185,6 +227,7 @@
                                     <div class="store-cart__quantity">
                                         <button type="button"
                                                 data-quantity-change="-1"
+                                                disabled="@(item.IsUnavailable ? "disabled" : null)"
                                                 aria-label="Giảm số lượng">
                                             −
                                         </button>
@@ -195,11 +238,13 @@
                                                min="1"
                                                max="@maxStock"
                                                data-cart-quantity
+                                               disabled="@(item.IsUnavailable ? "disabled" : null)"
                                                required
                                                aria-label="Số lượng @item.ProductName" />
 
                                         <button type="button"
                                                 data-quantity-change="1"
+                                                disabled="@(item.IsUnavailable ? "disabled" : null)"
                                                 aria-label="Tăng số lượng">
                                             +
                                         </button>
@@ -209,7 +254,10 @@
 
                             <div class="store-cart__item-side">
                                 <strong class="store-cart__line-total" data-line-total>
-                                    @string.Format(vi, "{0:N0} ₫", item.UnitPrice * item.Quantity)
+                                    @string.Format(
+                                                       vi,
+                                                       "{0:N0} ₫",
+                                                       item.UnitPrice * item.Quantity)
                                 </strong>
 
                                 @using (Html.BeginForm(
@@ -283,7 +331,7 @@
 </section>
 
 @section scripts {
-    <script src="@Url.Content("~/Scripts/store/cart/cart.js?v=2")"></script>
+    <script src="@Url.Content("~/Scripts/store/cart/cart.js?v=3")"></script>
 }
 
 @functions {

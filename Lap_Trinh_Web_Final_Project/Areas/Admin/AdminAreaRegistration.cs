@@ -51,6 +51,22 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Admin
             );
 
             context.MapRoute(
+                "AdminCreateAdmin",
+                "Admin/CreateAdmin",
+                new
+                {
+                    controller = "Admins",
+                    action = "CreateAdmin"
+                },
+                new
+                {
+                    host = new HostNameConstraint(
+                        ConfigurationManager.AppSettings["AdminHost"])
+                },
+                new[] { "Lap_Trinh_Web_Final_Project.Areas.Admin.Controllers.*" }
+            );
+
+            context.MapRoute(
                 "Admin_default",
                 "Admin/{controller}/{action}/{id}",
                 new

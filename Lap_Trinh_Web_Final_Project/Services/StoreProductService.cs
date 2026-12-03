@@ -287,5 +287,72 @@ namespace Lap_Trinh_Web_Final_Project.Services
                 };
             }
         }
+
+        // Đọc các dòng đã có trong giỏ, kể cả khi sản phẩm bị ẩn/hết hàng.
+        // LayThongTinThemGio vẫn chỉ trả sản phẩm đang bán để chặn thêm mới.
+        public StoreCartProductInfo LayThongTinGioHang(
+            long productId,
+            long? variantId)
+        {
+            using (var db = new Lap_Trinh_Web_Final_Project_Entities())
+            {
+                var product = db.Products
+                    .Include(p => p.ProductVariants)
+                    .FirstOrDefault(p => p.ProductId == productId);
+
+                if (product == null)
+                    return null;
+
+                bool hasVariants = product.ProductVariants.Any();
+                bool isActive = string.Equals(
+                    product.Status,
+                    "active",
+                    System.StringComparison.OrdinalIgnoreCase);
+
+                if (hasVariants)
+                {
+                    if (!variantId.HasValue)
+                        return null;
+
+                    var variant = product.ProductVariants.FirstOrDefault(v =>
+                        v.VariantId == variantId.Value);
+                    if (variant == null)
+                        return null;
+
+                    return new StoreCartProductInfo
+                    {
+                        ProductId = product.ProductId,
+                        ProductName = product.ProductName,
+                        Brand = product.Brand,
+                        ImageUrl = string.IsNullOrWhiteSpace(variant.ImageUrl)
+                            ? product.ImageUrl
+                            : variant.ImageUrl,
+                        HasVariants = true,
+                        VariantId = variant.VariantId,
+                        VariantName = variant.VariantName,
+                        Price = variant.Price,
+                        StockQuantity = System.Math.Min(
+                            product.StockQuantity,
+                            variant.StockQuantity),
+                        IsActive = isActive
+                    };
+                }
+
+                if (variantId.HasValue)
+                    return null;
+
+                return new StoreCartProductInfo
+                {
+                    ProductId = product.ProductId,
+                    ProductName = product.ProductName,
+                    Brand = product.Brand,
+                    ImageUrl = product.ImageUrl,
+                    HasVariants = false,
+                    Price = product.Price,
+                    StockQuantity = product.StockQuantity,
+                    IsActive = isActive
+                };
+            }
+        }
     }
 }

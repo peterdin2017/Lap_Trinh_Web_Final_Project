@@ -7,10 +7,14 @@
 
 .checkout-heading {
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    align-items: end;
     gap: 24px;
     margin-bottom: 24px;
+    padding: 20px 24px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: #fff;
 }
 
 .checkout-kicker {
@@ -317,11 +321,27 @@
     background: #fff1f0;
 }
 
+/* Trang đặt hàng thành công */
 .checkout-success {
-    max-width: 720px;
-    padding: 42px 24px;
+    max-width: 1180px;
+    padding: 0;
     text-align: center;
 }
+
+    .checkout-success > .checkout-success-card,
+    .checkout-success > .checkout-bank-notice,
+    .checkout-success > .checkout-success-actions {
+        width: min(100%, 720px);
+        margin-right: auto;
+        margin-left: auto;
+    }
+
+    .checkout-success > .checkout-stepper--success {
+        width: 100%;
+        max-width: 720px;
+        margin: 0 auto 24px;
+        box-sizing: border-box;
+    }
 
 .checkout-success-icon {
     display: grid;
@@ -404,6 +424,389 @@
     text-decoration: none;
 }
 
+/* Thanh tiến trình dùng chung cho giỏ hàng, thanh toán và hoàn tất. */
+.checkout-stepper {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex: 0 0 auto;
+    gap: 10px;
+    min-height: 68px;
+    padding: 12px 16px;
+    box-sizing: border-box;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.checkout-stepper__step {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #94a3b8;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+    .checkout-stepper__step > span {
+        display: grid;
+        width: 36px;
+        height: 36px;
+        flex: 0 0 36px;
+        place-items: center;
+        border: 1px solid #cbd5e1;
+        border-radius: 50%;
+        color: #94a3b8;
+        background: #fff;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .checkout-stepper__step b {
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+.checkout-stepper__step--active,
+.checkout-stepper__step--done {
+    color: #1a94ff;
+}
+
+    .checkout-stepper__step--active > span,
+    .checkout-stepper__step--done > span {
+        border-color: #1a94ff;
+        color: #fff;
+        background: #1a94ff;
+    }
+
+    .checkout-stepper__step--active b,
+    .checkout-stepper__step--done b {
+        color: #1a94ff;
+        font-weight: 700;
+    }
+
+.checkout-stepper__line {
+    width: clamp(20px, 2.5vw, 42px);
+    height: 1px;
+    flex: 0 0 auto;
+    background: #dbe3ec;
+}
+
+.checkout-stepper__line--done {
+    background: #1a94ff;
+}
+
+/* Địa chỉ nhận hàng */
+.checkout-address-card {
+    padding-top: 20px;
+}
+
+.checkout-address-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.checkout-address-title__label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #1a94ff;
+}
+
+    .checkout-address-title__label > i {
+        font-size: 21px;
+    }
+
+.checkout-address-title h2 {
+    margin: 0;
+    color: #172033;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.checkout-address-change {
+    padding: 7px 13px;
+    border: 1px solid #1a94ff;
+    border-radius: 7px;
+    color: #1a94ff;
+    background: #fff;
+    font: inherit;
+    cursor: pointer;
+}
+
+    .checkout-address-change:hover {
+        background: #eff6ff;
+    }
+
+.checkout-address-preview {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(180px, .85fr) minmax(0, 1.5fr) auto;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 22px;
+    padding: 16px 18px;
+    border: 1px solid #dce5ef;
+    border-radius: 10px;
+}
+
+.checkout-address-preview__person {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+    .checkout-address-preview__person strong {
+        color: #172033;
+    }
+
+    .checkout-address-preview__person span {
+        color: #66788a;
+    }
+
+.checkout-address-preview p {
+    margin: 0;
+    color: #334155;
+    line-height: 1.55;
+}
+
+.checkout-address-badge {
+    padding: 4px 9px;
+    border-radius: 5px;
+    color: #fff;
+    background: #1a94ff;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.checkout-address-empty {
+    margin-bottom: 20px;
+    padding: 14px 16px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 9px;
+    color: #64748b;
+    background: #f8fafc;
+}
+
+    .checkout-address-empty a {
+        color: #1a94ff;
+        font-weight: 600;
+    }
+
+.checkout-card-heading--compact {
+    margin-bottom: 20px;
+}
+
+/* Người nhận và số điện thoại cùng hàng; địa chỉ chia đủ ba cấp. */
+.checkout-address-preview {
+    grid-template-columns: minmax(280px, .95fr) minmax(0, 1.4fr) auto;
+}
+
+.checkout-address-preview__person {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+}
+
+    .checkout-address-preview__person span {
+        padding-left: 10px;
+        border-left: 1px solid #cbd5e1;
+    }
+
+.checkout-address-fields {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 17px;
+}
+
+    .checkout-address-fields .checkout-field:not(.checkout-field--full):not(.checkout-field--area) {
+        grid-column: span 3;
+    }
+
+    .checkout-address-fields .checkout-field--full {
+        grid-column: 1 / -1;
+    }
+
+    .checkout-address-fields .checkout-field--area {
+        grid-column: span 2;
+    }
+
+/* Hộp chọn địa chỉ */
+.checkout-address-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 12000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+    .checkout-address-modal.is-open {
+        display: flex;
+    }
+
+.checkout-address-modal__backdrop {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: rgba(15, 23, 42, .52);
+}
+
+.checkout-address-modal__dialog {
+    position: relative;
+    z-index: 1;
+    width: min(100%, 620px);
+    max-height: min(80vh, 720px);
+    overflow: auto;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 24px 70px rgba(15, 23, 42, .25);
+}
+
+    .checkout-address-modal__dialog > header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 22px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .checkout-address-modal__dialog h2 {
+        margin: 0;
+        color: #172033;
+        font-size: 19px;
+        font-weight: 700;
+    }
+
+.checkout-address-modal__x {
+    border: 0;
+    color: #64748b;
+    background: transparent;
+    font-size: 27px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.checkout-address-modal__list {
+    display: grid;
+    gap: 10px;
+    padding: 16px 22px;
+}
+
+.checkout-address-choice {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    cursor: pointer;
+}
+
+    .checkout-address-choice:has(input:checked) {
+        border-color: #1a94ff;
+        background: #f4f9ff;
+    }
+
+    .checkout-address-choice input {
+        margin-top: 4px;
+        accent-color: #1a94ff;
+    }
+
+    .checkout-address-choice span {
+        color: #475569;
+        line-height: 1.5;
+    }
+
+    .checkout-address-choice strong {
+        color: #172033;
+    }
+
+    .checkout-address-choice em {
+        margin-left: 6px;
+        padding: 2px 7px;
+        border-radius: 4px;
+        color: #fff;
+        background: #1a94ff;
+        font-size: 11px;
+        font-style: normal;
+    }
+
+    .checkout-address-choice small {
+        display: block;
+        margin-top: 4px;
+        color: #64748b;
+    }
+
+.checkout-address-modal__dialog > footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 14px 22px 18px;
+    border-top: 1px solid #e5e7eb;
+}
+
+    .checkout-address-modal__dialog > footer > a {
+        color: #1a94ff;
+        text-decoration: none;
+    }
+
+    .checkout-address-modal__dialog > footer > div {
+        display: flex;
+        gap: 8px;
+    }
+
+.checkout-address-modal__cancel,
+.checkout-address-modal__confirm {
+    padding: 9px 15px;
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+    background: #fff;
+    font: inherit;
+    cursor: pointer;
+}
+
+.checkout-address-modal__confirm {
+    border-color: #1a94ff;
+    color: #fff;
+    background: #1a94ff;
+    font-weight: 600;
+}
+
+.checkout-modal-open {
+    overflow: hidden;
+}
+
+@media (max-width: 900px) {
+    .checkout-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .checkout-stepper {
+        justify-content: flex-start;
+        width: 100%;
+    }
+
+    .checkout-address-preview {
+        grid-template-columns: 1fr auto;
+    }
+
+        .checkout-address-preview p {
+            grid-column: 1 / -1;
+            grid-row: 2;
+        }
+}
+
 @media (max-width: 800px) {
     .checkout-grid {
         grid-template-columns: 1fr;
@@ -414,11 +817,76 @@
     }
 }
 
-@media (max-width: 560px) {
+@media (max-width: 760px) {
+    .checkout-address-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+        .checkout-address-fields .checkout-field--area {
+            grid-column: span 1;
+        }
+}
+
+@media (max-width: 575.98px) {
     .checkout-heading {
+        padding: 18px;
+    }
+
+    .checkout-stepper {
+        justify-content: space-between;
+        gap: 5px;
+        padding: 10px;
+    }
+
+    .checkout-stepper__step {
+        gap: 5px;
+    }
+
+        .checkout-stepper__step b {
+            font-size: 11px;
+        }
+
+        .checkout-stepper__step > span {
+            width: 30px;
+            height: 30px;
+            flex-basis: 30px;
+        }
+
+    .checkout-stepper__line {
+        width: 12px;
+    }
+
+    .checkout-address-preview {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+        .checkout-address-preview p {
+            grid-column: auto;
+            grid-row: auto;
+        }
+
+    .checkout-address-preview__person {
+        flex-wrap: wrap;
+        white-space: normal;
+    }
+
+    .checkout-address-badge {
+        justify-self: start;
+    }
+
+    .checkout-address-modal {
+        padding: 12px;
+    }
+
+    .checkout-address-modal__dialog > footer {
         align-items: flex-start;
         flex-direction: column;
     }
+
+        .checkout-address-modal__dialog > footer > div {
+            align-self: flex-end;
+        }
 
     .checkout-fields {
         grid-template-columns: 1fr;
@@ -427,6 +895,15 @@
     .checkout-field--full {
         grid-column: auto;
     }
+
+    .checkout-address-fields {
+        grid-template-columns: 1fr;
+    }
+
+        .checkout-address-fields .checkout-field--area,
+        .checkout-address-fields .checkout-field:not(.checkout-field--full):not(.checkout-field--area) {
+            grid-column: 1 / -1;
+        }
 
     .checkout-card,
     .checkout-summary {
@@ -441,4 +918,142 @@
     .checkout-success-secondary {
         width: 100%;
     }
+}
+
+/* Header dùng chung cho Giỏ hàng, Thanh toán và Hoàn tất. */
+.checkout-page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    width: 100%;
+    margin: 0 0 20px;
+    padding: 20px 24px;
+    box-sizing: border-box;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.checkout-page-header__identity {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+.checkout-page-header__icon {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    place-items: center;
+    border-radius: 10px;
+    color: #1a94ff;
+    background: #eff6ff;
+    font-size: 20px;
+}
+
+.checkout-page-header__copy {
+    min-width: 0;
+}
+
+.checkout-page-header__title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+    .checkout-page-header__title-row h1 {
+        margin: 0;
+        color: #172033;
+        font-size: 21px;
+        font-weight: 700;
+    }
+
+.checkout-page-header__badge {
+    padding: 4px 10px;
+    border-radius: 999px;
+    color: #1a94ff;
+    background: #eff6ff;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.checkout-page-header__copy p {
+    margin: 5px 0 0;
+    color: #64748b;
+    font-size: 13.5px;
+}
+
+.checkout-page-header .checkout-stepper {
+    min-height: 0;
+    flex: 0 0 auto;
+    gap: 10px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.checkout-success-content {
+    width: min(100%, 720px);
+    margin: 0 auto;
+}
+
+    .checkout-success-content > .checkout-success-card,
+    .checkout-success-content > .checkout-bank-notice,
+    .checkout-success-content > .checkout-success-actions {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+.checkout-address-preview p::before {
+    content: "|";
+    margin: 0 10px;
+    color: #cbd5e1;
+}
+
+@media (max-width: 900px) {
+    .checkout-page-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+        .checkout-page-header .checkout-stepper {
+            justify-content: flex-start;
+            width: 100%;
+        }
+}
+
+@media (max-width: 575.98px) {
+    .checkout-page-header {
+        padding: 18px;
+    }
+
+        .checkout-page-header .checkout-stepper {
+            justify-content: space-between;
+            gap: 5px;
+        }
+
+        .checkout-page-header .checkout-stepper__step {
+            gap: 5px;
+        }
+
+            .checkout-page-header .checkout-stepper__step b {
+                font-size: 11px;
+            }
+
+            .checkout-page-header .checkout-stepper__step > span {
+                width: 30px;
+                height: 30px;
+                flex-basis: 30px;
+            }
+
+        .checkout-page-header .checkout-stepper__line {
+            width: 12px;
+        }
 }

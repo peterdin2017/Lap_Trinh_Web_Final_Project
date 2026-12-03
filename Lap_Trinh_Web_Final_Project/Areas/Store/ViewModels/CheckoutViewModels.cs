@@ -13,7 +13,6 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels
         {
             get; set;
         }
-
         public string ProductName
         {
             get; set;
@@ -26,7 +25,6 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels
         {
             get; set;
         }
-
         public decimal UnitPrice
         {
             get; set;
@@ -49,6 +47,64 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels
         }
     }
 
+    public class CheckoutAddressViewModel
+    {
+        public long AddressId
+        {
+            get; set;
+        }
+        public string ReceiverName
+        {
+            get; set;
+        }
+        public string Phone
+        {
+            get; set;
+        }
+        public string StreetAddress
+        {
+            get; set;
+        }
+        public string Province
+        {
+            get; set;
+        }
+        public string District
+        {
+            get; set;
+        }
+        public string Ward
+        {
+            get; set;
+        }
+        public bool IsDefault
+        {
+            get; set;
+        }
+
+        public string FullAddress
+        {
+            get
+            {
+                var parts = new List<string>();
+
+                if (!string.IsNullOrWhiteSpace(StreetAddress))
+                    parts.Add(StreetAddress.Trim());
+
+                if (!string.IsNullOrWhiteSpace(Ward))
+                    parts.Add(Ward.Trim());
+
+                if (!string.IsNullOrWhiteSpace(District))
+                    parts.Add(District.Trim());
+
+                if (!string.IsNullOrWhiteSpace(Province))
+                    parts.Add(Province.Trim());
+
+                return string.Join(", ", parts);
+            }
+        }
+    }
+
     public class CheckoutViewModel
     {
         public string Source
@@ -59,7 +115,6 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels
         {
             get; set;
         }
-
         public long? BuyNowProductId
         {
             get; set;
@@ -72,22 +127,54 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels
         {
             get; set;
         }
+        public long? SelectedAddressId
+        {
+            get; set;
+        }
 
-        [Required(ErrorMessage = "Vui lòng nhập họ tên người nhận")]
+        [Required(ErrorMessage = "Vui lòng nhập họ tên người nhận.")]
         [StringLength(100)]
         public string ReceiverName
         {
             get; set;
         }
 
-        [Required(ErrorMessage = "Vui lòng nhập số điện thoại")]
+        [Required(ErrorMessage = "Vui lòng nhập số điện thoại.")]
         [StringLength(20)]
         public string ReceiverPhone
         {
             get; set;
         }
 
-        [Required(ErrorMessage = "Vui lòng nhập địa chỉ giao hàng")]
+        [Required(ErrorMessage = "Vui lòng nhập địa chỉ cụ thể.")]
+        [StringLength(255)]
+        public string StreetAddress
+        {
+            get; set;
+        }
+
+        [Required(ErrorMessage = "Vui lòng nhập tỉnh/thành phố.")]
+        [StringLength(100)]
+        public string Province
+        {
+            get; set;
+        }
+
+        [Required(ErrorMessage = "Vui lòng nhập quận/huyện.")]
+        [StringLength(100)]
+        public string District
+        {
+            get; set;
+        }
+
+        [Required(ErrorMessage = "Vui lòng nhập phường/xã.")]
+        [StringLength(100)]
+        public string Ward
+        {
+            get; set;
+        }
+
+        // Controller ghép các trường địa chỉ này trước khi lưu đơn.
         [StringLength(500)]
         public string ShippingAddress
         {
@@ -100,11 +187,17 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels
             get; set;
         }
 
-        [Required]
+        [Required(ErrorMessage = "Vui lòng chọn phương thức thanh toán.")]
         public string PaymentMethod
         {
             get; set;
         }
+
+        public List<CheckoutAddressViewModel> SavedAddresses
+        {
+            get; set;
+        }
+            = new List<CheckoutAddressViewModel>();
 
         public List<CheckoutLineViewModel> Items
         {
@@ -177,6 +270,7 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels
         {
             get; set;
         }
+
         public List<CheckoutLineViewModel> Items
         {
             get; set;

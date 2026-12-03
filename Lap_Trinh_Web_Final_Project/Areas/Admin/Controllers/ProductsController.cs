@@ -181,32 +181,6 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Admin.Controllers
             return RedirectToAction("Index");
         }
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Delete(long id)
-        {
-            try
-            {
-                List<string> images = productService.Xoa(id);
-
-                if (images == null)
-                {
-                    return HttpNotFound();
-                }
-
-                imageService.Xoa(images);
-                TempData["Success"] = "Đã xóa sản phẩm.";
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Trace.TraceError(ex.ToString());
-                TempData["Error"] =
-                    "Không thể xóa sản phẩm. Hãy kiểm tra dữ liệu liên quan.";
-            }
-
-            return RedirectToAction("Index");
-        }
-
         private void NapDuLieuForm(ProductCreateViewModel vm)
         {
             vm.Categories = productService.LayDanhMucSelect();

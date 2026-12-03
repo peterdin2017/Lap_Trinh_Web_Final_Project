@@ -32,8 +32,12 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
             var viewModel = new StoreCartViewModel
             {
                 Items = items,
-                TotalQuantity = items.Sum(x => x.Quantity),
-                TotalAmount = items.Sum(x => x.UnitPrice * x.Quantity)
+                TotalQuantity = items
+                    .Where(x => !x.IsUnavailable)
+                    .Sum(x => x.Quantity),
+                TotalAmount = items
+                    .Where(x => !x.IsUnavailable)
+                    .Sum(x => x.UnitPrice * x.Quantity)
             };
 
             return View(viewModel);
@@ -215,8 +219,9 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
                 success = result.Success,
                 message = result.Message,
                 quantity = currentLine == null ? 0 : currentLine.Quantity,
-                totalItems = lines.Sum(x => x.Quantity),
-                totalAmount = lines.Sum(x => x.UnitPrice * x.Quantity)
+                totalItems = lines.Where(x => !x.IsUnavailable).Sum(x => x.Quantity),
+                totalAmount = lines.Where(x => !x.IsUnavailable)
+                    .Sum(x => x.UnitPrice * x.Quantity)
             });
         }
 
@@ -266,8 +271,9 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
             {
                 success = result.Success,
                 message = result.Message,
-                totalItems = lines.Sum(x => x.Quantity),
-                totalAmount = lines.Sum(x => x.UnitPrice * x.Quantity)
+                totalItems = lines.Where(x => !x.IsUnavailable).Sum(x => x.Quantity),
+                totalAmount = lines.Where(x => !x.IsUnavailable)
+                    .Sum(x => x.UnitPrice * x.Quantity)
             });
         }
 
@@ -461,24 +467,11 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
 
             foreach (GuestCartItem guestItem in guestItems.ToList())
             {
-                var product = productService.LayThongTinThemGio(
+                var product = productService.LayThongTinGioHang(
                     guestItem.ProductId,
                     guestItem.VariantId);
 
-                if (product == null || product.StockQuantity <= 0)
-                {
-                    guestItems.Remove(guestItem);
-                    changed = true;
-                    continue;
-                }
-
-                if (guestItem.Quantity > product.StockQuantity)
-                {
-                    guestItem.Quantity = product.StockQuantity;
-                    changed = true;
-                }
-
-                if (guestItem.Quantity <= 0)
+                if (product == null || guestItem.Quantity <= 0)
                 {
                     guestItems.Remove(guestItem);
                     changed = true;
@@ -494,7 +487,14 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
                     ImageUrl = product.ImageUrl,
                     UnitPrice = product.Price,
                     Quantity = guestItem.Quantity,
-                    AvailableStock = product.StockQuantity
+                    AvailableStock = product.StockQuantity,
+                    IsUnavailable = !product.IsActive ||
+                                    product.StockQuantity <= 0,
+                    UnavailableMessage = !product.IsActive
+                        ? "Sản phẩm đã ngừng kinh doanh"
+                        : product.StockQuantity <= 0
+                            ? "Sản phẩm đã hết hàng"
+                            : null
                 });
             }
 
@@ -619,16 +619,16 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
                     continue;
                 }
 
-                var product = productService.LayThongTinThemGio(
+                var product = productService.LayThongTinGioHang(
                     requested.ProductId,
                     requested.VariantId);
 
-                if (product == null || product.StockQuantity <= 0)
+                if (product == null)
                     continue;
 
-                int quantity = Math.Min(
-                    Math.Min(requested.Quantity, 99),
-                    product.StockQuantity);
+                int quantity = Math.Min(requested.Quantity, 99);
+                if (product.IsActive && product.StockQuantity > 0)
+                    quantity = Math.Min(quantity, product.StockQuantity);
 
                 GuestCartItem existing = acceptedItems.FirstOrDefault(x =>
                     x.ProductId == requested.ProductId &&
@@ -647,7 +647,9 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
                 {
                     existing.Quantity = Math.Min(
                         existing.Quantity + quantity,
-                        Math.Min(product.StockQuantity, 99));
+                        product.IsActive && product.StockQuantity > 0
+                            ? Math.Min(product.StockQuantity, 99)
+                            : 99);
                 }
             }
 

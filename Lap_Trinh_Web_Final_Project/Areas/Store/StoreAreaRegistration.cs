@@ -16,6 +16,23 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store
 
         public override void RegisterArea(AreaRegistrationContext context)
         {
+            // URL POST thân thiện được yêu cầu cho thao tác hủy đơn của khách.
+            context.MapRoute(
+                "Store_AccountCancelOrder",
+                "Account/Orders/CancelOrder",
+                new
+                {
+                    controller = "Account",
+                    action = "CancelOrder"
+                },
+                new
+                {
+                    host = new HostNameConstraint(
+                        ConfigurationManager.AppSettings["StoreHost"])
+                },
+                new[] { "Lap_Trinh_Web_Final_Project.Areas.Store.Controllers.*" }
+            );
+
             // Store chạy ở host localhost nên không cần tiền tố /Store
             // Ví dụ: /login, /register, /products, và / là trang chủ
             context.MapRoute(

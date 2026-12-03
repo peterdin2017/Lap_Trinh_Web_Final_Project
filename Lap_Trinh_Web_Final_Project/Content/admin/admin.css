@@ -7,13 +7,13 @@
 :root {
     --ad-primary: #1A94FF;
     --ad-primary-dark: #0B7BE5;
-    --ad-primary-soft: #E8F3FF;
-    --ad-bg: #F5F5FA;
+    --ad-primary-soft: #EFF6FF;
+    --ad-bg: #F6F8FB;
     --ad-card: #FFFFFF;
-    --ad-border: #E8EAEE;
+    --ad-border: #E5E7EB;
     --ad-text: #27272A;
     --ad-muted: #6B7280;
-    --ad-sb-w: 228px; /* sidebar mở rộng */
+    --ad-sb-w: 250px; /* sidebar mở rộng */
     --ad-sb-w-mini: 68px; /* sidebar thu gọn */
     --ad-header-h: 64px;
     --ad-radius: 12px;
@@ -201,8 +201,8 @@ body.ad-body {
     }
 
     .ad-link.active, .ad-link.active:hover {
-        background: var(--ad-primary);
-        color: #fff;
+        background: #EFF6FF;
+        color: #1A94FF;
     }
 
 .ad-ico {
@@ -239,6 +239,33 @@ body.ad-body {
     line-height: 20px;
     text-align: center;
 }
+
+.ad-link--disabled {
+    opacity: .62;
+    cursor: not-allowed;
+}
+
+.ad-store-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--ad-border);
+    border-radius: 8px;
+    color: var(--ad-primary);
+    background: var(--ad-card);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+    .ad-store-link:hover {
+        border-color: var(--ad-primary);
+        color: var(--ad-primary-dark);
+        background: var(--ad-primary-soft);
+    }
 
 /* Menu con (dropdown) */
 .ad-sub {
@@ -845,6 +872,16 @@ html[data-bs-theme="dark"] .ad-switch {
 }
 
 @media (max-width: 991.98px) {
+    .ad-store-link span {
+        display: none;
+    }
+
+    .ad-store-link {
+        width: 36px;
+        justify-content: center;
+        padding: 0;
+    }
+
     .ad-sidebar {
         transform: translateX(-100%);
         box-shadow: 0 0 30px rgba(0, 0, 0, .2);
@@ -942,4 +979,1030 @@ html[data-bs-theme="dark"] .ad-switch {
 /* Toast nhiều dòng lỗi: xuống dòng theo ký tự \n */
 .ad-toast-msg {
     white-space: pre-line;
+}
+
+
+/* Global light/dark theme overrides */
+/* Global color system for every view using _AdminLayout.cshtml. */
+:root {
+    color-scheme: light;
+    --admin-bg-body: #F6F8FB;
+    --admin-bg-surface: #FFFFFF;
+    --admin-bg-subtle: #F8FAFC;
+    --admin-bg-hover: #F1F5F9;
+    --admin-border: #E5E7EB;
+    --admin-border-strong: #CBD5E1;
+    --admin-text-primary: #0F172A;
+    --admin-text-secondary: #475569;
+    --admin-text-muted: #94A3B8;
+    --admin-input-bg: #FFFFFF;
+    --admin-primary: #1A94FF;
+    --admin-primary-soft: #EFF6FF;
+    --admin-shadow: 0 2px 8px rgba(15, 23, 42, .04);
+    --ad-primary: var(--admin-primary);
+    --ad-primary-soft: var(--admin-primary-soft);
+    --ad-bg: var(--admin-bg-body);
+    --ad-card: var(--admin-bg-surface);
+    --ad-border: var(--admin-border);
+    --ad-text: var(--admin-text-primary);
+    --ad-muted: var(--admin-text-secondary);
+    --pf-blue: var(--admin-primary);
+    --pf-blue-dark: #087df1;
+    --pf-ink: var(--admin-text-primary);
+    --pf-muted: var(--admin-text-secondary);
+    --pf-line: var(--admin-border);
+    --pf-page: var(--admin-bg-subtle);
+}
+
+    :root:is([data-theme="dark"], [data-bs-theme="dark"]) {
+        color-scheme: dark;
+        --admin-bg-body: #0B1120;
+        --admin-bg-surface: #111827;
+        --admin-bg-subtle: #1E293B;
+        --admin-bg-hover: #263349;
+        --admin-border: #1F2937;
+        --admin-border-strong: #334155;
+        --admin-text-primary: #F1F5F9;
+        --admin-text-secondary: #CBD5E1;
+        --admin-text-muted: #64748B;
+        --admin-input-bg: #0F172A;
+        --admin-primary: #1A94FF;
+        --admin-primary-soft: rgba(26, 148, 255, .2);
+        --admin-shadow: 0 4px 12px rgba(0, 0, 0, .35);
+        --ad-primary: var(--admin-primary);
+        --ad-primary-soft: var(--admin-primary-soft);
+        --ad-bg: var(--admin-bg-body);
+        --ad-card: var(--admin-bg-surface);
+        --ad-border: var(--admin-border);
+        --ad-text: var(--admin-text-primary);
+        --ad-muted: var(--admin-text-secondary);
+        --pf-blue: var(--admin-primary);
+        --pf-ink: var(--admin-text-primary);
+        --pf-muted: var(--admin-text-secondary);
+        --pf-line: var(--admin-border);
+        --pf-page: var(--admin-bg-subtle);
+        --bs-body-color: var(--admin-text-primary);
+        --bs-body-bg: var(--admin-bg-body);
+        --bs-secondary-color: var(--admin-text-secondary);
+        --bs-tertiary-color: var(--admin-text-muted);
+        --bs-border-color: var(--admin-border);
+        --bs-tertiary-bg: var(--admin-bg-subtle);
+        --bs-secondary-bg: var(--admin-bg-subtle);
+        --bs-emphasis-color: var(--admin-text-primary);
+        --bs-card-bg: var(--admin-bg-surface);
+        --bs-dropdown-bg: var(--admin-bg-surface);
+        --bs-dropdown-color: var(--admin-text-primary);
+        --bs-dropdown-link-color: var(--admin-text-secondary);
+        --bs-dropdown-link-hover-bg: var(--admin-bg-hover);
+        --bs-dropdown-link-hover-color: var(--admin-text-primary);
+        --bs-modal-bg: var(--admin-bg-surface);
+        --bs-modal-color: var(--admin-text-primary);
+        --bs-form-control-bg: var(--admin-input-bg);
+        --bs-btn-close-filter: invert(1) grayscale(100%) brightness(200%);
+    }
+
+.ad-body {
+    color: var(--admin-text-primary);
+    background: var(--admin-bg-body);
+}
+
+    .ad-sidebar,
+    .ad-header,
+    .ad-card,
+    .ad-dropdown,
+    .ad-content .card,
+    .ad-content .dropdown-menu,
+    .ad-body .dropdown-menu,
+    .ad-content .modal-content,
+    .pf-card,
+    .pf-list-card,
+    .cat-form,
+    .cat-list-card,
+    .orders-filter,
+    .order-card,
+    .orders-empty,
+    .order-detail-modal,
+    .pf-variant-row,
+    .pf-edit-variant-row,
+    .pf-action-card {
+        color: var(--admin-text-primary);
+        background-color: var(--admin-bg-surface);
+        border-color: var(--admin-border);
+        box-shadow: var(--admin-shadow);
+    }
+
+.ad-sidebar,
+.ad-header,
+.ad-brand,
+.ad-content,
+.ad-nav,
+.ad-sb-footer,
+.ad-content .card-header,
+.ad-content .card-footer,
+.ad-card-head {
+    border-color: var(--admin-border);
+}
+
+.ad-content,
+.ad-main,
+.ad-header,
+.ad-sidebar,
+.ad-brand {
+    color: var(--admin-text-primary);
+}
+
+.ad-page-title,
+.ad-card-title,
+.ad-kpi-value,
+.ad-brand-text strong,
+.ad-account-name {
+    color: var(--admin-text-primary);
+}
+
+.ad-page-sub,
+.ad-brand-text small,
+.ad-nav-title,
+.ad-kpi-label,
+.ad-kpi-note,
+.ad-version {
+    color: var(--admin-text-muted);
+}
+
+.ad-link {
+    color: var(--admin-text-secondary);
+}
+
+    .ad-link:hover,
+    .ad-link.active,
+    .ad-sub a:hover,
+    .ad-sub a.active {
+        color: var(--admin-primary);
+        background-color: var(--admin-primary-soft);
+    }
+
+.ad-link--disabled {
+    color: var(--admin-text-muted);
+}
+
+.ad-collapse-btn,
+.ad-menu-btn,
+.ad-account,
+.ad-back-btn {
+    color: var(--admin-text-secondary);
+    background-color: var(--admin-bg-surface);
+    border-color: var(--admin-border);
+}
+
+.ad-body .dropdown-menu {
+    color: var(--admin-text-primary);
+    background-color: var(--admin-bg-surface);
+    border-color: var(--admin-border);
+    box-shadow: var(--admin-shadow);
+}
+
+.ad-body .dropdown-item {
+    color: var(--admin-text-secondary);
+}
+
+    .ad-body .dropdown-item:hover,
+    .ad-body .dropdown-item:focus {
+        color: var(--admin-text-primary);
+        background-color: var(--admin-bg-hover);
+    }
+
+.ad-body .dropdown-divider {
+    border-color: var(--admin-border);
+}
+
+.ad-collapse-btn:hover,
+.ad-menu-btn:hover,
+.ad-back-btn:hover {
+    color: var(--admin-primary);
+    background-color: var(--admin-bg-hover);
+    border-color: var(--admin-border-strong);
+}
+
+.ad-switch {
+    background-color: var(--admin-border-strong);
+}
+
+    .ad-switch.is-dark {
+        background-color: var(--admin-primary);
+    }
+
+.ad-tooltip,
+.ad-tip {
+    color: var(--admin-text-primary);
+    background-color: var(--admin-bg-surface);
+    border: 1px solid var(--admin-border);
+    box-shadow: var(--admin-shadow);
+}
+
+/* Dashboard cards, charts, quick actions and data table. */
+.ad-banner {
+    color: #fff;
+}
+
+.ad-chart,
+.ad-table,
+.ad-quick,
+.ad-legend,
+.ad-pill,
+.ad-actions {
+    color: var(--admin-text-secondary);
+}
+
+.ad-quick {
+    background-color: var(--admin-bg-subtle);
+    border-color: var(--admin-border);
+}
+
+    .ad-quick:hover {
+        background-color: var(--admin-bg-hover);
+    }
+
+.ad-table th {
+    color: var(--admin-text-muted);
+    background-color: var(--admin-bg-subtle);
+    border-color: var(--admin-border);
+}
+
+.ad-table td {
+    color: var(--admin-text-secondary);
+    border-color: var(--admin-border);
+}
+
+.ad-table tbody tr:hover {
+    background-color: var(--admin-bg-hover);
+}
+
+/* Inputs and selects, including inline product edit forms. */
+.ad-body .form-control,
+.ad-body .form-select,
+.ad-body input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.ad-body select,
+.ad-body textarea,
+.orders-filter__search input,
+.orders-filter__date input,
+.cancel-order-detail textarea {
+    color: var(--admin-text-primary);
+    background-color: var(--admin-input-bg);
+    border-color: var(--admin-border-strong);
+}
+
+    .ad-body .form-control::placeholder,
+    .ad-body input::placeholder,
+    .ad-body textarea::placeholder {
+        color: var(--admin-text-muted);
+        opacity: 1;
+    }
+
+    .ad-body .form-control:focus,
+    .ad-body .form-select:focus,
+    .ad-body input:focus,
+    .ad-body select:focus,
+    .ad-body textarea:focus,
+    .orders-filter__search:focus-within {
+        color: var(--admin-text-primary);
+        background-color: var(--admin-input-bg);
+        border-color: var(--admin-primary);
+        box-shadow: 0 0 0 3px rgba(26, 148, 255, .18);
+    }
+
+    .ad-body .form-control:disabled,
+    .ad-body .form-select:disabled,
+    .ad-body input:disabled,
+    .ad-body textarea:disabled {
+        color: var(--admin-text-muted);
+        background-color: var(--admin-bg-subtle);
+    }
+
+.ad-body .form-label,
+.ad-body label,
+.pf-card .form-label,
+.cat-form .form-label,
+.pf-edit-variant-field label {
+    color: var(--admin-text-secondary);
+}
+
+.ad-body .form-text,
+.pf-hint-text,
+.pf-card-caption,
+.pf-required-note,
+.cat-hint,
+.cat-kicker,
+.pf-card-kicker,
+.pf-edit-variant-empty {
+    color: var(--admin-text-muted);
+}
+
+.ad-body .text-muted,
+.ad-body .text-secondary {
+    color: var(--admin-text-muted) !important;
+}
+
+/* Shared tables: categories, products, dashboard and any later admin table. */
+.ad-content table,
+.ad-content .table {
+    color: var(--admin-text-secondary);
+    --bs-table-color: var(--admin-text-secondary);
+    --bs-table-bg: transparent;
+    --bs-table-border-color: var(--admin-border);
+    --bs-table-striped-bg: rgba(148, 163, 184, .045);
+    --bs-table-hover-bg: var(--admin-bg-hover);
+}
+
+    .ad-content table thead th,
+    .ad-content .table thead th,
+    .cat-table thead th,
+    .pf-table thead th {
+        color: var(--admin-text-muted);
+        background-color: var(--admin-bg-subtle);
+        border-color: var(--admin-border);
+    }
+
+    .ad-content table tbody td,
+    .ad-content .table tbody td,
+    .cat-table tbody td,
+    .pf-table tbody td {
+        color: var(--admin-text-secondary);
+        border-color: var(--admin-border);
+    }
+
+    .ad-content table tbody tr:hover,
+    .ad-content .table tbody tr:hover,
+    .cat-table tbody tr:hover:not([hidden]),
+    .pf-table tbody tr:hover {
+        color: var(--admin-text-primary);
+        background-color: var(--admin-bg-hover);
+    }
+
+.cat-toolbar,
+.pf-toolbar,
+.pf-list-foot,
+.cat-list-footer,
+.orders-tabs {
+    color: var(--admin-text-secondary);
+    background-color: var(--admin-bg-surface);
+    border-color: var(--admin-border);
+}
+
+.cat-list-card,
+.pf-list-card,
+.cat-form,
+.pf-card {
+    color: var(--admin-text-primary);
+}
+
+    .cat-root,
+    .cat-child,
+    .pf-name,
+    .pf-col-price,
+    .pf-product-cell,
+    .pf-card .ad-card-title {
+        color: var(--admin-text-primary);
+    }
+
+.cat-name-col,
+.cat-number-col,
+.cat-date-col,
+.cat-parent-col,
+.pf-meta,
+.pf-card-caption,
+.pf-empty,
+.cat-empty {
+    color: var(--admin-text-secondary);
+}
+
+.cat-search .form-control,
+.cat-filter,
+.pf-search .form-control,
+.pf-category-filter,
+.pf-status-select,
+.orders-filter__search,
+.orders-filter__date input {
+    color: var(--admin-text-primary);
+    background-color: var(--admin-input-bg);
+    border-color: var(--admin-border-strong);
+}
+
+.pf-tabs {
+    background-color: var(--admin-bg-subtle);
+}
+
+    .pf-tabs button {
+        color: var(--admin-text-secondary);
+    }
+
+        .pf-tabs button.active,
+        .pf-tabs .pf-count,
+        .pf-tabs button.active .pf-count,
+        .pf-hint,
+        .pf-empty-icon {
+            color: var(--admin-primary);
+            background-color: var(--admin-primary-soft);
+        }
+
+.pf-thumb-sm,
+.pf-thumb,
+.pf-main-preview,
+.pf-thumbs,
+.pf-extra-heading,
+.pf-empty,
+.pf-variant-row,
+.pf-edit-variant-row,
+.pf-edit-variant-image img,
+.pf-image-upload,
+.pf-upload,
+.pf-empty-state {
+    background-color: var(--admin-bg-subtle);
+    border-color: var(--admin-border);
+}
+
+.pf-action-card .ad-card-title,
+.pf-card .ad-card-title,
+.pf-vlabel,
+.pf-thumb-order,
+.pf-meta span,
+.pf-category-name,
+.pf-no-result,
+.pf-pagination,
+.cat-form .ad-card-title,
+.cat-actions,
+.cat-table {
+    color: var(--admin-text-secondary);
+}
+
+.pf-name,
+.cat-root,
+.cat-child {
+    color: var(--admin-text-primary);
+}
+
+.pf-edit-btn,
+.pf-toggle-btn,
+.pf-show-btn,
+.pf-hide-btn,
+.pf-quick-btn,
+.pf-delete-btn,
+.cat-action-btn,
+.cat-edit-btn,
+.cat-delete-btn {
+    background-color: var(--admin-bg-surface);
+    border-color: var(--admin-border-strong);
+}
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .pf-status.is-active {
+    color: #4ade80;
+    background-color: rgba(34, 197, 94, .16);
+}
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .pf-status.is-draft {
+    color: #fbbf24;
+    background-color: rgba(245, 158, 11, .16);
+}
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .pf-status.is-hidden {
+    color: var(--admin-text-secondary);
+    background-color: rgba(148, 163, 184, .16);
+}
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .pf-out-stock,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .pf-error,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .cat-error,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .input-validation-error {
+    color: #fca5a5;
+}
+
+.pf-action-btn,
+.cat-action-btn,
+.pf-pagination button,
+.cat-edit-btn,
+.cat-delete-btn,
+.pf-edit-btn,
+.pf-toggle-btn,
+.pf-show-btn,
+.pf-hide-btn {
+    background-color: var(--admin-bg-surface);
+    border-color: var(--admin-border-strong);
+}
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .pf-edit-btn,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .cat-edit-btn,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .pf-show-btn {
+    color: #60a5fa;
+}
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .pf-hide-btn {
+    color: #fbbf24;
+}
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .ad-pill.c-green,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .c-green .ad-pill {
+    color: #4ade80;
+    background-color: rgba(34, 197, 94, .16);
+}
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .ad-pill.c-orange,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .c-orange .ad-pill {
+    color: #fbbf24;
+    background-color: rgba(245, 158, 11, .16);
+}
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .ad-pill.c-red,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .c-red .ad-pill {
+    color: #fca5a5;
+    background-color: rgba(239, 68, 68, .14);
+}
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .ad-pill.c-blue,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .c-blue .ad-pill,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .ad-pill.c-indigo,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .c-indigo .ad-pill {
+    color: #93c5fd;
+    background-color: rgba(59, 130, 246, .16);
+}
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .ad-pill.c-purple,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .c-purple .ad-pill,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .ad-pill.c-teal,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .c-teal .ad-pill {
+    color: #c4b5fd;
+    background-color: rgba(139, 92, 246, .16);
+}
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .cat-delete-btn,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .pf-delete-btn {
+    color: #fca5a5;
+    border-color: rgba(248, 113, 113, .35);
+}
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .pf-pagination button:hover,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .pf-edit-btn:hover,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .pf-show-btn:hover,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .cat-edit-btn:hover {
+    color: #93c5fd;
+    background-color: var(--admin-primary-soft);
+    border-color: var(--admin-primary);
+}
+
+/* Orders list, detail modal, filters, tabs, badges and cancellation dialog. */
+.orders-page,
+.order-card,
+.order-detail-modal,
+.orders-empty,
+.orders-filter,
+.order-card__footer,
+.order-item__image,
+.order-note,
+.order-detail-grid,
+.orders-pagination {
+    color: var(--admin-text-primary);
+}
+
+.orders-page {
+    color: var(--admin-text-primary);
+}
+
+.orders-tabs {
+    border-bottom-color: var(--admin-border);
+}
+
+.orders-tab {
+    color: var(--admin-text-muted);
+}
+
+.orders-tab__count {
+    color: var(--admin-text-secondary);
+    background-color: var(--admin-bg-subtle);
+}
+
+.orders-tab.is-active .orders-tab__count {
+    color: var(--admin-primary);
+    background-color: var(--admin-primary-soft);
+}
+
+.orders-filter,
+.order-card,
+.orders-empty,
+.order-detail-modal {
+    border-color: var(--admin-border);
+    background-color: var(--admin-bg-surface);
+    box-shadow: var(--admin-shadow);
+}
+
+.orders-filter__search,
+.orders-filter__date input {
+    border-color: var(--admin-border-strong);
+    color: var(--admin-text-primary);
+    background-color: var(--admin-input-bg);
+}
+
+    .orders-filter__search input {
+        color: var(--admin-text-primary);
+    }
+
+.orders-filter__date,
+.orders-results-line,
+.order-card__date,
+.order-card__customer span,
+.order-item__variant,
+.order-item__unit,
+.order-card__footer-label,
+.order-card__amount span {
+    color: var(--admin-text-muted);
+}
+
+.order-card__header,
+.order-card__items,
+.order-card__footer,
+.order-detail-grid,
+.orders-pagination {
+    border-color: var(--admin-border);
+}
+
+.order-card__footer {
+    background-color: var(--admin-bg-subtle);
+}
+
+.order-card__customer strong,
+.order-item__name,
+.order-item__total,
+.order-card__address p,
+.order-detail-grid strong,
+.order-detail-total {
+    color: var(--admin-text-primary);
+}
+
+.order-item__image {
+    border-color: var(--admin-border);
+    background-color: var(--admin-bg-subtle);
+}
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .order-payment-badge {
+    color: var(--admin-text-secondary);
+    background-color: rgba(148, 163, 184, .14);
+}
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .order-status-badge--pending {
+    color: #fbbf24;
+    background-color: rgba(245, 158, 11, .16);
+}
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .order-status-badge--confirmed,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .order-status-badge--shipping {
+    color: #60a5fa;
+    background-color: rgba(59, 130, 246, .16);
+}
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .order-status-badge--completed {
+    color: #4ade80;
+    background-color: rgba(34, 197, 94, .16);
+}
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .order-status-badge--cancelled,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .cancelled-order-notice {
+    color: #fca5a5;
+    background-color: rgba(239, 68, 68, .13);
+    border-color: rgba(248, 113, 113, .32);
+}
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .order-note {
+    color: #fcd34d;
+    background-color: rgba(245, 158, 11, .12);
+    border-color: rgba(245, 158, 11, .28);
+}
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .order-card__amount strong,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .order-detail-total strong {
+    color: #f87171;
+}
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .orders-button--danger {
+    color: #fca5a5;
+    background-color: var(--admin-bg-surface);
+    border-color: rgba(248, 113, 113, .38);
+}
+
+    :root:is([data-theme="dark"], [data-bs-theme="dark"]) .orders-button--danger:hover {
+        color: #fecaca;
+        background-color: rgba(239, 68, 68, .12);
+        border-color: rgba(248, 113, 113, .55);
+    }
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .orders-toast {
+    color: #86efac;
+    background-color: var(--admin-bg-surface);
+    border-color: rgba(74, 222, 128, .3);
+    border-left-color: #22c55e;
+    box-shadow: var(--admin-shadow);
+}
+
+    :root:is([data-theme="dark"], [data-bs-theme="dark"]) .orders-toast.is-error {
+        color: #fca5a5;
+        background-color: var(--admin-bg-surface);
+        border-color: rgba(248, 113, 113, .32);
+        border-left-color: #ef4444;
+    }
+
+.orders-empty__icon {
+    color: var(--admin-primary);
+    background-color: var(--admin-primary-soft);
+}
+
+.orders-empty h2 {
+    color: var(--admin-text-primary);
+}
+
+.orders-empty p {
+    color: var(--admin-text-secondary);
+}
+
+.orders-button--outline,
+.btn-outline-secondary,
+.btn-light {
+    color: var(--admin-text-secondary);
+    background-color: var(--admin-bg-surface);
+    border-color: var(--admin-border-strong);
+}
+
+    .orders-button--outline:hover,
+    .btn-outline-secondary:hover,
+    .btn-light:hover {
+        color: var(--admin-text-primary);
+        background-color: var(--admin-bg-hover);
+        border-color: var(--admin-border-strong);
+    }
+
+.order-detail-modal .modal-header,
+.cancel-order-modal__header,
+.cancel-order-modal__footer {
+    color: var(--admin-text-primary);
+    background-color: var(--admin-bg-surface);
+    border-color: var(--admin-border);
+}
+
+.order-detail-modal .modal-body,
+.cancel-order-modal .modal-body {
+    color: var(--admin-text-secondary);
+    background-color: var(--admin-bg-surface);
+}
+
+.cancel-order-modal__intro,
+.cancel-order-detail small {
+    color: var(--admin-text-muted);
+}
+
+.cancel-order-reason {
+    color: var(--admin-text-secondary);
+    background-color: var(--admin-bg-subtle);
+    border-color: var(--admin-border);
+}
+
+    .cancel-order-reason:hover,
+    .cancel-order-reason:has(input:checked) {
+        background-color: var(--admin-primary-soft);
+        border-color: var(--admin-primary);
+    }
+
+.cancel-order-detail {
+    color: var(--admin-text-secondary);
+    background-color: var(--admin-bg-subtle);
+    border-color: var(--admin-border);
+}
+
+.ad-toast {
+    color: var(--admin-text-primary);
+    background-color: var(--admin-bg-surface);
+    border-color: var(--admin-border);
+    box-shadow: var(--admin-shadow);
+}
+
+    .ad-toast .btn-close,
+    .order-detail-modal .btn-close,
+    .cancel-order-modal .btn-close {
+        filter: var(--bs-btn-close-filter, none);
+    }
+
+.ad-backdrop,
+.modal-backdrop {
+    background-color: rgba(2, 6, 23, .58);
+}
+
+/* Smooth theme transition without changing layout or motion-sensitive users. */
+.ad-body,
+.ad-body .btn,
+.ad-body button,
+.ad-body input,
+.ad-body select,
+.ad-body textarea,
+.ad-sidebar,
+.ad-header,
+.ad-card,
+.ad-link,
+.ad-content .card,
+.ad-content table,
+.ad-content .table,
+.ad-content .form-control,
+.ad-content .form-select,
+.ad-content textarea,
+.ad-content .dropdown-menu,
+.ad-content .modal-content,
+.pf-card,
+.pf-main-preview,
+.pf-thumb,
+.pf-variant-row,
+.pf-list-card,
+.cat-form,
+.cat-list-card,
+.orders-filter,
+.order-card,
+.orders-empty {
+    transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: .01ms !important;
+    }
+}
+
+/* Final dark-mode corrections: loaded after every Admin page stylesheet. */
+.ad-body,
+.ad-body h1,
+.ad-body h2,
+.ad-body h3,
+.ad-body h4,
+.ad-page-title,
+.ad-card-title,
+.pf-card .ad-card-title,
+.pf-action-card .ad-card-title,
+.cat-form .ad-card-title {
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .orders-filter,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .order-card,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .orders-empty,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .order-detail-modal {
+    color: var(--admin-text-primary) !important;
+    background-color: var(--admin-bg-surface) !important;
+    border-color: var(--admin-border) !important;
+}
+
+    :root:is([data-theme="dark"], [data-bs-theme="dark"]) .orders-button--outline,
+    :root:is([data-theme="dark"], [data-bs-theme="dark"]) .orders-filter .orders-button--outline,
+    :root:is([data-theme="dark"], [data-bs-theme="dark"]) .order-card .orders-button--outline,
+    :root:is([data-theme="dark"], [data-bs-theme="dark"]) .orders-page .btn-outline-secondary,
+    :root:is([data-theme="dark"], [data-bs-theme="dark"]) .orders-page .btn-light {
+        color: var(--admin-text-primary) !important;
+        background-color: var(--admin-bg-subtle) !important;
+        border-color: var(--admin-border-strong) !important;
+    }
+
+        :root:is([data-theme="dark"], [data-bs-theme="dark"]) .orders-button--outline:hover,
+        :root:is([data-theme="dark"], [data-bs-theme="dark"]) .orders-page .btn-outline-secondary:hover,
+        :root:is([data-theme="dark"], [data-bs-theme="dark"]) .orders-page .btn-light:hover {
+            color: #38BDF8 !important;
+            background-color: var(--admin-bg-hover) !important;
+            border-color: var(--admin-primary) !important;
+        }
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .cancelled-order-notice,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .order-status-badge--cancelled {
+    color: #FCA5A5 !important;
+    background-color: rgba(239, 68, 68, 0.14) !important;
+    border-color: rgba(239, 68, 68, 0.35) !important;
+}
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .cat-table thead th,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .pf-table thead th,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .ad-table thead th,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .ad-content table thead th {
+    color: var(--admin-text-secondary) !important;
+    background-color: var(--admin-bg-subtle) !important;
+    border-color: var(--admin-border) !important;
+}
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .pf-tabs {
+    background-color: var(--admin-bg-subtle) !important;
+}
+
+    :root:is([data-theme="dark"], [data-bs-theme="dark"]) .pf-tabs button.active,
+    :root:is([data-theme="dark"], [data-bs-theme="dark"]) .pf-tabs button.active .pf-count,
+    :root:is([data-theme="dark"], [data-bs-theme="dark"]) .pf-tabs .pf-count {
+        color: #38BDF8 !important;
+        background-color: var(--admin-primary-soft) !important;
+    }
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .ad-body .form-control,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .ad-body .form-select,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .ad-body input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .ad-body select,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .ad-body textarea,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .orders-filter__search,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .orders-filter__date input {
+    color: var(--admin-text-primary) !important;
+    background-color: var(--admin-input-bg) !important;
+    border-color: var(--admin-border-strong) !important;
+}
+
+    :root:is([data-theme="dark"], [data-bs-theme="dark"]) .ad-body input::placeholder,
+    :root:is([data-theme="dark"], [data-bs-theme="dark"]) .ad-body textarea::placeholder,
+    :root:is([data-theme="dark"], [data-bs-theme="dark"]) .ad-body .form-control::placeholder,
+    :root:is([data-theme="dark"], [data-bs-theme="dark"]) .orders-filter__search input::placeholder {
+        color: #64748B !important;
+        opacity: 1;
+    }
+
+    :root:is([data-theme="dark"], [data-bs-theme="dark"]) .ad-body .form-control:focus,
+    :root:is([data-theme="dark"], [data-bs-theme="dark"]) .ad-body .form-select:focus,
+    :root:is([data-theme="dark"], [data-bs-theme="dark"]) .ad-body input:focus,
+    :root:is([data-theme="dark"], [data-bs-theme="dark"]) .ad-body select:focus,
+    :root:is([data-theme="dark"], [data-bs-theme="dark"]) .ad-body textarea:focus,
+    :root:is([data-theme="dark"], [data-bs-theme="dark"]) .orders-filter__date input:focus {
+        border-color: var(--admin-primary) !important;
+        box-shadow: 0 0 0 3px rgba(26, 148, 255, .2) !important;
+    }
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .ad-body option {
+    color: var(--admin-text-primary);
+    background-color: var(--admin-bg-surface);
+}
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .pf-table tbody td.pf-col-price,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .pf-table tbody td.pf-name,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .pf-name,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .pf-col-price,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .cat-table .cat-root,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .cat-table .cat-child {
+    color: var(--admin-text-primary) !important;
+}
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .pf-action-btn,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .pf-edit-btn,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .pf-toggle-btn,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .pf-show-btn,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .pf-hide-btn,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .pf-quick-btn,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .pf-delete-btn,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .cat-action-btn,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .cat-edit-btn,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .cat-delete-btn,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .pf-pagination button {
+    color: var(--admin-text-primary);
+    background-color: var(--admin-bg-subtle) !important;
+    border-color: var(--admin-border-strong) !important;
+}
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .pf-edit-btn,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .cat-edit-btn,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .pf-show-btn {
+    color: #38BDF8 !important;
+}
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .pf-hide-btn {
+    color: #FBBF24 !important;
+}
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .pf-delete-btn,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .cat-delete-btn {
+    color: #FCA5A5 !important;
+    border-color: rgba(239, 68, 68, 0.35) !important;
+}
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .order-payment-badge {
+    color: #CBD5E1 !important;
+    background-color: rgba(148, 163, 184, 0.14) !important;
+}
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .order-status-badge--pending {
+    color: #FCD34D !important;
+    background-color: rgba(245, 158, 11, 0.16) !important;
+}
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .order-status-badge--confirmed,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .order-status-badge--shipping {
+    color: #93C5FD !important;
+    background-color: rgba(59, 130, 246, 0.16) !important;
+}
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .order-status-badge--completed,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .pf-status.is-active {
+    color: #86EFAC !important;
+    background-color: rgba(34, 197, 94, 0.16) !important;
+}
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .pf-status.is-hidden {
+    color: #CBD5E1 !important;
+    background-color: rgba(148, 163, 184, 0.16) !important;
+}
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .ad-link.active,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .ad-link.active:hover,
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) .ad-sub a.active {
+    color: #38BDF8 !important;
+    background-color: var(--admin-primary-soft) !important;
 }

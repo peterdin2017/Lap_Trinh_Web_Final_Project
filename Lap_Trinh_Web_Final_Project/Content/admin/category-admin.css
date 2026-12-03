@@ -288,3 +288,97 @@
         padding: 16px;
     }
 }
+
+/* Dark-mode overrides kept with the category page styles. */
+:root[data-theme="dark"] .cat-form,
+:root[data-theme="dark"] .cat-list-card {
+    color: var(--admin-text-primary) !important;
+    background-color: var(--admin-bg-surface) !important;
+    border-color: var(--admin-border) !important;
+    box-shadow: var(--admin-shadow) !important;
+}
+
+:root[data-theme="dark"] .cat-toolbar,
+:root[data-theme="dark"] .cat-list-footer {
+    color: var(--admin-text-secondary) !important;
+    background-color: var(--admin-bg-subtle) !important;
+    border-color: var(--admin-border) !important;
+}
+
+:root[data-theme="dark"] .cat-form .ad-card-title,
+:root[data-theme="dark"] .cat-root,
+:root[data-theme="dark"] .cat-child,
+:root[data-theme="dark"] .cat-number-col,
+:root[data-theme="dark"] .cat-date-col,
+:root[data-theme="dark"] .cat-parent-col {
+    color: var(--admin-text-primary) !important;
+}
+
+    :root[data-theme="dark"] .cat-kicker,
+    :root[data-theme="dark"] .cat-hint,
+    :root[data-theme="dark"] .cat-search i,
+    :root[data-theme="dark"] .cat-child i,
+    :root[data-theme="dark"] .cat-empty {
+        color: var(--admin-text-muted) !important;
+    }
+
+:root[data-theme="dark"] .cat-table thead th {
+    color: var(--admin-text-secondary) !important;
+    background-color: var(--admin-bg-subtle) !important;
+    border-color: var(--admin-border) !important;
+}
+
+:root[data-theme="dark"] .cat-table tbody td {
+    color: var(--admin-text-secondary) !important;
+    background-color: var(--admin-bg-surface) !important;
+    border-color: var(--admin-border) !important;
+}
+
+:root[data-theme="dark"] .cat-table tbody tr:hover td {
+    color: var(--admin-text-primary) !important;
+    background-color: var(--admin-bg-hover) !important;
+}
+
+:root[data-theme="dark"] .cat-search .form-control,
+:root[data-theme="dark"] .cat-filter,
+:root[data-theme="dark"] .cat-form .form-control,
+:root[data-theme="dark"] .cat-form .form-select {
+    color: var(--admin-text-primary) !important;
+    background-color: var(--admin-input-bg) !important;
+    border-color: var(--admin-border-strong) !important;
+}
+
+    :root[data-theme="dark"] .cat-search .form-control::placeholder,
+    :root[data-theme="dark"] .cat-form input::placeholder,
+    :root[data-theme="dark"] .cat-form textarea::placeholder {
+        color: #64748B !important;
+    }
+
+    :root[data-theme="dark"] .cat-search .form-control:focus,
+    :root[data-theme="dark"] .cat-filter:focus,
+    :root[data-theme="dark"] .cat-form .form-control:focus,
+    :root[data-theme="dark"] .cat-form .form-select:focus {
+        border-color: var(--admin-primary) !important;
+        box-shadow: 0 0 0 3px rgba(26, 148, 255, .2) !important;
+    }
+
+:root[data-theme="dark"] .cat-action-btn,
+:root[data-theme="dark"] .cat-edit-btn,
+:root[data-theme="dark"] .cat-delete-btn {
+    background-color: var(--admin-bg-subtle) !important;
+    border-color: var(--admin-border-strong) !important;
+}
+
+:root[data-theme="dark"] .cat-edit-btn {
+    color: #38BDF8 !important;
+}
+
+:root[data-theme="dark"] .cat-delete-btn {
+    color: #FCA5A5 !important;
+    border-color: rgba(239, 68, 68, .35) !important;
+}
+
+:root[data-theme="dark"] .cat-error,
+:root[data-theme="dark"] .input-validation-error {
+    color: #FCA5A5 !important;
+}
