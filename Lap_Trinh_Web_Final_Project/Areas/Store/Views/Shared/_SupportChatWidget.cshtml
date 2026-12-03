@@ -1,0 +1,121 @@
+﻿@{
+    bool signedIn =
+        Session["AccountRole"] as string == "user" &&
+        Session["AccountId"] != null;
+
+    string loginUrl = Url.Action(
+        "Index",
+        "Login",
+        new
+        {
+            area = "Store",
+            returnUrl = Request.RawUrl
+        });
+}
+
+<section class="support-widget"
+         data-support-widget
+         data-authenticated="@(signedIn ? "true" : "false")"
+         data-ticket-url="@Url.Action("Ticket", "SupportChat", new { area = "Store" })"
+         data-history-url="@Url.Action("History", "SupportChat", new { area = "Store" })">
+
+    <button type="button"
+            class="support-widget__launcher"
+            data-chat-open
+            aria-expanded="false"
+            aria-label="Mở chat hỗ trợ">
+        <i class="bi bi-chat-dots-fill" aria-hidden="true"></i>
+        <span>Chat</span>
+        <span class="support-widget__badge" data-chat-unread hidden>0</span>
+    </button>
+
+    <section class="support-widget__panel" data-chat-panel hidden aria-label="Hỗ trợ trực tuyến">
+        <header class="support-widget__header">
+            <div class="support-widget__heading">
+                <strong>Hỗ trợ trực tuyến</strong>
+                <small>Trao đổi trực tiếp với bộ phận tư vấn cửa hàng</small>
+            </div>
+            <div class="support-widget__header-actions">
+                <button type="button" class="support-widget__icon-button"
+                        data-chat-expand aria-label="Phóng to khung chat"
+                        aria-pressed="false" title="Phóng to">
+                    <i class="bi bi-arrows-angle-expand" data-expand-icon></i>
+                </button>
+                <button type="button" class="support-widget__icon-button"
+                        data-chat-close aria-label="Thu nhỏ khung chat" title="Thu nhỏ">
+                    <i class="bi bi-chevron-down"></i>
+                </button>
+            </div>
+        </header>
+
+        <div class="support-widget__body">
+            <aside class="support-widget__inbox">
+                <label class="support-widget__search">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <input type="search" data-chat-search
+                           placeholder="Tìm kiếm nội dung tin nhắn..."
+                           aria-label="Tìm kiếm nội dung tin nhắn" />
+                </label>
+
+                <button type="button" class="support-widget__channel"
+                        data-chat-channel aria-current="false">
+                    <span class="support-widget__avatar">T</span>
+                    <span class="support-widget__channel-copy">
+                        <span class="support-widget__channel-top">
+                            <strong>Bộ phận Tư vấn &amp; CSKH</strong>
+                            <time data-chat-last-time></time>
+                        </span>
+                        <span class="support-widget__channel-bottom">
+                            <span data-chat-preview>Bắt đầu trò chuyện với cửa hàng</span>
+                            <span class="support-widget__channel-unread"
+                                  data-chat-channel-unread hidden>0</span>
+                        </span>
+                    </span>
+                </button>
+            </aside>
+
+            <section class="support-widget__detail">
+                <div class="support-widget__welcome" data-chat-empty>
+                    <span class="support-widget__welcome-icon">
+                        <i class="bi bi-chat-heart-fill" aria-hidden="true"></i>
+                    </span>
+                    <strong>Trò chuyện với cửa hàng</strong>
+                    <p>Các cuộc trò chuyện tư vấn của bạn sẽ hiển thị tại đây.</p>
+                    @if (!signedIn)
+                    {
+                        <a href="@loginUrl" class="support-widget__login">
+                            Đăng nhập để bắt đầu trò chuyện
+                        </a>
+                    }
+                </div>
+
+                @if (signedIn)
+                {
+                    <div class="support-widget__conversation" data-chat-conversation hidden>
+                        <header class="support-widget__conversation-header">
+                            <span class="support-widget__avatar">T</span>
+                            <span class="support-widget__conversation-title">
+                                <strong>Bộ phận Tư vấn &amp; CSKH</strong>
+                                <small><i></i> Đang trực tuyến</small>
+                            </span>
+                        </header>
+
+                        <div class="support-widget__messages"
+                             data-chat-messages aria-live="polite"></div>
+
+                        <p class="support-widget__error" data-chat-error hidden></p>
+
+                        <form class="support-widget__composer" data-chat-form>
+                            <input type="text" data-chat-input maxlength="2000"
+                                   placeholder="Nhập nội dung cần hỗ trợ..."
+                                   autocomplete="off" aria-label="Tin nhắn" />
+                            <button type="submit" aria-label="Gửi tin nhắn">
+                                <i class="bi bi-send-fill" aria-hidden="true"></i>
+                            </button>
+                        </form>
+                    </div>
+                }
+            </section>
+        </div>
+    </section>
+</section>

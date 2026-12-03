@@ -70,9 +70,27 @@
     <Reference Include="Magick.NET.Core, Version=15.1.0.0, Culture=neutral, PublicKeyToken=2004825badfa91ec, processorArchitecture=MSIL">
       <HintPath>..\packages\Magick.NET.Core.15.1.1\lib\netstandard20\Magick.NET.Core.dll</HintPath>
     </Reference>
+    <Reference Include="Microsoft.AspNet.SignalR.Core, Version=2.4.3.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.SignalR.Core.2.4.3\lib\net45\Microsoft.AspNet.SignalR.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNet.SignalR.SystemWeb, Version=2.4.3.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.SignalR.SystemWeb.2.4.3\lib\net45\Microsoft.AspNet.SignalR.SystemWeb.dll</HintPath>
+    </Reference>
     <Reference Include="Microsoft.CSharp" />
+    <Reference Include="Microsoft.Owin, Version=4.2.3.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Owin.4.2.3\lib\net45\Microsoft.Owin.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.Host.SystemWeb, Version=4.2.3.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Owin.Host.SystemWeb.4.2.3\lib\net45\Microsoft.Owin.Host.SystemWeb.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.Security, Version=4.2.3.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Owin.Security.4.2.3\lib\net45\Microsoft.Owin.Security.dll</HintPath>
+    </Reference>
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>..\packages\Newtonsoft.Json.13.0.4\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="Owin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=f0ebd12fd5e55cc5, processorArchitecture=MSIL">
+      <HintPath>..\packages\Owin.1.0\lib\net40\Owin.dll</HintPath>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Buffers, Version=4.0.5.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
@@ -170,6 +188,7 @@
     <Compile Include="Areas\Admin\Controllers\HomeController.cs" />
     <Compile Include="Areas\Admin\Controllers\OrdersController.cs" />
     <Compile Include="Areas\Admin\Controllers\ProductsController.cs" />
+    <Compile Include="Areas\Admin\Controllers\SupportChatController.cs" />
     <Compile Include="Areas\Admin\Controllers\UsersController.cs" />
     <Compile Include="Areas\Admin\ViewModels\AccountManagementViewModels.cs" />
     <Compile Include="Areas\Admin\ViewModels\CategoryEditViewModel.cs" />
@@ -188,6 +207,7 @@
     <Compile Include="Areas\Store\Controllers\HomeController.cs" />
     <Compile Include="Areas\Store\Controllers\Auth\LoginController.cs" />
     <Compile Include="Areas\Store\Controllers\Auth\RegisterController.cs" />
+    <Compile Include="Areas\Store\Controllers\SupportChatController.cs" />
     <Compile Include="Areas\Store\StoreAreaRegistration.cs" />
     <Compile Include="Areas\Store\ViewModels\Account\AccountAddressViewModels.cs" />
     <Compile Include="Areas\Store\ViewModels\Account\AccountOrdersViewModel.cs" />
@@ -200,6 +220,7 @@
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
+    <Compile Include="Hubs\SupportChatHub.cs" />
     <Compile Include="Models\Account.cs">
       <DependentUpon>Lap_Trinh_Web_Final_Project.tt</DependentUpon>
     </Compile>
@@ -207,6 +228,12 @@
       <DependentUpon>Lap_Trinh_Web_Final_Project.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\Category.cs">
+      <DependentUpon>Lap_Trinh_Web_Final_Project.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\ChatConversation.cs">
+      <DependentUpon>Lap_Trinh_Web_Final_Project.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\ChatMessage.cs">
       <DependentUpon>Lap_Trinh_Web_Final_Project.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\Lap_Trinh_Web_Final_Project.Context.cs">
@@ -263,10 +290,13 @@
     <Compile Include="Services\ProductService.cs" />
     <Compile Include="Services\StoreCartProductInfo.cs" />
     <Compile Include="Services\StoreProductService.cs" />
+    <Compile Include="Services\SupportChatTicket.cs" />
+    <Compile Include="Startup.cs" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Content\admin\account-management.css" />
     <Content Include="Content\admin\orders.css" />
+    <Content Include="Content\admin\support-chat.css" />
     <Content Include="Content\shared\cancel-order.css" />
     <Content Include="Content\store\account\account-forms.css" />
     <Content Include="Content\store\account\account-menu.css" />
@@ -299,6 +329,7 @@
     <Content Include="Content\store\checkout\checkout.css" />
     <Content Include="Content\store\flash.css" />
     <Content Include="Content\store\product\product-detail.css" />
+    <Content Include="Content\store\support-chat.css" />
     <Content Include="favicon.ico" />
     <Content Include="Global.asax" />
     <Content Include="Content\store\layout.css" />
@@ -318,6 +349,8 @@
     <Content Include="Scripts\admin\admin.js" />
     <Content Include="Scripts\admin\dashboard.js" />
     <Content Include="Scripts\admin\products\product-create.js" />
+    <Content Include="Scripts\admin\support-chat-badge.js" />
+    <Content Include="Scripts\admin\support-chat.js" />
     <Content Include="Scripts\auth\otp-timer.js" />
     <Content Include="Scripts\auth\otp.js" />
     <Content Include="Scripts\auth\password-toggle.js" />
@@ -386,12 +419,16 @@
     <Content Include="Areas\Admin\Views\Users\Details.cshtml" />
     <Content Include="Areas\Admin\Views\Admins\Index.cshtml" />
     <Content Include="Areas\Admin\Views\Admins\CreateAdmin.cshtml" />
+    <Content Include="Areas\Admin\Views\SupportChat\Index.cshtml" />
+    <Content Include="Areas\Store\Views\Shared\_SupportChatWidget.cshtml" />
     <None Include="Scripts\jquery-3.7.0.intellisense.js" />
     <Content Include="Scripts\jquery-3.7.0.js" />
     <Content Include="Scripts\jquery-3.7.0.min.js" />
     <Content Include="Scripts\jquery-3.7.0.slim.js" />
     <Content Include="Scripts\jquery-3.7.0.slim.min.js" />
     <None Include="Scripts\jquery.validate-vsdoc.js" />
+    <Content Include="Scripts\jquery.signalR-2.4.3.js" />
+    <Content Include="Scripts\jquery.signalR-2.4.3.min.js" />
     <Content Include="Scripts\jquery.validate.js" />
     <Content Include="Scripts\jquery.validate.min.js" />
     <Content Include="Scripts\jquery.validate.unobtrusive.js" />
@@ -401,6 +438,7 @@
     <Content Include="Scripts\store\cart\cart.js" />
     <Content Include="Scripts\store\flash.js" />
     <Content Include="Scripts\store\product\product-detail.js" />
+    <Content Include="Scripts\store\support-chat.js" />
     <Content Include="Web.config" />
     <Content Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
@@ -414,6 +452,7 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
+    <Folder Include="Areas\Store\Views\SupportChat\" />
     <Folder Include="Controllers\" />
   </ItemGroup>
   <ItemGroup>

@@ -1,0 +1,83 @@
+﻿@section styles {
+    <link rel="stylesheet"
+          href="@Url.Content("~/Content/admin/support-chat.css")?v=2" />
+}
+
+<div class="support-admin"
+     data-admin-chat
+     data-ticket-url="@Url.Action("Ticket", "SupportChat", new { area = "Admin" })"
+     data-conversations-url="@Url.Action("Conversations", "SupportChat", new { area = "Admin" })"
+     data-messages-url="@Url.Action("Messages", "SupportChat", new { area = "Admin" })">
+
+    <aside class="support-admin__list-pane">
+        <div class="support-admin__list-title">
+            <div>
+                <h2>Hội thoại</h2>
+                <p>Tư vấn khách hàng trực tuyến</p>
+            </div>
+            <span data-admin-total>0</span>
+        </div>
+
+        <label class="support-admin__search">
+            <i class="bi bi-search"></i>
+            <input type="search"
+                   placeholder="Tìm tên hoặc số điện thoại"
+                   data-admin-search />
+        </label>
+
+        <div class="support-admin__conversation-list"
+             data-admin-conversations
+             aria-live="polite">
+            <div class="support-admin__placeholder">Đang tải hội thoại...</div>
+        </div>
+    </aside>
+
+    <section class="support-admin__chat-pane">
+        <div class="support-admin__empty" data-admin-empty>
+            <span><i class="bi bi-chat-square-text"></i></span>
+            <strong>Chọn một hội thoại</strong>
+            <p>Tin nhắn khách hàng sẽ xuất hiện tại đây.</p>
+        </div>
+
+        <div class="support-admin__active" data-admin-active hidden>
+            <header class="support-admin__chat-header">
+                <span class="support-admin__avatar" data-customer-avatar>?</span>
+
+                <div class="support-admin__customer">
+                    <strong data-customer-name>Khách hàng</strong>
+                    <small data-customer-contact></small>
+                </div>
+
+                <a class="support-admin__orders-link"
+                   data-customer-orders
+                   href="#"
+                   target="_blank"
+                   rel="noopener">
+                    <i class="bi bi-receipt"></i>
+                    Xem đơn hàng của khách
+                </a>
+            </header>
+
+            <div class="support-admin__messages"
+                 data-admin-messages
+                 aria-live="polite"></div>
+
+            <form class="support-admin__composer" data-admin-form>
+                <input type="text"
+                       maxlength="2000"
+                       placeholder="Nhập nội dung tư vấn..."
+                       autocomplete="off"
+                       data-admin-input />
+                <button type="submit">
+                    <i class="bi bi-send-fill"></i> Gửi
+                </button>
+            </form>
+
+            <p class="support-admin__error" data-admin-error hidden></p>
+        </div>
+    </section>
+</div>
+
+@section scripts {
+    <script src="@Url.Content("~/Scripts/admin/support-chat.js")?v=2"></script>
+}
