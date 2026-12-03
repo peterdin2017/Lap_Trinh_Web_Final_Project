@@ -1,0 +1,29 @@
+﻿@using System.Globalization
+@model Lap_Trinh_Web_Final_Project.Areas.Admin.ViewModels.AdminUserDetailsViewModel
+@{ var vi = CultureInfo.GetCultureInfo("vi-VN"); var displayName = string.IsNullOrWhiteSpace(Model.FullName) ? "Chưa cập nhật họ tên" : Model.FullName; }
+@section styles {
+    <link rel="stylesheet" href="@Url.Content("~/Content/admin/account-management.css")?v=1" /> }
+<div class="am-page">
+    <div class="am-back-row"><a class="am-btn am-btn-outline" href="@Url.Action("Index")"><i class="bi bi-arrow-left"></i> Danh sách người dùng</a></div>
+    <section class="am-card am-profile-card">
+        <div class="am-profile-head"><span class="am-avatar am-avatar-lg">@displayName.Substring(0, 1).ToUpperInvariant()</span><div><h2>@displayName</h2><p>@Model.Email</p></div><span class="am-status @(Model.Status == "active" ? "is-active" : "is-locked")">@(Model.Status == "active" ? "Đang hoạt động" : "Đã khóa")</span></div>
+        <div class="am-detail-grid"><div><small>Số điện thoại</small><strong>@(string.IsNullOrWhiteSpace(Model.Phone) ? "Chưa cập nhật" : Model.Phone)</strong></div><div><small>Ngày đăng ký</small><strong>@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</strong></div><div><small>Tổng đơn hàng</small><strong>@Model.OrderCount đơn</strong></div><div><small>Chi tiêu đơn hoàn thành</small><strong>@Model.CompletedSpend.ToString("N0", vi) đ</strong></div></div>
+    </section>
+    <div class="am-columns">
+        <section class="am-card">
+            <div class="am-card-heading"><div><h2>Sổ địa chỉ</h2><p>Các địa chỉ nhận hàng đã lưu.</p></div></div>
+            @if (Model.Addresses.Count == 0)
+            {<p class="am-muted">Người dùng chưa lưu địa chỉ.</p>}
+            @foreach (var address in Model.Addresses)
+            {<div class="am-address"><div><strong>@address.RecipientName</strong> <span>@address.Phone</span>@if (address.IsDefault)
+            {<span class="am-status is-active">Mặc định</span>}</div><p>@address.StreetAddress, @address.Ward, @address.District, @address.Province</p></div>}
+        </section>
+        <section class="am-card">
+            <div class="am-card-heading"><div><h2>Đơn hàng gần đây</h2><p>Tối đa 10 đơn mới nhất.</p></div></div>
+            @if (Model.RecentOrders.Count == 0)
+            {<p class="am-muted">Người dùng chưa có đơn hàng.</p>}
+            @foreach (var order in Model.RecentOrders)
+            {<div class="am-order-row"><div><strong>@order.OrderCode</strong><small>@order.CreatedAt.ToString("dd/MM/yyyy HH:mm") · @order.OrderStatus</small></div><b>@order.TotalAmount.ToString("N0", vi) đ</b></div>}
+        </section>
+    </div>
+</div>

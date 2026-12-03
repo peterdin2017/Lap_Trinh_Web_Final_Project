@@ -1,0 +1,57 @@
+﻿@using System.Globalization
+@using Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels.Account
+@model AccountProfileViewModel
+
+@{
+    Layout = "~/Areas/Store/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Hồ sơ của tôi";
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+}
+
+@section styles {
+    <link rel="stylesheet" href="@Url.Content("~/Content/store/account/addresses.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/store/account/account-forms.css")?v=1" />
+}
+
+<main class="address-page account-form-page">
+    <div class="account-layout">
+        @Html.Partial("~/Areas/Store/Views/Account/_AccountSidebar.cshtml", "Profile")
+        <section class="account-panel">
+            <header class="account-panel__header">
+                <div><h1>Hồ sơ của tôi</h1><p>Quản lý thông tin cá nhân và thông tin liên hệ.</p></div>
+            </header>
+
+            @using (Html.BeginForm("Profile", "Account", new
+            {
+                area = "Store"
+            }, FormMethod.Post, new
+            {
+                @class = "account-horizontal-form",
+                autocomplete = "on"
+            }))
+            {
+                @Html.AntiForgeryToken()
+                <div class="account-form-row">
+                    <label for="Email">Tên đăng nhập / Email</label>
+                    @Html.TextBoxFor(x => x.Email, new { @class = "account-form-input is-readonly", @readonly = "readonly" })
+                </div>
+                <div class="account-form-row">
+                    <label for="FullName">Họ và tên <em>*</em></label>
+                    @Html.TextBoxFor(x => x.FullName, new { @class = "account-form-input", maxlength = "100", required = "required", placeholder = "Nhập họ và tên" })
+                </div>
+                <div class="account-form-row">
+                    <label for="Phone">Số điện thoại <em>*</em></label>
+                    @Html.TextBoxFor(x => x.Phone, new { @class = "account-form-input", type = "tel", inputmode = "numeric", maxlength = "10", pattern = "0[0-9]{9}", required = "required", placeholder = "Nhập số điện thoại 10 chữ số" })
+                </div>
+                <div class="account-form-row">
+                    <label for="CreatedAtDisplay">Ngày tạo tài khoản</label>
+                    <input id="CreatedAtDisplay" class="account-form-input is-readonly" readonly value="@Model.CreatedAt.ToString("dd/MM/yyyy", vi)" />
+                </div>
+                <div class="account-form-row account-form-row--actions">
+                    <span></span>
+                    <button type="submit" class="account-form-submit"><i class="bi bi-check2" aria-hidden="true"></i> Lưu thay đổi</button>
+                </div>
+            }
+        </section>
+    </div>
+</main>

@@ -1,0 +1,67 @@
+﻿@model Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels.Account.CancelOrderModalViewModel
+
+<div class="modal fade cancel-order-modal" id="cancelOrderModal" tabindex="-1"
+     aria-labelledby="cancelOrderTitle" aria-hidden="true"
+     data-bs-backdrop="true" data-bs-keyboard="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content cancel-order-modal__content">
+            <form action="@Model.PostUrl" method="post" data-cancel-order-form>
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="orderId" data-cancel-order-id />
+                <input type="hidden" name="expectedStatus" data-cancel-order-status />
+                <input type="hidden" name="cancelReason" data-cancel-reason />
+
+                <div class="modal-header cancel-order-modal__header">
+                    <div>
+                        <span class="cancel-order-modal__eyebrow">XÁC NHẬN THAO TÁC</span>
+                        <h2 class="modal-title" id="cancelOrderTitle">
+                            Xác nhận hủy đơn hàng <span data-cancel-order-code></span>
+                        </h2>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+
+                <div class="modal-body">
+                    <p class="cancel-order-modal__intro">Vui lòng chọn lý do hủy đơn hàng. Thông tin này sẽ được lưu trong lịch sử đơn.</p>
+                    <fieldset class="cancel-order-reasons">
+                        <legend class="visually-hidden">Lý do hủy đơn</legend>
+                        @if (Model.IsAdmin)
+                        {
+                            <label class="cancel-order-reason"><input type="radio" name="reasonChoice" value="Sản phẩm tạm hết hàng trong kho" /><span>Sản phẩm tạm hết hàng trong kho</span></label>
+                            <label class="cancel-order-reason"><input type="radio" name="reasonChoice" value="Không liên hệ được với khách hàng xác nhận" /><span>Không liên hệ được với khách hàng xác nhận</span></label>
+                            <label class="cancel-order-reason"><input type="radio" name="reasonChoice" value="Địa chỉ giao hàng chưa chính xác / ngoài vùng hỗ trợ" /><span>Địa chỉ giao hàng chưa chính xác / ngoài vùng hỗ trợ</span></label>
+                            <label class="cancel-order-reason"><input type="radio" name="reasonChoice" value="Khách hàng yêu cầu hủy đơn" /><span>Khách hàng yêu cầu hủy đơn</span></label>
+                        }
+                        else
+                        {
+                            <label class="cancel-order-reason"><input type="radio" name="reasonChoice" value="Muốn thay đổi địa chỉ / số điện thoại nhận hàng" /><span>Muốn thay đổi địa chỉ / số điện thoại nhận hàng</span></label>
+                            <label class="cancel-order-reason"><input type="radio" name="reasonChoice" value="Muốn thay đổi phân loại / số lượng sản phẩm" /><span>Muốn thay đổi phân loại / số lượng sản phẩm</span></label>
+                            <label class="cancel-order-reason"><input type="radio" name="reasonChoice" value="Tìm thấy ưu đãi tốt hơn / đổi ý không mua nữa" /><span>Tìm thấy ưu đãi tốt hơn / đổi ý không mua nữa</span></label>
+                            <label class="cancel-order-reason"><input type="radio" name="reasonChoice" value="Đặt nhầm sản phẩm" /><span>Đặt nhầm sản phẩm</span></label>
+                        }
+                        <label class="cancel-order-reason">
+                            <input type="radio" name="reasonChoice" value="Other" />
+                            <span>Lý do khác</span>
+                        </label>
+                    </fieldset>
+
+                    <label class="cancel-order-detail" data-cancel-detail-wrap hidden>
+                        <span>Nhập chi tiết lý do <b>*</b></span>
+                        <textarea rows="3" maxlength="500" minlength="5"
+                                  placeholder="Vui lòng nhập ít nhất 5 ký tự"
+                                  data-cancel-detail></textarea>
+                        <small data-cancel-detail-hint>Ít nhất 5 ký tự, tối đa 500 ký tự.</small>
+                    </label>
+                </div>
+
+                <div class="modal-footer cancel-order-modal__footer">
+                    <button type="button" class="cancel-order-button cancel-order-button--quiet" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="cancel-order-button cancel-order-button--danger" data-cancel-submit>
+                        <i class="bi bi-x-circle" aria-hidden="true"></i> Xác nhận hủy đơn
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<div class="cancel-order-toast" data-cancel-toast role="status" aria-live="polite"></div>

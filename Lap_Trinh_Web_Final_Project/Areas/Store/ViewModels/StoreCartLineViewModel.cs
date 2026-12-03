@@ -42,6 +42,16 @@
             get; set;
         }
 
+        public bool IsUnavailable
+        {
+            get; set;
+        }
+
+        public string UnavailableMessage
+        {
+            get; set;
+        }
+
         public decimal LineTotal
         {
             get

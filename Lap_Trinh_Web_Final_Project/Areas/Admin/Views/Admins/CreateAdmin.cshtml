@@ -1,0 +1,28 @@
+﻿@model Lap_Trinh_Web_Final_Project.Areas.Admin.ViewModels.CreateAdminViewModel
+@section styles {
+    <link rel="stylesheet" href="@Url.Content("~/Content/admin/account-management.css")?v=1" /> }
+<div class="am-page">
+    <section class="am-card am-form-card">
+        <div class="am-card-heading"><div><h2>Cấp tài khoản quản trị mới</h2><p>Tài khoản được cấp sẽ có quyền truy cập Admin Panel.</p></div></div>
+        @using (Html.BeginForm("CreateAdmin", "Admins", new
+        {
+            area = "Admin"
+        }, FormMethod.Post, new
+        {
+            @class = "am-form"
+        }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(false, "Vui lòng kiểm tra lại thông tin.", new { @class = "am-validation" })
+            <div class="am-form-row"><label for="FullName">Họ và tên quản trị viên <em>*</em></label><div>@Html.TextBoxFor(m => m.FullName, new { @class = "form-control", placeholder = "Nhập họ và tên", autocomplete = "name" })@Html.ValidationMessageFor(m => m.FullName)</div></div>
+            <div class="am-form-row"><label for="Email">Email đăng nhập <em>*</em></label><div>@Html.TextBoxFor(m => m.Email, new { @class = "form-control", placeholder = "admin@example.com", type = "email", autocomplete = "email" })@Html.ValidationMessageFor(m => m.Email)</div></div>
+            <div class="am-form-row"><label for="Phone">Số điện thoại <em>*</em></label><div>@Html.TextBoxFor(m => m.Phone, new { @class = "form-control", placeholder = "Nhập số điện thoại", inputmode = "tel", autocomplete = "tel" })@Html.ValidationMessageFor(m => m.Phone)</div></div>
+            <div class="am-form-row"><label for="Password">Mật khẩu khởi tạo <em>*</em></label><div class="am-password">@Html.PasswordFor(m => m.Password, new { @class = "form-control", placeholder = "Tối thiểu 6 ký tự", autocomplete = "new-password" })<button type="button" class="am-eye" data-toggle-password="Password" aria-label="Hiện mật khẩu"><i class="bi bi-eye"></i></button>@Html.ValidationMessageFor(m => m.Password)</div></div>
+            <div class="am-form-row"><label for="ConfirmPassword">Xác nhận mật khẩu <em>*</em></label><div class="am-password">@Html.PasswordFor(m => m.ConfirmPassword, new { @class = "form-control", placeholder = "Nhập lại mật khẩu", autocomplete = "new-password" })<button type="button" class="am-eye" data-toggle-password="ConfirmPassword" aria-label="Hiện xác nhận mật khẩu"><i class="bi bi-eye"></i></button>@Html.ValidationMessageFor(m => m.ConfirmPassword)</div></div>
+            <div class="am-form-row"><span></span><label class="am-checkbox">@Html.CheckBoxFor(m => m.IsActive) <span>Kích hoạt tài khoản ngay</span></label></div>
+            <div class="am-form-row"><span></span><div class="am-actions"><button class="am-btn am-btn-primary" type="submit"><i class="bi bi-shield-plus"></i> Xác nhận cấp tài khoản</button><a class="am-btn am-btn-outline" href="@Url.Action("Index")">Quay lại</a></div></div>
+        }
+    </section>
+</div>
+@section scripts {
+    <script>(function(){document.querySelectorAll('[data-toggle-password]').forEach(function(btn){btn.addEventListener('click',function(){var input=document.getElementById(btn.getAttribute('data-toggle-password'));if(!input)return;input.type=input.type==='password'?'text':'password';var icon=btn.querySelector('i');if(icon)icon.className=input.type==='password'?'bi bi-eye':'bi bi-eye-slash';});});})();</script> }

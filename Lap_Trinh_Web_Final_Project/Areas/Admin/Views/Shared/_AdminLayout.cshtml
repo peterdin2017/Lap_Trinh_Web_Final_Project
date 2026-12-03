@@ -10,35 +10,90 @@
     string activeMenu = ViewBag.ActiveMenu as string ?? "dashboard";
 
     string adminEmail = Session["AdminEmail"] as string ?? "admin";
-    string adminInitial = adminEmail.Substring(0, 1).ToUpper();
-
+    string adminInitial = string.IsNullOrWhiteSpace(adminEmail) ? "A" : adminEmail.Substring(0, 1).ToUpperInvariant();
     string homeUrl = Url.Action("Index", "Home", new { area = "Admin" });
-    bool inProduct = activeMenu.StartsWith("product") || activeMenu.StartsWith("category");   // đang ở nhóm Quản lý sản phẩm -> mở sẵn menu con
+    bool categoryOpen = activeMenu.StartsWith("category", System.StringComparison.OrdinalIgnoreCase);
+    bool productOpen = activeMenu.StartsWith("product", System.StringComparison.OrdinalIgnoreCase);
+    bool ordersOpen = activeMenu.StartsWith("orders", System.StringComparison.OrdinalIgnoreCase);
+    bool accountsOpen = activeMenu.StartsWith("users", System.StringComparison.OrdinalIgnoreCase) || activeMenu.StartsWith("admins", System.StringComparison.OrdinalIgnoreCase);
+    string selectedOrderStatus = Request.QueryString["status"] ?? "All";
+    string storeHost = System.Configuration.ConfigurationManager.AppSettings["StoreHost"] ?? "localhost";
+    string storePort = Request.Url != null && !Request.Url.IsDefaultPort ? ":" + Request.Url.Port : "";
+    string storeUrl = (Request.Url == null ? "http" : Request.Url.Scheme) + "://" + storeHost + storePort;
 }
 <!DOCTYPE html>
-<html lang="vi" data-bs-theme="light">
+<html lang="vi">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@ViewBag.Title - Admin Center</title>
 
-    @* Đọc giao diện sáng/tối + trạng thái sidebar TRƯỚC khi vẽ trang, tránh bị nháy *@
+    @* Chọn theme trước CSS để không lóe trắng khi tải/chuyển trang. *@
     <script>
         (function () {
+            var theme = null;
             try {
-                var h = document.documentElement;
-                h.setAttribute('data-bs-theme', localStorage.getItem('adminTheme') || 'light');
-                if (localStorage.getItem('adminSidebar') === 'collapsed' && window.innerWidth >= 992) {
-                    h.classList.add('ad-collapsed');
+                theme = localStorage.getItem('admin_theme') ||
+                    localStorage.getItem('adminTheme');
+            } catch (e) { }
+            if (theme !== 'light' && theme !== 'dark') {
+                theme = window.matchMedia &&
+                    window.matchMedia('(prefers-color-scheme: dark)').matches
+                    ? 'dark'
+                    : 'light';
+            }
+
+            var root = document.documentElement;
+            root.setAttribute('data-theme', theme);
+            root.setAttribute('data-bs-theme', theme);
+
+            try {
+                if (localStorage.getItem('adminSidebar') === 'collapsed' &&
+                    window.innerWidth >= 992) {
+                    root.classList.add('ad-collapsed');
                 }
             } catch (e) { }
         })();
     </script>
 
+    <style>
+        :root {
+            --admin-bg-body: #F6F8FB;
+            --admin-bg-surface: #FFFFFF;
+            --admin-bg-subtle: #F8FAFC;
+            --admin-bg-hover: #F1F5F9;
+            --admin-border: #E5E7EB;
+            --admin-border-strong: #CBD5E1;
+            --admin-text-primary: #0F172A;
+            --admin-text-secondary: #475569;
+            --admin-text-muted: #94A3B8;
+            --admin-input-bg: #FFFFFF;
+            --admin-primary: #1A94FF;
+            --admin-primary-soft: #EFF6FF;
+            --admin-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+
+            :root[data-theme="dark"] {
+                --admin-bg-body: #0B1120;
+                --admin-bg-surface: #111827;
+                --admin-bg-subtle: #1E293B;
+                --admin-bg-hover: #263349;
+                --admin-border: #1F2937;
+                --admin-border-strong: #334155;
+                --admin-text-primary: #F1F5F9;
+                --admin-text-secondary: #CBD5E1;
+                --admin-text-muted: #64748B;
+                --admin-input-bg: #0F172A;
+                --admin-primary: #1A94FF;
+                --admin-primary-soft: rgba(26, 148, 255, 0.2);
+                --admin-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+            }
+    </style>
+
     <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
-    <link href="~/Content/admin/admin.css?v=1" rel="stylesheet" />
     @RenderSection("styles", required: false)
+    <link href="~/Content/admin/admin.css?v=5" rel="stylesheet" />
 </head>
 <body class="ad-body">
 
@@ -48,8 +103,8 @@
         <a class="ad-brand" href="@homeUrl">
             <span class="ad-logo"><i class="bi bi-shop"></i></span>
             <span class="ad-brand-text">
-                <strong>Admin Center</strong>
-                <small>Quản trị hệ thống</small>
+                <strong>Admin Panel</strong>
+                <small>Quản trị cửa hàng</small>
             </span>
         </a>
         <button type="button" class="ad-collapse-btn" id="adCollapseBtn" aria-label="Thu gọn menu">
@@ -59,69 +114,103 @@
         <nav class="ad-nav">
             <div class="ad-nav-title">MENU CHÍNH</div>
 
-            @* Mục thường: thêm class "active" cho trang đang mở *@
             <a href="@homeUrl" class="ad-link @(activeMenu == "dashboard" ? "active" : "")" data-tip="Tổng quan">
                 <i class="bi bi-grid-1x2 ad-ico"></i><span class="ad-label">Tổng quan</span>
             </a>
 
-            @* Mục có dropdown: dùng Bootstrap collapse (href trỏ tới id của <ul>) *@
-            <a href="#subOrder" class="ad-link" data-bs-toggle="collapse" role="button" aria-expanded="false" data-tip="Đơn hàng">
-                <i class="bi bi-receipt ad-ico"></i><span class="ad-label">Đơn hàng</span>
-                <span class="ad-badge">27</span>
-                <i class="bi bi-chevron-down ad-chevron"></i>
+            <a href="#subCategories" class="ad-link @(categoryOpen ? "active" : "")"
+               data-bs-toggle="collapse" role="button" aria-controls="subCategories"
+               aria-expanded="@(categoryOpen ? "true" : "false")" data-tip="Quản lý danh mục">
+                <i class="bi bi-collection ad-ico"></i><span class="ad-label">Quản lý danh mục</span>
+                <i class="bi bi-chevron-down ad-chevron" aria-hidden="true"></i>
             </a>
-            <ul class="collapse ad-sub" id="subOrder">
-                <li><a href="#">Tất cả đơn hàng</a></li>
-                <li><a href="#">Chờ xác nhận</a></li>
-                <li><a href="#">Đang giao</a></li>
-                <li><a href="#">Đã hủy / trả hàng</a></li>
+            <ul class="collapse ad-sub @(categoryOpen ? "show" : "")" id="subCategories">
+                <li>
+                    <a href="@Url.Action("Index", "Categories", new { area = "Admin" })"
+                       class="@(activeMenu == "category" ? "active" : "")">Danh sách danh mục</a>
+                </li>
+                <li>
+                    <a href="@Url.Action("Create", "Categories", new { area = "Admin" })"
+                       class="@(activeMenu == "category-create" ? "active" : "")">Thêm danh mục</a>
+                </li>
             </ul>
 
-            <a href="#subProduct" class="ad-link @(inProduct ? "active" : "")" data-bs-toggle="collapse" role="button" aria-expanded="@(inProduct ? "true" : "false")" data-tip="Quản lý sản phẩm">
+            <a href="#subProducts" class="ad-link @(productOpen ? "active" : "")"
+               data-bs-toggle="collapse" role="button" aria-controls="subProducts"
+               aria-expanded="@(productOpen ? "true" : "false")" data-tip="Quản lý sản phẩm">
                 <i class="bi bi-phone ad-ico"></i><span class="ad-label">Quản lý sản phẩm</span>
-                <i class="bi bi-chevron-down ad-chevron"></i>
+                <i class="bi bi-chevron-down ad-chevron" aria-hidden="true"></i>
             </a>
-            <ul class="collapse ad-sub @(inProduct ? "show" : "")" id="subProduct">
-                <li><a href="@Url.Action("Index", "Products", new { area = "Admin" })" class="@(activeMenu == "product" ? "active" : "")">Tất cả sản phẩm</a></li>
-                <li><a href="@Url.Action("Create", "Products", new { area = "Admin" })" class="@(activeMenu == "product-create" ? "active" : "")">Thêm sản phẩm</a></li>
-                <li><a href="@Url.Action("Index", "Categories", new { area = "Admin" })" class="@(activeMenu.StartsWith("category") ? "active" : "")">Danh mục</a></li>
-                <li><a href="#">Thương hiệu</a></li>
-                <li><a href="#">Tồn kho</a></li>
+            <ul class="collapse ad-sub @(productOpen ? "show" : "")" id="subProducts">
+                <li>
+                    <a href="@Url.Action("Index", "Products", new { area = "Admin" })"
+                       class="@(activeMenu == "product" ? "active" : "")">Tất cả sản phẩm</a>
+                </li>
+                <li>
+                    <a href="@Url.Action("Create", "Products", new { area = "Admin" })"
+                       class="@(activeMenu == "product-create" ? "active" : "")">Thêm sản phẩm</a>
+                </li>
             </ul>
 
-            <a href="#subAccount" class="ad-link" data-bs-toggle="collapse" role="button" aria-expanded="false" data-tip="Quản lý tài khoản">
+            <a href="#subOrders" class="ad-link @(ordersOpen ? "active" : "")"
+               data-bs-toggle="collapse" role="button" aria-controls="subOrders"
+               aria-expanded="@(ordersOpen ? "true" : "false")" data-tip="Quản lý đơn hàng">
+                <i class="bi bi-receipt ad-ico"></i><span class="ad-label">Quản lý đơn hàng</span>
+                <span class="ad-badge" data-pending-orders>@Html.Action("PendingCount", "Orders", new { area = "Admin" })</span>
+                <i class="bi bi-chevron-down ad-chevron" aria-hidden="true"></i>
+            </a>
+            <ul class="collapse ad-sub @(ordersOpen ? "show" : "")" id="subOrders">
+                <li>
+                    <a href="@Url.Action("Index", "Orders", new { area = "Admin", status = "All" })"
+                       class="@(selectedOrderStatus == "All" ? "active" : "")">Tất cả đơn hàng</a>
+                </li>
+                <li>
+                    <a href="@Url.Action("Index", "Orders", new { area = "Admin", status = "Pending" })"
+                       class="@(selectedOrderStatus == "Pending" ? "active" : "")">Chờ xác nhận</a>
+                </li>
+                <li>
+                    <a href="@Url.Action("Index", "Orders", new { area = "Admin", status = "Confirmed" })"
+                       class="@(selectedOrderStatus == "Confirmed" ? "active" : "")">Đang xử lý</a>
+                </li>
+                <li>
+                    <a href="@Url.Action("Index", "Orders", new { area = "Admin", status = "Shipping" })"
+                       class="@(selectedOrderStatus == "Shipping" ? "active" : "")">Đang giao hàng</a>
+                </li>
+                <li>
+                    <a href="@Url.Action("Index", "Orders", new { area = "Admin", status = "Completed" })"
+                       class="@(selectedOrderStatus == "Completed" ? "active" : "")">Đã hoàn thành</a>
+                </li>
+                <li>
+                    <a href="@Url.Action("Index", "Orders", new { area = "Admin", status = "Cancelled" })"
+                       class="@(selectedOrderStatus == "Cancelled" ? "active" : "")">Đã hủy</a>
+                </li>
+            </ul>
+
+            <a href="#subAccounts" class="ad-link @(accountsOpen ? "active" : "")"
+               data-bs-toggle="collapse" role="button" aria-controls="subAccounts"
+               aria-expanded="@(accountsOpen ? "true" : "false")" data-tip="Quản lý tài khoản">
                 <i class="bi bi-people ad-ico"></i><span class="ad-label">Quản lý tài khoản</span>
-                <i class="bi bi-chevron-down ad-chevron"></i>
+                <i class="bi bi-chevron-down ad-chevron" aria-hidden="true"></i>
             </a>
-            <ul class="collapse ad-sub" id="subAccount">
-                <li><a href="#">Khách hàng</a></li>
-                <li><a href="#">Quản trị viên</a></li>
-            </ul>
-
-            <a href="#" class="ad-link" data-tip="Mã giảm giá">
-                <i class="bi bi-ticket-perforated ad-ico"></i><span class="ad-label">Mã giảm giá</span>
-            </a>
-
-            <a href="#" class="ad-link" data-tip="Hỗ trợ khách hàng">
-                <i class="bi bi-headset ad-ico"></i><span class="ad-label">Hỗ trợ khách hàng</span>
-                <span class="ad-badge">5</span>
-            </a>
-
-            <a href="#subReport" class="ad-link" data-bs-toggle="collapse" role="button" aria-expanded="false" data-tip="Báo cáo thống kê">
-                <i class="bi bi-bar-chart-line ad-ico"></i><span class="ad-label">Báo cáo</span>
-                <i class="bi bi-chevron-down ad-chevron"></i>
-            </a>
-            <ul class="collapse ad-sub" id="subReport">
-                <li><a href="#">Doanh thu</a></li>
-                <li><a href="#">Sản phẩm bán chạy</a></li>
-                <li><a href="#">Khách hàng mới</a></li>
+            <ul class="collapse ad-sub @(accountsOpen ? "show" : "")" id="subAccounts">
+                <li>
+                    <a href="@Url.Action("Index", "Users", new { area = "Admin" })"
+                       class="@(activeMenu == "users" ? "active" : "")">Quản lý người dùng</a>
+                </li>
+                <li>
+                    <a href="@Url.Action("Index", "Admins", new { area = "Admin" })"
+                       class="@(activeMenu.StartsWith("admins", System.StringComparison.OrdinalIgnoreCase) ? "active" : "")">Cấp tài khoản quản trị</a>
+                </li>
             </ul>
         </nav>
 
         <div class="ad-sb-footer">
-            <button type="button" class="ad-link" id="adThemeBtn" data-tip="Giao diện tối">
-                <i class="bi bi-moon-stars ad-ico"></i><span class="ad-label">Giao diện tối</span>
-                <span class="ad-switch"></span>
+            <button type="button" class="ad-link" id="adThemeBtn"
+                    data-tip="Giao diện tối" aria-label="Giao diện tối"
+                    aria-pressed="false" title="Giao diện tối">
+                <i class="bi bi-moon-stars ad-ico" data-theme-icon aria-hidden="true"></i>
+                <span class="ad-label" data-theme-label>Giao diện tối</span>
+                <span class="ad-switch" data-theme-switch aria-hidden="true"></span>
             </button>
 
             @* Đăng xuất: bắt buộc là form POST có AntiForgeryToken *@
@@ -155,6 +244,10 @@
             <div class="ms-auto d-flex align-items-center gap-2">
                 @* View nào cần nút riêng trên header thì khai báo: @section headerActions { ... } *@
                 @RenderSection("headerActions", required: false)
+                <a class="ad-store-link" href="@storeUrl" target="_blank" rel="noopener">
+                    <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                    <span>Xem trang bán hàng</span>
+                </a>
                 <div class="dropdown">
                     <button type="button" class="ad-account" data-bs-toggle="dropdown" aria-expanded="false">
                         <span class="ad-avatar">@adminInitial</span>
@@ -211,7 +304,7 @@
     }
 
     <script src="~/Scripts/bootstrap.bundle.min.js"></script>
-    <script src="~/Scripts/admin/admin.js?v=1"></script>
+    <script src="~/Scripts/admin/admin.js?v=3"></script>
     @RenderSection("scripts", required: false)
 </body>
 </html>

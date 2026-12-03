@@ -1,4 +1,5 @@
 ﻿@using System.Globalization
+@using System.Linq
 @using Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels
 @model CheckoutViewModel
 
@@ -7,35 +8,40 @@
     ViewBag.Title = "Thanh toán";
 
     var vi = CultureInfo.GetCultureInfo("vi-VN");
+    var productCount = Model.Items == null ? 0 : Model.Items.Count;
+    var selectedAddress = Model.SavedAddresses == null
+        ? null
+        : Model.SavedAddresses.FirstOrDefault(x =>
+            Model.SelectedAddressId.HasValue &&
+            x.AddressId == Model.SelectedAddressId.Value);
 }
 
 @section styles {
-    <link rel="stylesheet" href="@Url.Content("~/Content/store/checkout/checkout.css")" />
+    <link rel="stylesheet"
+          href="@Url.Content("~/Content/store/checkout/checkout.css")?v=5" />
 }
 
 <main class="checkout-page">
-    <header class="checkout-heading">
-        <div>
-            <span class="checkout-kicker">HOÀN TẤT ĐƠN HÀNG</span>
-            <h1>Thanh toán</h1>
-            <p>Kiểm tra thông tin nhận hàng và xác nhận đơn hàng của bạn.</p>
-        </div>
-        <a class="checkout-back"
-           href="@Url.Action("Index", "Cart", new { area = "Store" })">
-            <i class="bi bi-arrow-left"></i> Quay lại giỏ hàng
-        </a>
-    </header>
+    @Html.Partial(
+            "~/Areas/Store/Views/Shared/_CheckoutStepperHeader.cshtml",
+            null,
+            new ViewDataDictionary
+            {
+            { "CurrentStep", 2 },
+            { "HeaderTitle", "Thanh toán đơn hàng" },
+            { "HeaderBadge", productCount + " sản phẩm" },
+            { "HeaderDescription", "Kiểm tra thông tin nhận hàng và xác nhận đơn hàng của bạn." },
+            { "HeaderIcon", "bi-credit-card" }
+                    })
 
-    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
-    {
-        <div class="checkout-alert">@Model.ErrorMessage</div>
-    }
-
-    @using (Html.BeginForm("PlaceOrder", "Checkout",
+    @using (Html.BeginForm(
+        "PlaceOrder",
+        "Checkout",
         new
         {
             area = "Store"
-        }, FormMethod.Post,
+        },
+        FormMethod.Post,
         new
         {
             id = "checkoutForm"
@@ -47,64 +53,151 @@
         @Html.HiddenFor(m => m.BuyNowProductId)
         @Html.HiddenFor(m => m.BuyNowVariantId)
         @Html.HiddenFor(m => m.BuyNowQuantity)
+        @Html.HiddenFor(m => m.SelectedAddressId,
+                      new
+                      {
+                          id = "SelectedAddressId"
+                      })
 
         <div class="checkout-grid">
             <div class="checkout-main-column">
-                <section class="checkout-card">
-                    <div class="checkout-card-heading">
+                <section class="checkout-card checkout-address-card">
+                    <div class="checkout-address-title">
+                        <div class="checkout-address-title__label">
+                            <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                            <h2>Địa chỉ nhận hàng</h2>
+                        </div>
+
+                        @if (Model.SavedAddresses != null &&
+                             Model.SavedAddresses.Any())
+                        {
+                            <button type="button"
+                                    class="checkout-address-change"
+                                    data-address-modal-open>
+                                Thay đổi
+                            </button>
+                        }
+                    </div>
+
+                    @if (selectedAddress != null)
+                    {
+                        <div class="checkout-address-preview"
+                             id="checkoutAddressPreview">
+                            <div class="checkout-address-preview__person">
+                                <strong id="previewName">@selectedAddress.ReceiverName</strong>
+                                <span id="previewPhone">@selectedAddress.Phone</span>
+                            </div>
+
+                            <p id="previewAddress">@selectedAddress.FullAddress</p>
+
+                            <span class="checkout-address-badge"
+                                  id="previewDefault"
+                                  style="@(selectedAddress.IsDefault ? "" : "display:none")">
+                                Mặc định
+                            </span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="checkout-address-empty">
+                            Chưa có địa chỉ đã lưu. Bạn có thể nhập thông tin
+                            bên dưới hoặc
+                            <a href="@Url.Action("Addresses", "Account", new { area = "Store" })">
+                                thêm địa chỉ trong sổ địa chỉ
+                            </a>.
+                        </div>
+                    }
+
+                    <div class="checkout-card-heading checkout-card-heading--compact">
                         <span class="checkout-step">01</span>
                         <div>
                             <h2>Thông tin nhận hàng</h2>
-                            <p>Thông tin này sẽ được dùng để giao đơn hàng.</p>
+                            <p>Bạn có thể chỉnh sửa thông tin trước khi đặt hàng.</p>
                         </div>
                     </div>
 
-                    <div class="checkout-fields">
+                    <div class="checkout-fields checkout-address-fields">
                         <div class="checkout-field">
-                            @Html.LabelFor(m => m.ReceiverName, "Họ và tên người nhận")
-                            @Html.TextBoxFor(m => m.ReceiverName,
-                                     new
-                                     {
-                                         @class = "form-control",
-                                         autocomplete = "name",
-                                         required = "required"
-                                     })
+                            @Html.LabelFor(m => m.ReceiverName, "Người nhận")
+                            @Html.TextBoxFor(m => m.ReceiverName, new
+                            {
+                                @class = "form-control",
+                                autocomplete = "name",
+                                required = "required",
+                                id = "ReceiverName"
+                            })
                             @Html.ValidationMessageFor(m => m.ReceiverName)
                         </div>
 
                         <div class="checkout-field">
                             @Html.LabelFor(m => m.ReceiverPhone, "Số điện thoại")
-                            @Html.TextBoxFor(m => m.ReceiverPhone,
-                                     new
-                                     {
-                                         @class = "form-control",
-                                         type = "tel",
-                                         autocomplete = "tel",
-                                         required = "required"
-                                     })
+                            @Html.TextBoxFor(m => m.ReceiverPhone, new
+                            {
+                                @class = "form-control",
+                                type = "tel",
+                                autocomplete = "tel",
+                                required = "required",
+                                id = "ReceiverPhone"
+                            })
                             @Html.ValidationMessageFor(m => m.ReceiverPhone)
                         </div>
 
                         <div class="checkout-field checkout-field--full">
-                            @Html.LabelFor(m => m.ShippingAddress, "Địa chỉ giao hàng")
-                            @Html.TextAreaFor(m => m.ShippingAddress, 3, 0,
-                                     new
-                                     {
-                                         @class = "form-control",
-                                         autocomplete = "street-address",
-                                         required = "required"
-                                     })
-                            @Html.ValidationMessageFor(m => m.ShippingAddress)
+                            @Html.LabelFor(m => m.StreetAddress, "Địa chỉ cụ thể")
+                            @Html.TextBoxFor(m => m.StreetAddress, new
+                            {
+                                @class = "form-control",
+                                autocomplete = "address-line1",
+                                placeholder = "Số nhà, tên đường",
+                                required = "required",
+                                id = "StreetAddress"
+                            })
+                            @Html.ValidationMessageFor(m => m.StreetAddress)
+                        </div>
+
+                        <div class="checkout-field checkout-field--area">
+                            @Html.LabelFor(m => m.Province, "Tỉnh / Thành phố")
+                            @Html.TextBoxFor(m => m.Province, new
+                            {
+                                @class = "form-control",
+                                autocomplete = "address-level1",
+                                required = "required",
+                                id = "Province"
+                            })
+                            @Html.ValidationMessageFor(m => m.Province)
+                        </div>
+
+                        <div class="checkout-field checkout-field--area">
+                            @Html.LabelFor(m => m.District, "Quận / Huyện")
+                            @Html.TextBoxFor(m => m.District, new
+                            {
+                                @class = "form-control",
+                                autocomplete = "address-level2",
+                                required = "required",
+                                id = "District"
+                            })
+                            @Html.ValidationMessageFor(m => m.District)
+                        </div>
+
+                        <div class="checkout-field checkout-field--area">
+                            @Html.LabelFor(m => m.Ward, "Phường / Xã")
+                            @Html.TextBoxFor(m => m.Ward, new
+                            {
+                                @class = "form-control",
+                                autocomplete = "address-level3",
+                                required = "required",
+                                id = "Ward"
+                            })
+                            @Html.ValidationMessageFor(m => m.Ward)
                         </div>
 
                         <div class="checkout-field checkout-field--full">
                             @Html.LabelFor(m => m.Note, "Ghi chú đơn hàng")
-                            @Html.TextAreaFor(m => m.Note, 3, 0,
-                                     new
-                                     {
-                                         @class = "form-control",
-                                         placeholder = "Ghi chú cho người giao hàng (nếu có)"
-                                     })
+                            @Html.TextAreaFor(m => m.Note, 3, 0, new
+                            {
+                                @class = "form-control",
+                                placeholder = "Ghi chú cho người giao hàng (nếu có)"
+                            })
                             @Html.ValidationMessageFor(m => m.Note)
                         </div>
                     </div>
@@ -124,7 +217,8 @@
                         <span>
                             @(Model.Subtotal >= 1000000m
                                 ? "Miễn phí vận chuyển"
-                                : "Phí vận chuyển: " + Model.ShippingFee.ToString("N0", vi) + " ₫")
+                                : "Phí vận chuyển: " +
+                                  Model.ShippingFee.ToString("N0", vi) + " ₫")
                         </span>
                     </div>
                 </section>
@@ -139,12 +233,16 @@
                     </div>
 
                     <label class="checkout-payment-option">
-                        @Html.RadioButtonFor(m => m.PaymentMethod, "COD",
-                                 new
-                                 {
-                                     @class = "checkout-payment-radio"
-                                 })
-                        <span class="checkout-payment-icon"><i class="bi bi-cash-coin"></i></span>
+                        @Html.RadioButtonFor(
+                                      m => m.PaymentMethod,
+                                      "COD",
+                                      new
+                                      {
+                                          @class = "checkout-payment-radio"
+                                      })
+                        <span class="checkout-payment-icon">
+                            <i class="bi bi-cash-coin"></i>
+                        </span>
                         <span class="checkout-payment-copy">
                             <strong>Thanh toán khi nhận hàng</strong>
                             <small>Thanh toán bằng tiền mặt khi nhận đơn.</small>
@@ -152,20 +250,27 @@
                     </label>
 
                     <label class="checkout-payment-option">
-                        @Html.RadioButtonFor(m => m.PaymentMethod, "BANK_TRANSFER",
-                                 new
-                                 {
-                                     @class = "checkout-payment-radio"
-                                 })
-                        <span class="checkout-payment-icon"><i class="bi bi-bank"></i></span>
+                        @Html.RadioButtonFor(
+                                      m => m.PaymentMethod,
+                                      "BANK_TRANSFER",
+                                      new
+                                      {
+                                          @class = "checkout-payment-radio"
+                                      })
+                        <span class="checkout-payment-icon">
+                            <i class="bi bi-bank"></i>
+                        </span>
                         <span class="checkout-payment-copy">
                             <strong>Chuyển khoản ngân hàng</strong>
                             <small>Thông tin chuyển khoản sẽ hiển thị sau khi đặt hàng.</small>
                         </span>
                     </label>
 
-                    <div id="bankTransferInfo" class="checkout-bank-info" hidden>
-                        Vui lòng hoàn tất đặt hàng để nhận mã đơn và hướng dẫn chuyển khoản.
+                    <div id="bankTransferInfo"
+                         class="checkout-bank-info"
+                         hidden>
+                        Vui lòng hoàn tất đặt hàng để nhận mã đơn và hướng dẫn
+                        chuyển khoản.
                     </div>
                 </section>
             </div>
@@ -182,11 +287,16 @@
 
                             <div class="checkout-summary-product">
                                 <strong>@item.ProductName</strong>
+
                                 @if (!string.IsNullOrWhiteSpace(item.VariantName))
                                 {
                                     <small>@item.VariantName</small>
                                 }
-                                <small>@item.Quantity × @item.UnitPrice.ToString("N0", vi) ₫</small>
+
+                                <small>
+                                    @item.Quantity ×
+                                    @item.UnitPrice.ToString("N0", vi) ₫
+                                </small>
                             </div>
 
                             <strong class="checkout-summary-line-total">
@@ -223,7 +333,9 @@
                     <strong>@Model.TotalAmount.ToString("N0", vi) ₫</strong>
                 </div>
 
-                <button type="submit" class="checkout-submit" id="placeOrderButton">
+                <button type="submit"
+                        class="checkout-submit"
+                        id="placeOrderButton">
                     <i class="bi bi-shield-check"></i>
                     <span>Đặt hàng</span>
                 </button>
@@ -237,29 +349,194 @@
     }
 </main>
 
+@if (Model.SavedAddresses != null && Model.SavedAddresses.Any())
+{
+    <div class="checkout-address-modal"
+         id="checkoutAddressModal"
+         aria-hidden="true">
+        <button type="button"
+                class="checkout-address-modal__backdrop"
+                data-address-modal-close
+                aria-label="Đóng"></button>
+
+        <section class="checkout-address-modal__dialog"
+                 role="dialog"
+                 aria-modal="true"
+                 aria-labelledby="addressModalTitle">
+            <header>
+                <h2 id="addressModalTitle">Chọn địa chỉ nhận hàng</h2>
+                <button type="button"
+                        class="checkout-address-modal__x"
+                        data-address-modal-close
+                        aria-label="Đóng">
+                    ×
+                </button>
+            </header>
+
+            <div class="checkout-address-modal__list">
+                @foreach (var address in Model.SavedAddresses)
+                {
+                    <label class="checkout-address-choice">
+                        <input type="radio"
+                               name="checkoutAddressChoice"
+                               value="@address.AddressId"
+                               data-name="@address.ReceiverName"
+                               data-phone="@address.Phone"
+                               data-street="@address.StreetAddress"
+                               data-province="@address.Province"
+                               data-district="@address.District"
+                               data-ward="@address.Ward"
+                               data-default="@(address.IsDefault ? "true" : "false")"
+                               @(Model.SelectedAddressId == address.AddressId ? "checked" : "") />
+
+                        <span>
+                            <strong>@address.ReceiverName</strong> · @address.Phone
+
+                            @if (address.IsDefault)
+                            {
+                                <em>Mặc định</em>
+                            }
+
+                            <small>@address.FullAddress</small>
+                        </span>
+                    </label>
+                }
+            </div>
+
+            <footer>
+                <a href="@Url.Action("Addresses", "Account", new { area = "Store" })">
+                    Quản lý sổ địa chỉ
+                </a>
+
+                <div>
+                    <button type="button"
+                            class="checkout-address-modal__cancel"
+                            data-address-modal-close>
+                        Hủy
+                    </button>
+                    <button type="button"
+                            class="checkout-address-modal__confirm"
+                            id="applyAddress">
+                        Xác nhận
+                    </button>
+                </div>
+            </footer>
+        </section>
+    </div>
+}
+
 @section scripts {
-    <script>(function () {
+    <script>
+        (function () {
+            var form = document.getElementById("checkoutForm");
+            var button = document.getElementById("placeOrderButton");
             var radios = document.querySelectorAll(".checkout-payment-radio");
             var bankInfo = document.getElementById("bankTransferInfo");
-            var form = document.getElementById("checkoutForm");
-            var submitButton = document.getElementById("placeOrderButton");
 
-            function updatePaymentInfo() {
-                var selected = document.querySelector(".checkout-payment-radio:checked");
-                bankInfo.hidden = !selected || selected.value !== "BANK_TRANSFER";
+            function updatePayment() {
+                var selected =
+                    document.querySelector(".checkout-payment-radio:checked");
+
+                if (bankInfo) {
+                    bankInfo.hidden =
+                        !selected || selected.value !== "BANK_TRANSFER";
+                }
             }
 
             radios.forEach(function (radio) {
-                radio.addEventListener("change", updatePaymentInfo);
+                radio.addEventListener("change", updatePayment);
             });
 
-            form.addEventListener("submit", function () {
-                if (!form.checkValidity()) return;
+            updatePayment();
 
-                submitButton.disabled = true;
-                submitButton.querySelector("span").textContent = "Đang xử lý...";
+            if (form) {
+                form.addEventListener("submit", function () {
+                    if (!form.checkValidity()) return;
+
+                    if (button) {
+                        button.disabled = true;
+                        button.querySelector("span").textContent =
+                            "Đang xử lý...";
+                    }
+                });
+            }
+
+            var modal = document.getElementById("checkoutAddressModal");
+
+            function closeModal() {
+                if (!modal) return;
+
+                modal.classList.remove("is-open");
+                modal.setAttribute("aria-hidden", "true");
+                document.body.classList.remove("checkout-modal-open");
+            }
+
+            document.querySelectorAll("[data-address-modal-open]")
+                .forEach(function (element) {
+                    element.addEventListener("click", function () {
+                        if (!modal) return;
+
+                        modal.classList.add("is-open");
+                        modal.setAttribute("aria-hidden", "false");
+                        document.body.classList.add("checkout-modal-open");
+                    });
+                });
+
+            document.querySelectorAll("[data-address-modal-close]")
+                .forEach(function (element) {
+                    element.addEventListener("click", closeModal);
+                });
+
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape") closeModal();
             });
 
-            updatePaymentInfo();
-        })();</script>
+            var applyButton = document.getElementById("applyAddress");
+
+            if (applyButton) {
+                applyButton.addEventListener("click", function () {
+                    var choice = document.querySelector(
+                        "input[name='checkoutAddressChoice']:checked");
+
+                    if (!choice) return;
+
+                    document.getElementById("SelectedAddressId").value =
+                        choice.value;
+                    document.getElementById("ReceiverName").value =
+                        choice.dataset.name || "";
+                    document.getElementById("ReceiverPhone").value =
+                        choice.dataset.phone || "";
+                    document.getElementById("StreetAddress").value =
+                        choice.dataset.street || "";
+                    document.getElementById("Province").value =
+                        choice.dataset.province || "";
+                    document.getElementById("District").value =
+                        choice.dataset.district || "";
+                    document.getElementById("Ward").value =
+                        choice.dataset.ward || "";
+
+                    document.getElementById("previewName").textContent =
+                        choice.dataset.name || "";
+                    document.getElementById("previewPhone").textContent =
+                        choice.dataset.phone || "";
+                    document.getElementById("previewAddress").textContent =
+                        [
+                            choice.dataset.street,
+                            choice.dataset.ward,
+                            choice.dataset.district,
+                            choice.dataset.province
+                        ].filter(Boolean).join(", ");
+
+                    var badge = document.getElementById("previewDefault");
+
+                    if (badge) {
+                        badge.style.display =
+                            choice.dataset.default === "true" ? "" : "none";
+                    }
+
+                    closeModal();
+                });
+            }
+        })();
+    </script>
 }

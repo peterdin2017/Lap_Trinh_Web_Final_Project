@@ -110,6 +110,15 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
                 });
             }
 
+            ComposeShippingAddress(model);
+
+            if ((model.ShippingAddress ?? "").Length > 500)
+            {
+                ModelState.AddModelError(
+                    "ShippingAddress",
+                    "Địa chỉ giao hàng không được vượt quá 500 ký tự.");
+            }
+
             if (!Regex.IsMatch(
                 model.ReceiverPhone ?? "",
                 @"^[0-9+\s().-]{9,20}$"))
@@ -173,7 +182,8 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
                                 StringComparison.OrdinalIgnoreCase))
                         {
                             throw new InvalidOperationException(
-                                "Một sản phẩm không còn được kinh doanh.");
+                                "Sản phẩm \"" + line.ProductName +
+                                "\" đã bị ẩn hoặc ngừng kinh doanh. Đơn hàng chưa được tạo; vui lòng quay lại giỏ hàng.");
                         }
 
                         int stock;
@@ -215,16 +225,17 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
 
                     var order = new Order
                     {
-                        OrderCode = CreateOrderCode(
-                            lines[0].ProductId,
-                            now),
+                        OrderCode = CreateOrderCode(lines[0].ProductId, now),
                         AccountId = accountId,
                         ShippingName = model.ReceiverName.Trim(),
                         ShippingPhone = model.ReceiverPhone.Trim(),
                         ShippingAddress = model.ShippingAddress.Trim(),
                         PaymentMethod = model.PaymentMethod,
+
+                        // Database hiện tại có PaymentStatus = "Pending".
                         PaymentStatus = "Pending",
                         OrderStatus = "Pending",
+
                         Subtotal = subtotal,
                         ShippingFee = shippingFee,
                         DiscountAmount = discount,
@@ -477,7 +488,10 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
                     StringComparison.OrdinalIgnoreCase))
             {
                 throw new InvalidOperationException(
-                    "Sản phẩm không còn được kinh doanh.");
+                    product == null
+                        ? "Sản phẩm không còn tồn tại. Vui lòng kiểm tra lại giỏ hàng."
+                        : "Sản phẩm \"" + product.ProductName +
+                          "\" đã bị ẩn hoặc ngừng kinh doanh. Vui lòng quay lại giỏ hàng.");
             }
 
             ProductVariant variant = null;
@@ -500,16 +514,12 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
                 ProductId = product.ProductId,
                 VariantId = variantId,
                 ProductName = product.ProductName,
-                VariantName = variant == null
-                    ? null
-                    : variant.VariantName,
+                VariantName = variant == null ? null : variant.VariantName,
                 ImageUrl = variant != null &&
                            !string.IsNullOrWhiteSpace(variant.ImageUrl)
                     ? variant.ImageUrl
                     : product.ImageUrl,
-                UnitPrice = variant == null
-                    ? product.Price
-                    : variant.Price,
+                UnitPrice = variant == null ? product.Price : variant.Price,
                 Quantity = quantity,
                 AvailableStock = variant == null
                     ? product.StockQuantity
@@ -523,20 +533,138 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
             CheckoutViewModel model,
             long accountId)
         {
-            var user = db.Users.FirstOrDefault(
-                x => x.AccountId == accountId);
+            model.SavedAddresses = LoadSavedAddresses(accountId);
 
-            if (user == null)
-                return;
+            CheckoutAddressViewModel selected = null;
 
-            if (string.IsNullOrWhiteSpace(model.ReceiverName))
-                model.ReceiverName = user.FullName;
+            if (model.SelectedAddressId.HasValue)
+            {
+                selected = model.SavedAddresses.FirstOrDefault(x =>
+                    x.AddressId == model.SelectedAddressId.Value);
+            }
 
-            if (string.IsNullOrWhiteSpace(model.ReceiverPhone))
-                model.ReceiverPhone = user.Phone;
+            if (selected == null)
+            {
+                selected = model.SavedAddresses.FirstOrDefault(x => x.IsDefault)
+                    ?? model.SavedAddresses.FirstOrDefault();
+            }
 
-            if (string.IsNullOrWhiteSpace(model.ShippingAddress))
-                model.ShippingAddress = user.Address;
+            if (selected != null)
+            {
+                model.SelectedAddressId = selected.AddressId;
+
+                if (string.IsNullOrWhiteSpace(model.ReceiverName))
+                    model.ReceiverName = selected.ReceiverName;
+
+                if (string.IsNullOrWhiteSpace(model.ReceiverPhone))
+                    model.ReceiverPhone = selected.Phone;
+
+                if (string.IsNullOrWhiteSpace(model.StreetAddress))
+                    model.StreetAddress = selected.StreetAddress;
+
+                if (string.IsNullOrWhiteSpace(model.Province))
+                    model.Province = selected.Province;
+
+                if (string.IsNullOrWhiteSpace(model.District))
+                    model.District = selected.District;
+
+                if (string.IsNullOrWhiteSpace(model.Ward))
+                    model.Ward = selected.Ward;
+            }
+            else
+            {
+                var user = db.Users.FirstOrDefault(
+                    x => x.AccountId == accountId);
+
+                if (user != null)
+                {
+                    if (string.IsNullOrWhiteSpace(model.ReceiverName))
+                        model.ReceiverName = user.FullName;
+
+                    if (string.IsNullOrWhiteSpace(model.ReceiverPhone))
+                        model.ReceiverPhone = user.Phone;
+
+                    if (string.IsNullOrWhiteSpace(model.StreetAddress))
+                        model.StreetAddress = user.Address;
+                }
+            }
+
+            ComposeShippingAddress(model);
+        }
+
+        private List<CheckoutAddressViewModel> LoadSavedAddresses(
+            long accountId)
+        {
+            var result = new List<CheckoutAddressViewModel>();
+            var connection = db.Database.Connection;
+            bool closeAfter = connection.State != ConnectionState.Open;
+
+            if (closeAfter)
+                connection.Open();
+
+            try
+            {
+                using (var command = connection.CreateCommand())
+                {
+                    command.CommandText = @"
+                        SELECT AddressId, RecipientName, Phone,
+                               StreetAddress, Province, District, Ward, IsDefault
+                        FROM dbo.UserAddresses
+                        WHERE AccountId = @AccountId
+                        ORDER BY IsDefault DESC, CreatedAt DESC, AddressId DESC";
+
+                    var parameter = command.CreateParameter();
+                    parameter.ParameterName = "@AccountId";
+                    parameter.DbType = DbType.Int64;
+                    parameter.Value = accountId;
+                    command.Parameters.Add(parameter);
+
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            result.Add(new CheckoutAddressViewModel
+                            {
+                                AddressId = Convert.ToInt64(reader["AddressId"]),
+                                ReceiverName = Convert.ToString(reader["RecipientName"]),
+                                Phone = Convert.ToString(reader["Phone"]),
+                                StreetAddress = Convert.ToString(reader["StreetAddress"]),
+                                Province = Convert.ToString(reader["Province"]),
+                                District = Convert.ToString(reader["District"]),
+                                Ward = Convert.ToString(reader["Ward"]),
+                                IsDefault = Convert.ToBoolean(reader["IsDefault"])
+                            });
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                if (closeAfter)
+                    connection.Close();
+            }
+
+            return result;
+        }
+
+        private static void ComposeShippingAddress(
+            CheckoutViewModel model)
+        {
+            var parts = new List<string>();
+
+            if (!string.IsNullOrWhiteSpace(model.StreetAddress))
+                parts.Add(model.StreetAddress.Trim());
+
+            if (!string.IsNullOrWhiteSpace(model.Ward))
+                parts.Add(model.Ward.Trim());
+
+            if (!string.IsNullOrWhiteSpace(model.District))
+                parts.Add(model.District.Trim());
+
+            if (!string.IsNullOrWhiteSpace(model.Province))
+                parts.Add(model.Province.Trim());
+
+            model.ShippingAddress = string.Join(", ", parts);
         }
 
         private void CalculateTotals(CheckoutViewModel model)

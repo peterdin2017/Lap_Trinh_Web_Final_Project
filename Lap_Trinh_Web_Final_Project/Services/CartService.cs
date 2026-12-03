@@ -237,22 +237,15 @@ namespace Lap_Trinh_Web_Final_Project.Services
 
                 foreach (CartItem item in cartItems)
                 {
-                    var product = productService.LayThongTinThemGio(
+                    var product = productService.LayThongTinGioHang(
                         item.ProductId,
                         item.VariantId);
 
-                    if (product == null || product.StockQuantity <= 0)
+                    if (product == null || item.Quantity <= 0)
                     {
                         db.CartItems.Remove(item);
                         changed = true;
                         continue;
-                    }
-
-                    if (item.Quantity > product.StockQuantity)
-                    {
-                        item.Quantity = product.StockQuantity;
-                        item.UpdatedAt = DateTime.Now;
-                        changed = true;
                     }
 
                     result.Add(new StoreCartLineViewModel
@@ -264,7 +257,14 @@ namespace Lap_Trinh_Web_Final_Project.Services
                         ImageUrl = product.ImageUrl,
                         UnitPrice = product.Price,
                         Quantity = item.Quantity,
-                        AvailableStock = product.StockQuantity
+                        AvailableStock = product.StockQuantity,
+                        IsUnavailable = !product.IsActive ||
+                                        product.StockQuantity <= 0,
+                        UnavailableMessage = !product.IsActive
+                            ? "Sản phẩm đã ngừng kinh doanh"
+                            : product.StockQuantity <= 0
+                                ? "Sản phẩm đã hết hàng"
+                                : null
                     });
                 }
 
@@ -398,9 +398,10 @@ namespace Lap_Trinh_Web_Final_Project.Services
                             guestItem.ProductId,
                             guestItem.VariantId);
 
-                    if (ValidateProduct(
-                        availability,
-                        guestItem.VariantId) != null)
+                    if (availability == null ||
+                        !availability.VariantIsValid ||
+                        (availability.HasVariants &&
+                         !guestItem.VariantId.HasValue))
                     {
                         continue;
                     }
@@ -414,9 +415,17 @@ namespace Lap_Trinh_Web_Final_Project.Services
                         ? 0
                         : existing.Quantity;
 
+                    int quantityLimit = 99;
+                    if (availability.IsActive && availability.Stock > 0)
+                    {
+                        quantityLimit = Math.Min(
+                            quantityLimit,
+                            availability.Stock);
+                    }
+
                     int mergedQuantity = Math.Min(
                         currentQuantity + guestItem.Quantity,
-                        availability.Stock);
+                        quantityLimit);
 
                     if (mergedQuantity <= 0)
                         continue;

@@ -1,0 +1,367 @@
+﻿@using System
+@using System.Globalization
+@using Lap_Trinh_Web_Final_Project.Areas.Admin.ViewModels
+@model AdminOrdersViewModel
+
+@{
+    ViewBag.Title = "Quản lý đơn hàng";
+    ViewBag.PageTitle = "Quản lý đơn hàng";
+    ViewBag.PageSubtitle = "Theo dõi và xử lý đơn hàng của cửa hàng";
+    ViewBag.ActiveMenu = "orders";
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+    var statusTabs = new[]
+    {
+        new { Key = "All", Label = "Tất cả" },
+        new { Key = "Pending", Label = "Chờ xác nhận" },
+        new { Key = "Confirmed", Label = "Đang xử lý" },
+        new { Key = "Shipping", Label = "Đang giao hàng" },
+        new { Key = "Completed", Label = "Đã hoàn thành" },
+        new { Key = "Cancelled", Label = "Đã hủy" }
+    };
+}
+
+@section styles {
+    <link rel="stylesheet" href="@Url.Content("~/Content/admin/orders.css")?v=2" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/shared/cancel-order.css")?v=1" />
+}
+
+<div class="orders-page">
+    <section class="orders-tabs" aria-label="Lọc theo trạng thái đơn hàng">
+        @foreach (var tab in statusTabs)
+        {
+            <a class="orders-tab @(Model.Status == tab.Key ? "is-active" : "")"
+               href="@Url.Action("Index", new { status = tab.Key, q = Model.Search, fromDate = Model.FromDate.HasValue ? Model.FromDate.Value.ToString("yyyy-MM-dd") : null, toDate = Model.ToDate.HasValue ? Model.ToDate.Value.ToString("yyyy-MM-dd") : null })"
+               aria-current="@(Model.Status == tab.Key ? "page" : null)">
+                <span>@tab.Label</span>
+                <span class="orders-tab__count" data-status-count="@tab.Key">
+                    @Model.StatusCounts[tab.Key]
+                </span>
+            </a>
+        }
+    </section>
+
+    <form class="orders-filter" method="get" action="@Url.Action("Index")">
+        <input type="hidden" name="status" value="@Model.Status" />
+
+        <label class="orders-filter__search">
+            <span class="visually-hidden">Tìm đơn hàng</span>
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input type="search" name="q" value="@Model.Search"
+                   placeholder="Mã đơn, tên hoặc số điện thoại khách" />
+        </label>
+
+        <label class="orders-filter__date">
+            <span>Từ ngày</span>
+            <input type="date" name="fromDate"
+                   value="@(Model.FromDate.HasValue ? Model.FromDate.Value.ToString("yyyy-MM-dd") : "")" />
+        </label>
+
+        <label class="orders-filter__date">
+            <span>Đến ngày</span>
+            <input type="date" name="toDate"
+                   value="@(Model.ToDate.HasValue ? Model.ToDate.Value.ToString("yyyy-MM-dd") : "")" />
+        </label>
+
+        <button class="orders-button orders-button--primary" type="submit">
+            <i class="bi bi-funnel" aria-hidden="true"></i> Lọc
+        </button>
+        <a class="orders-button orders-button--outline"
+           href="@Url.Action("Index", new { status = Model.Status })">Xóa lọc</a>
+    </form>
+
+    <div class="orders-results-line">
+        <span>@Model.TotalCount đơn hàng</span>
+        @if (Model.TotalCount > 0)
+        {
+            <span>Trang @Model.Page / @Model.TotalPages</span>
+        }
+    </div>
+
+    @if (Model.Orders == null || Model.Orders.Count == 0)
+    {
+        <section class="orders-empty">
+            <span class="orders-empty__icon"><i class="bi bi-inbox"></i></span>
+            <h2>Chưa có đơn hàng phù hợp</h2>
+            <p>Thử thay đổi trạng thái, từ khóa hoặc khoảng ngày lọc.</p>
+        </section>
+    }
+    else
+    {
+        <div class="orders-list">
+            @foreach (var order in Model.Orders)
+            {
+                <article class="order-card" id="order-@order.OrderId">
+                    <header class="order-card__header">
+                        <div class="order-card__identity">
+                            <div class="order-card__code-row">
+                                <span class="order-card__code">@order.OrderCode</span>
+                                <span class="order-card__date">@order.CreatedAt.ToString("dd/MM/yyyy HH:mm", vi)</span>
+                            </div>
+                            <div class="order-card__customer">
+                                <strong>@order.ReceiverName</strong>
+                                <span>@order.ReceiverPhone</span>
+                            </div>
+                        </div>
+
+                        <div class="order-card__badges">
+                            <span class="order-payment-badge">
+                                @order.PaymentMethodText · @order.PaymentStatusText
+                            </span>
+                            <span class="order-status-badge order-status-badge--@order.OrderStatusCss"
+                                  data-order-status>@order.OrderStatusText</span>
+                            </div>
+                        </header>
+
+                        <div class="order-card__items">
+                            @foreach (var item in order.Items)
+                            {
+                                <div class="order-item">
+                                    <img class="order-item__image"
+                                         src="@ResolveOrderImage(item.ImageUrl)"
+                                         alt="@item.ProductName"
+                                         onerror="this.onerror=null;this.style.visibility='hidden';" />
+                                    <div class="order-item__info">
+                                        <strong>@item.ProductName</strong>
+                                        @if (!string.IsNullOrWhiteSpace(item.VariantName))
+                                        {
+                                            <span class="order-item__variant">@item.VariantName</span>
+                                        }
+                                        <span class="order-item__unit">
+                                            @item.Quantity × @item.UnitPrice.ToString("N0", vi) ₫
+                                        </span>
+                                    </div>
+                                    <strong class="order-item__total">
+                                        @item.LineTotal.ToString("N0", vi) ₫
+                                    </strong>
+                                </div>
+                            }
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(order.Note))
+                        {
+                            <div class="order-note">
+                                <i class="bi bi-chat-left-text" aria-hidden="true"></i>
+                                <span><strong>Ghi chú:</strong> @order.Note</span>
+                            </div>
+                        }
+
+                        @if (order.OrderStatus == "Cancelled" && !string.IsNullOrWhiteSpace(order.CancelReason))
+                        {
+                            string cancelledBy = order.CancelledBy == "Customer" ? "Khách hàng" : "Quản trị viên";
+                            <div class="cancelled-order-notice">
+                                <strong>Đơn hàng đã bị hủy bởi @cancelledBy</strong>
+                                @if (order.CancelledAt.HasValue)
+                                {
+                                    <span> vào lúc @order.CancelledAt.Value.ToString("dd/MM/yyyy HH:mm", vi)</span>
+                                }
+                                <span> — Lý do: @order.CancelReason</span>
+                            </div>
+                        }
+
+                        <footer class="order-card__footer">
+                            <div class="order-card__address">
+                                <span class="order-card__footer-label">Địa chỉ giao hàng</span>
+                                <p>@order.ShippingAddress</p>
+                            </div>
+
+                            <div class="order-card__actions">
+                                <div class="order-card__amount">
+                                    <span>Tổng thanh toán</span>
+                                    <strong>@order.TotalAmount.ToString("N0", vi) ₫</strong>
+                                </div>
+
+                                <div class="order-card__buttons">
+                                    <button type="button" class="orders-button orders-button--outline"
+                                            data-bs-toggle="modal" data-bs-target="#order-detail-@order.OrderId">
+                                        <i class="bi bi-eye" aria-hidden="true"></i> Xem chi tiết
+                                    </button>
+
+                                    @if (order.OrderStatus == "Pending" || order.OrderStatus == "Confirmed" || order.OrderStatus == "Shipping")
+                                    {
+                                        string nextStatus = order.OrderStatus == "Pending"
+                                            ? "Confirmed"
+                                            : order.OrderStatus == "Confirmed" ? "Shipping" : "Completed";
+                                        string nextLabel = order.OrderStatus == "Pending"
+                                            ? "Xác nhận đơn"
+                                            : order.OrderStatus == "Confirmed" ? "Giao vận chuyển" : "Hoàn tất đơn";
+                                        string nextClass = order.OrderStatus == "Shipping" ? "orders-button--success" : "orders-button--primary";
+
+                                        using (Html.BeginForm("UpdateStatus", "Orders", new
+                                        {
+                                            area = "Admin"
+                                        }, FormMethod.Post,
+                                            new
+                                            {
+                                                @class = "order-status-form js-order-status-form"
+                                            }))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            @Html.Hidden("orderId", order.OrderId)
+                                            @Html.Hidden("newStatus", nextStatus)
+                                            @Html.Hidden("expectedStatus", order.OrderStatus)
+                                            @Html.Hidden("currentStatus", Model.Status)
+                                            @Html.Hidden("q", Model.Search)
+                                            @Html.Hidden("fromDate", Model.FromDate.HasValue ? Model.FromDate.Value.ToString("yyyy-MM-dd") : "")
+                                            @Html.Hidden("toDate", Model.ToDate.HasValue ? Model.ToDate.Value.ToString("yyyy-MM-dd") : "")
+                                            @Html.Hidden("page", Model.Page)
+                                            <button class="orders-button @nextClass" type="submit">@nextLabel</button>
+                                        }
+
+                                        if (order.OrderStatus == "Pending" || order.OrderStatus == "Confirmed")
+                                        {
+                                            <button type="button" class="orders-button orders-button--danger"
+                                                    data-open-cancel-order
+                                                    data-order-id="@order.OrderId"
+                                                    data-order-status="@order.OrderStatus"
+                                                    data-order-code="@order.OrderCode">
+                                                Hủy đơn
+                                            </button>
+                                        }
+                                    }
+                                </div>
+                            </div>
+                        </footer>
+                    </article>
+
+                    <div class="modal fade" id="order-detail-@order.OrderId" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+                            <div class="modal-content order-detail-modal">
+                                <div class="modal-header">
+                                    <div>
+                                        <h2 class="modal-title">Chi tiết đơn hàng</h2>
+                                        <span class="order-card__code">@order.OrderCode</span>
+                                    </div>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="order-detail-grid">
+                                        <div><span>Khách hàng</span><strong>@order.ReceiverName</strong></div>
+                                        <div><span>Số điện thoại</span><strong>@order.ReceiverPhone</strong></div>
+                                        <div><span>Ngày đặt</span><strong>@order.CreatedAt.ToString("dd/MM/yyyy HH:mm", vi)</strong></div>
+                                        <div><span>Thanh toán</span><strong>@order.PaymentMethodText · @order.PaymentStatusText</strong></div>
+                                        <div class="order-detail-grid__address"><span>Địa chỉ giao hàng</span><strong>@order.ShippingAddress</strong></div>
+                                        @if (!string.IsNullOrWhiteSpace(order.Note))
+                                        {
+                                            <div class="order-detail-grid__address"><span>Ghi chú</span><strong>@order.Note</strong></div>
+                                        }
+                                    </div>
+                                    <hr />
+                                    @foreach (var item in order.Items)
+                                    {
+                                        <div class="order-item">
+                                            <img class="order-item__image" src="@ResolveOrderImage(item.ImageUrl)" alt="@item.ProductName" />
+                                            <div class="order-item__info">
+                                                <strong>@item.ProductName</strong>
+                                                @if (!string.IsNullOrWhiteSpace(item.VariantName))
+                                                {<span class="order-item__variant">@item.VariantName</span>}
+                                                <span class="order-item__unit">@item.Quantity × @item.UnitPrice.ToString("N0", vi) ₫</span>
+                                            </div>
+                                            <strong class="order-item__total">@item.LineTotal.ToString("N0", vi) ₫</strong>
+                                        </div>
+                                    }
+                                    <div class="order-detail-total"><span>Tổng thanh toán</span><strong>@order.TotalAmount.ToString("N0", vi) ₫</strong></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+        </div>
+
+        if (Model.TotalPages > 1)
+        {
+            <nav class="orders-pagination" aria-label="Phân trang đơn hàng">
+                @if (Model.Page > 1)
+                {
+                    <a href="@Url.Action("Index", new { status = Model.Status, q = Model.Search, fromDate = Model.FromDate.HasValue ? Model.FromDate.Value.ToString("yyyy-MM-dd") : null, toDate = Model.ToDate.HasValue ? Model.ToDate.Value.ToString("yyyy-MM-dd") : null, page = Model.Page - 1 })">‹ Trước</a>
+                }
+                <span>Trang @Model.Page / @Model.TotalPages</span>
+                @if (Model.Page < Model.TotalPages)
+                {
+                    <a href="@Url.Action("Index", new { status = Model.Status, q = Model.Search, fromDate = Model.FromDate.HasValue ? Model.FromDate.Value.ToString("yyyy-MM-dd") : null, toDate = Model.ToDate.HasValue ? Model.ToDate.Value.ToString("yyyy-MM-dd") : null, page = Model.Page + 1 })">Tiếp ›</a>
+                }
+            </nav>
+        }
+    }
+</div>
+
+<div class="orders-toast" id="ordersToast" role="status" aria-live="polite"></div>
+@Html.Partial(
+    "~/Areas/Store/Views/Shared/_CancelOrderModal.cshtml",
+    new Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels.Account.CancelOrderModalViewModel
+    {
+        IsAdmin = true,
+        PostUrl = Url.Action("CancelOrder", "Orders", new { area = "Admin" })
+    })
+
+@section scripts {
+    <script src="@Url.Content("~/Scripts/shared/cancel-order.js")?v=1"></script>
+    <script>
+        (function () {
+            var forms = document.querySelectorAll(".js-order-status-form");
+            var toast = document.getElementById("ordersToast");
+
+            function showToast(message, isError) {
+                if (!toast) return;
+                toast.textContent = message;
+                toast.className = "orders-toast is-visible" + (isError ? " is-error" : "");
+            }
+
+            forms.forEach(function (form) {
+                form.addEventListener("submit", function (event) {
+                    event.preventDefault();
+                    var submit = form.querySelector("button[type='submit']");
+                    if (submit && submit.dataset.busy === "true") return;
+                    if (submit) {
+                        submit.dataset.busy = "true";
+                        submit.disabled = true;
+                    }
+
+                    fetch(form.action, {
+                        method: "POST",
+                        body: new FormData(form),
+                        headers: { "X-Requested-With": "XMLHttpRequest" },
+                        credentials: "same-origin"
+                    }).then(function (response) {
+                        return response.json().then(function (data) {
+                            if (!response.ok || !data.success) throw new Error(data.message || "Không thể cập nhật đơn hàng.");
+                            return data;
+                        });
+                    }).then(function (data) {
+                        Object.keys(data.counts || {}).forEach(function (key) {
+                            document.querySelectorAll('[data-status-count="' + key + '"]').forEach(function (node) {
+                                node.textContent = data.counts[key];
+                            });
+                        });
+                        var pendingBadge = document.querySelector("[data-pending-orders]");
+                        if (pendingBadge && data.counts) pendingBadge.textContent = data.counts.Pending || 0;
+                        showToast(data.message, false);
+                        window.setTimeout(function () { window.location.reload(); }, 700);
+                    }).catch(function (error) {
+                        showToast(error.message, true);
+                        if (submit) {
+                            submit.disabled = false;
+                            submit.dataset.busy = "false";
+                        }
+                    });
+                });
+            });
+        })();
+    </script>
+}
+
+@functions {
+    private string ResolveOrderImage(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return Url.Content("~/Content/images/no-image.png");
+
+        value = value.Trim();
+        if (value.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+            value.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            return value;
+
+        return value.StartsWith("~/", StringComparison.Ordinal)
+            ? Url.Content(value)
+            : Url.Content("~/" + value.TrimStart('/', '\\'));
+    }
+}

@@ -1,0 +1,178 @@
+﻿@using System
+@using System.Globalization
+@using Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels.Account
+@model AccountOrderViewModel
+
+@{
+    Layout = "~/Areas/Store/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Chi tiết đơn hàng";
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+    string status = Model.OrderStatus ?? "";
+    int currentStep = string.Equals(status, "Pending", StringComparison.OrdinalIgnoreCase) ? 1
+        : string.Equals(status, "Confirmed", StringComparison.OrdinalIgnoreCase) ? 2
+        : string.Equals(status, "Shipping", StringComparison.OrdinalIgnoreCase) ? 3
+        : string.Equals(status, "Completed", StringComparison.OrdinalIgnoreCase) ? 4 : 0;
+    string statusText = currentStep == 1 ? "Chờ xác nhận" : currentStep == 2 ? "Đã xác nhận"
+        : currentStep == 3 ? "Đang giao hàng" : currentStep == 4 ? "Hoàn thành" : "Đã hủy";
+    string statusCss = currentStep == 1 ? "pending" : currentStep == 2 || currentStep == 3 ? "shipping"
+        : currentStep == 4 ? "completed" : "cancelled";
+}
+
+@section styles {
+    <link rel="stylesheet" href="@Url.Content("~/Content/store/account/addresses.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/store/account/orders.css")?v=3" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/store/account/account-forms.css")?v=1" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/shared/cancel-order.css")?v=2" />
+}
+
+<main class="address-page account-orders-page">
+    <div class="account-layout">
+        @Html.Partial("~/Areas/Store/Views/Account/_AccountSidebar.cshtml", "Orders")
+
+        <section class="account-panel account-order-detail">
+            <a class="account-detail-back" href="@Url.Action("Orders", "Account", new { area = "Store" })">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Quay lại danh sách đơn hàng
+            </a>
+
+            <header class="account-panel__header account-detail-header">
+                <div>
+                    <span class="account-detail-eyebrow">CHI TIẾT ĐƠN HÀNG</span>
+                    <h1>@Model.OrderCode</h1>
+                    <p>Ngày đặt @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm", vi)</p>
+                </div>
+                <span class="account-order-status account-order-status--@statusCss">@statusText</span>
+            </header>
+
+            @if (currentStep == 0)
+            {
+                string cancelledBy = string.Equals(Model.CancelledBy, "Customer", StringComparison.OrdinalIgnoreCase) ? "Khách hàng" : "Quản trị viên";
+                <div class="account-cancelled-detail" role="status">
+                    <strong>Đơn hàng đã bị hủy bởi @cancelledBy</strong>
+                    @if (Model.CancelledAt.HasValue)
+                    {
+                        <span> lúc @Model.CancelledAt.Value.ToString("dd/MM/yyyy HH:mm", vi)</span>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model.CancelReason))
+                    {
+                        <p>Lý do hủy: @Model.CancelReason</p>
+                    }
+                </div>
+            }
+            else
+            {
+                <ol class="account-order-timeline" aria-label="Tiến trình đơn hàng">
+                    <li class="@(currentStep >= 1 ? "is-done" : "")"><span>1</span><b>Đặt hàng thành công</b></li>
+                    <li class="@(currentStep >= 2 ? "is-done" : "")"><span>2</span><b>Đã xác nhận</b></li>
+                    <li class="@(currentStep >= 3 ? "is-done" : "")"><span>3</span><b>Đang giao hàng</b></li>
+                    <li class="@(currentStep >= 4 ? "is-done" : "")"><span>4</span><b>Hoàn thành</b></li>
+                </ol>
+            }
+
+            <div class="account-detail-info-grid">
+                <section class="account-detail-info-card">
+                    <h2><i class="bi bi-geo-alt" aria-hidden="true"></i> Thông tin nhận hàng</h2>
+                    <dl>
+                        <dt>Người nhận</dt>
+                        <dd>@Model.ReceiverName</dd>
+                        <dt>Số điện thoại</dt>
+                        <dd>@Model.ReceiverPhone</dd>
+                        <dt>Địa chỉ giao hàng</dt>
+                        <dd>@Model.ShippingAddress</dd>
+                        @if (!string.IsNullOrWhiteSpace(Model.Note))
+                        {
+                            <dt>Ghi chú</dt>
+                            <dd>@Model.Note</dd>
+                        }
+                    </dl>
+                </section>
+                <section class="account-detail-info-card">
+                    <h2><i class="bi bi-credit-card" aria-hidden="true"></i> Thông tin thanh toán</h2>
+                    <dl>
+                        <dt>Phương thức</dt>
+                        <dd>@(Model.PaymentMethod == "BANK_TRANSFER" ? "Chuyển khoản ngân hàng" : "Thanh toán khi nhận hàng (COD)")</dd>
+                        <dt>Trạng thái</dt>
+                        <dd>@(Model.PaymentStatus == "Paid" ? "Đã thanh toán" : "Chưa thanh toán")</dd>
+                    </dl>
+                </section>
+            </div>
+
+            <section class="account-detail-products">
+                <h2>Sản phẩm đã đặt</h2>
+                @foreach (var item in Model.Items)
+                {
+                    <div class="account-order-line">
+                        <img src="@ResolveOrderImage(item.ImageUrl)" alt="@item.ProductName" onerror="this.onerror=null;this.style.visibility='hidden';" />
+                        <div class="account-order-line__info">
+                            <strong>@item.ProductName</strong>
+                            @if (!string.IsNullOrWhiteSpace(item.VariantName))
+                            {
+                                <span>@item.VariantName</span>
+                            }
+                            <small>Số lượng: @item.Quantity</small>
+                        </div>
+                        <div class="account-order-line__prices">
+                            <small>Đơn giá: @item.UnitPrice.ToString("N0", vi) ₫</small>
+                            <b>@item.LineTotal.ToString("N0", vi) ₫</b>
+                        </div>
+                    </div>
+                }
+            </section>
+
+            <section class="account-detail-total">
+                <div><span>Tạm tính</span><b>@Model.Subtotal.ToString("N0", vi) ₫</b></div>
+                @if (Model.DiscountAmount > 0)
+                {
+                    <div><span>Giảm giá</span><b>−@Model.DiscountAmount.ToString("N0", vi) ₫</b></div>
+                }
+                <div><span>Phí vận chuyển</span><b>@(Model.ShippingFee == 0 ? "Miễn phí" : Model.ShippingFee.ToString("N0", vi) + " ₫")</b></div>
+                <div class="account-detail-total__grand"><strong>Tổng thanh toán</strong><strong>@Model.TotalAmount.ToString("N0", vi) ₫</strong></div>
+                <div class="account-order-card__actions account-detail-actions">
+                    @if (string.Equals(status, "Pending", StringComparison.OrdinalIgnoreCase))
+                    {
+                        <button type="button" class="account-order-button account-order-button--danger"
+                                data-open-cancel-order data-order-id="@Model.OrderId"
+                                data-order-status="Pending" data-order-code="@Model.OrderCode">
+                            Hủy đơn hàng
+                        </button>
+                    }
+                    @if (string.Equals(status, "Completed", StringComparison.OrdinalIgnoreCase) ||
+                         string.Equals(status, "Cancelled", StringComparison.OrdinalIgnoreCase))
+                    {
+                        using (Html.BeginForm("Reorder", "Account", new
+                        {
+                            area = "Store"
+                        }, FormMethod.Post, new
+                        {
+                            @class = "account-order-inline-form"
+                        }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="orderId" value="@Model.OrderId" />
+                            <button type="submit" class="account-order-button account-order-button--primary">Mua lại</button>
+                        }
+                    }
+                </div>
+            </section>
+        </section>
+    </div>
+</main>
+
+@Html.Partial("~/Areas/Store/Views/Shared/_CancelOrderModal.cshtml", new CancelOrderModalViewModel
+{
+    IsAdmin = false,
+    PostUrl = Url.RouteUrl("Store_AccountCancelOrder")
+})
+
+@section scripts {
+    <script src="@Url.Content("~/Scripts/shared/cancel-order.js")?v=2"></script>
+}
+
+@functions {
+    private string ResolveOrderImage(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return Url.Content("~/Content/images/no-image.png");
+        value = value.Trim();
+        if (value.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || value.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) return value;
+        return value.StartsWith("~/", StringComparison.Ordinal) ? Url.Content(value) : Url.Content("~/" + value.TrimStart('/', '\\'));
+    }
+}

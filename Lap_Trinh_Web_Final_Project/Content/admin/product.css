@@ -661,11 +661,36 @@
     background: #fff;
 }
 
-    .pf-edit-btn:hover {
-        color: #087df1;
-        border-color: #B2DDFF;
-        background: #F5FAFF;
+.pf-toggle-btn {
+    width: auto;
+    min-width: 58px;
+    color: #475467;
+    background: #fff;
+}
+
+.pf-hide-btn:hover {
+    color: #b54708;
+    border-color: #fedf89;
+    background: #fffaeb;
+}
+
+.pf-show-btn {
+    color: #087df1;
+    border-color: #d1e9ff;
+    background: #f5faff;
+}
+
+    .pf-show-btn:hover {
+        color: #075fb7;
+        border-color: #84caff;
+        background: #eff8ff;
     }
+
+.pf-edit-btn:hover {
+    color: #087df1;
+    border-color: #B2DDFF;
+    background: #F5FAFF;
+}
 
 .pf-quick-btn {
     color: #087df1;
@@ -866,4 +891,180 @@
     .pf-pagination {
         width: 100%;
     }
+}
+
+/* Dark-mode overrides for product list and create/edit forms. */
+:root[data-theme="dark"] .pf-card,
+:root[data-theme="dark"] .pf-action-card,
+:root[data-theme="dark"] .pf-list-card {
+    color: var(--admin-text-primary) !important;
+    background-color: var(--admin-bg-surface) !important;
+    border-color: var(--admin-border) !important;
+    box-shadow: var(--admin-shadow) !important;
+}
+
+:root[data-theme="dark"] .pf-toolbar,
+:root[data-theme="dark"] .pf-list-foot,
+:root[data-theme="dark"] .pf-variant-row,
+:root[data-theme="dark"] .pf-edit-variant-row,
+:root[data-theme="dark"] .pf-thumb,
+:root[data-theme="dark"] .pf-main-preview,
+:root[data-theme="dark"] .pf-image-upload,
+:root[data-theme="dark"] .pf-upload,
+:root[data-theme="dark"] .pf-empty-state {
+    color: var(--admin-text-secondary) !important;
+    background-color: var(--admin-bg-subtle) !important;
+    border-color: var(--admin-border) !important;
+}
+
+:root[data-theme="dark"] .pf-tabs {
+    background-color: var(--admin-bg-subtle) !important;
+    border-color: var(--admin-border) !important;
+}
+
+    :root[data-theme="dark"] .pf-tabs button {
+        color: var(--admin-text-secondary) !important;
+    }
+
+        :root[data-theme="dark"] .pf-tabs button.active,
+        :root[data-theme="dark"] .pf-tabs button.active .pf-count,
+        :root[data-theme="dark"] .pf-tabs .pf-count {
+            color: #38BDF8 !important;
+            background-color: var(--admin-primary-soft) !important;
+        }
+
+:root[data-theme="dark"] .pf-table thead th {
+    color: var(--admin-text-secondary) !important;
+    background-color: var(--admin-bg-subtle) !important;
+    border-color: var(--admin-border) !important;
+}
+
+:root[data-theme="dark"] .pf-table tbody td {
+    color: var(--admin-text-secondary) !important;
+    background-color: var(--admin-bg-surface) !important;
+    border-color: var(--admin-border) !important;
+}
+
+:root[data-theme="dark"] .pf-table tbody tr:hover td {
+    background-color: var(--admin-bg-hover) !important;
+}
+
+:root[data-theme="dark"] .pf-name,
+:root[data-theme="dark"] .pf-table .pf-col-price,
+:root[data-theme="dark"] .pf-table .pf-col-stock,
+:root[data-theme="dark"] .pf-category-name,
+:root[data-theme="dark"] .pf-card .ad-card-title,
+:root[data-theme="dark"] .pf-action-card .ad-card-title,
+:root[data-theme="dark"] .pf-empty-state h3 {
+    color: var(--admin-text-primary) !important;
+}
+
+:root[data-theme="dark"] .pf-meta,
+:root[data-theme="dark"] .pf-meta span,
+:root[data-theme="dark"] .pf-card-caption,
+:root[data-theme="dark"] .pf-card-kicker,
+:root[data-theme="dark"] .pf-required-note,
+:root[data-theme="dark"] .pf-hint-text,
+:root[data-theme="dark"] .pf-vlabel,
+:root[data-theme="dark"] .pf-thumb-order,
+:root[data-theme="dark"] .pf-empty-state p,
+:root[data-theme="dark"] .pf-pagination {
+    color: var(--admin-text-secondary) !important;
+}
+
+:root[data-theme="dark"] .pf-search .form-control,
+:root[data-theme="dark"] .pf-category-filter,
+:root[data-theme="dark"] .pf-status-select,
+:root[data-theme="dark"] .pf-card .form-control,
+:root[data-theme="dark"] .pf-card .form-select,
+:root[data-theme="dark"] .pf-variant-row .form-control,
+:root[data-theme="dark"] .pf-edit-variant-row .form-control {
+    color: var(--admin-text-primary) !important;
+    background-color: var(--admin-input-bg) !important;
+    border-color: var(--admin-border-strong) !important;
+}
+
+    :root[data-theme="dark"] .pf-search .form-control::placeholder,
+    :root[data-theme="dark"] .pf-card input::placeholder,
+    :root[data-theme="dark"] .pf-card textarea::placeholder {
+        color: #64748B !important;
+    }
+
+    :root[data-theme="dark"] .pf-card .form-control:focus,
+    :root[data-theme="dark"] .pf-card .form-select:focus,
+    :root[data-theme="dark"] .pf-search .form-control:focus,
+    :root[data-theme="dark"] .pf-category-filter:focus,
+    :root[data-theme="dark"] .pf-variant-row .form-control:focus,
+    :root[data-theme="dark"] .pf-edit-variant-row .form-control:focus {
+        border-color: var(--admin-primary) !important;
+        box-shadow: 0 0 0 3px rgba(26, 148, 255, .2) !important;
+    }
+
+:root[data-theme="dark"] .pf-action-btn,
+:root[data-theme="dark"] .pf-edit-btn,
+:root[data-theme="dark"] .pf-toggle-btn,
+:root[data-theme="dark"] .pf-show-btn,
+:root[data-theme="dark"] .pf-hide-btn,
+:root[data-theme="dark"] .pf-quick-btn,
+:root[data-theme="dark"] .pf-delete-btn,
+:root[data-theme="dark"] .pf-vdelete,
+:root[data-theme="dark"] .pf-edit-variant-delete,
+:root[data-theme="dark"] .pf-pagination button {
+    color: var(--admin-text-primary) !important;
+    background-color: var(--admin-bg-subtle) !important;
+    border-color: var(--admin-border-strong) !important;
+}
+
+:root[data-theme="dark"] .pf-edit-btn {
+    color: #38BDF8 !important;
+}
+
+:root[data-theme="dark"] .pf-hide-btn,
+:root[data-theme="dark"] .pf-status.is-draft {
+    color: #FCD34D !important;
+}
+
+:root[data-theme="dark"] .pf-status.is-draft {
+    background-color: rgba(245, 158, 11, .16) !important;
+}
+
+:root[data-theme="dark"] .pf-show-btn,
+:root[data-theme="dark"] .pf-status.is-active {
+    color: #86EFAC !important;
+}
+
+:root[data-theme="dark"] .pf-status.is-active {
+    background-color: rgba(34, 197, 94, .16) !important;
+}
+
+:root[data-theme="dark"] .pf-status.is-hidden {
+    color: #CBD5E1 !important;
+    background-color: rgba(148, 163, 184, .16) !important;
+}
+
+:root[data-theme="dark"] .pf-thumb-sm,
+:root[data-theme="dark"] .pf-thumb-img,
+:root[data-theme="dark"] .pf-edit-variant-image img,
+:root[data-theme="dark"] .pf-main-preview img {
+    background-color: var(--admin-bg-subtle) !important;
+    border-color: var(--admin-border) !important;
+}
+
+:root[data-theme="dark"] .pf-delete-btn,
+:root[data-theme="dark"] .pf-vdelete,
+:root[data-theme="dark"] .pf-edit-variant-delete {
+    color: #FCA5A5 !important;
+    border-color: rgba(239, 68, 68, .35) !important;
+}
+
+:root[data-theme="dark"] .pf-out-stock,
+:root[data-theme="dark"] .pf-error,
+:root[data-theme="dark"] .input-validation-error {
+    color: #FCA5A5 !important;
+}
+
+:root[data-theme="dark"] .pf-alert {
+    color: #FCD34D !important;
+    background-color: rgba(245, 158, 11, .12) !important;
+    border-color: rgba(245, 158, 11, .28) !important;
 }
