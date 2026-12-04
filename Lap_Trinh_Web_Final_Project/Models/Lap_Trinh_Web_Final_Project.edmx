@@ -192,6 +192,19 @@
           <Property Name="CreatedAt" Type="datetime" />
           <Property Name="UpdatedAt" Type="datetime" />
         </EntityType>
+        <EntityType Name="UserNotifications">
+          <Key>
+            <PropertyRef Name="NotificationId" />
+          </Key>
+          <Property Name="NotificationId" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="UserId" Type="bigint" Nullable="false" />
+          <Property Name="Title" Type="nvarchar" MaxLength="150" Nullable="false" />
+          <Property Name="Message" Type="nvarchar" MaxLength="500" Nullable="false" />
+          <Property Name="Type" Type="varchar" MaxLength="30" Nullable="false" />
+          <Property Name="ReferenceUrl" Type="nvarchar" MaxLength="250" />
+          <Property Name="IsRead" Type="bit" Nullable="false" />
+          <Property Name="CreatedAt" Type="datetime" Nullable="false" />
+        </EntityType>
         <EntityType Name="Users">
           <Key>
             <PropertyRef Name="UserId" />
@@ -408,6 +421,20 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="FK_UserNotifications_Users_UserId">
+          <End Role="Users" Type="Self.Users" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="UserNotifications" Type="Self.UserNotifications" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Users">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="UserNotifications">
+              <PropertyRef Name="UserId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="FK_Users_Accounts">
           <End Role="Accounts" Type="Self.Accounts" Multiplicity="1">
             <OnDelete Action="Cascade" />
@@ -436,6 +463,7 @@
           <EntitySet Name="ProductVariants" EntityType="Self.ProductVariants" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="sysdiagrams" EntityType="Self.sysdiagrams" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="UserAddresses" EntityType="Self.UserAddresses" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="UserNotifications" EntityType="Self.UserNotifications" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Users" EntityType="Self.Users" Schema="dbo" store:Type="Tables" />
           <AssociationSet Name="FK_CartItems_Products" Association="Self.FK_CartItems_Products">
             <End Role="Products" EntitySet="Products" />
@@ -501,6 +529,10 @@
             <End Role="Accounts" EntitySet="Accounts" />
             <End Role="UserAddresses" EntitySet="UserAddresses" />
           </AssociationSet>
+          <AssociationSet Name="FK_UserNotifications_Users_UserId" Association="Self.FK_UserNotifications_Users_UserId">
+            <End Role="Users" EntitySet="Users" />
+            <End Role="UserNotifications" EntitySet="UserNotifications" />
+          </AssociationSet>
           <AssociationSet Name="FK_Users_Accounts" Association="Self.FK_Users_Accounts">
             <End Role="Accounts" EntitySet="Accounts" />
             <End Role="Users" EntitySet="Users" />
@@ -561,6 +593,7 @@
           <NavigationProperty Name="CartItems" Relationship="ltw_final_projectModel.FK_CartItems_Users" FromRole="User" ToRole="CartItem" />
           <NavigationProperty Name="ChatConversations" Relationship="ltw_final_projectModel.FK_ChatConversations_Users_CustomerId" FromRole="User" ToRole="ChatConversation" />
           <NavigationProperty Name="ChatMessages" Relationship="ltw_final_projectModel.FK_ChatMessages_Users_SenderId" FromRole="User" ToRole="ChatMessage" />
+          <NavigationProperty Name="UserNotifications" Relationship="ltw_final_projectModel.FK_UserNotifications_Users_UserId" FromRole="User" ToRole="UserNotification" />
         </EntityType>
         <Association Name="FK_Otps_Accounts">
           <End Role="Accounts" Type="Self.Account" Multiplicity="1">
@@ -672,6 +705,11 @@
           <AssociationSet Name="FK_ChatMessages_Users_SenderId" Association="ltw_final_projectModel.FK_ChatMessages_Users_SenderId">
             <End Role="User" EntitySet="Users" />
             <End Role="ChatMessage" EntitySet="ChatMessages" />
+          </AssociationSet>
+          <EntitySet Name="UserNotifications" EntityType="ltw_final_projectModel.UserNotification" />
+          <AssociationSet Name="FK_UserNotifications_Users_UserId" Association="ltw_final_projectModel.FK_UserNotifications_Users_UserId">
+            <End Role="User" EntitySet="Users" />
+            <End Role="UserNotification" EntitySet="UserNotifications" />
           </AssociationSet>
         </EntityContainer>
         <EntityType Name="Category">
@@ -1045,6 +1083,34 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <EntityType Name="UserNotification">
+          <Key>
+            <PropertyRef Name="NotificationId" />
+          </Key>
+          <Property Name="NotificationId" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="UserId" Type="Int64" Nullable="false" />
+          <Property Name="Title" Type="String" Nullable="false" MaxLength="150" FixedLength="false" Unicode="true" />
+          <Property Name="Message" Type="String" Nullable="false" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="Type" Type="String" Nullable="false" MaxLength="30" FixedLength="false" Unicode="false" />
+          <Property Name="ReferenceUrl" Type="String" MaxLength="250" FixedLength="false" Unicode="true" />
+          <Property Name="IsRead" Type="Boolean" Nullable="false" />
+          <Property Name="CreatedAt" Type="DateTime" Nullable="false" Precision="3" />
+          <NavigationProperty Name="User" Relationship="ltw_final_projectModel.FK_UserNotifications_Users_UserId" FromRole="UserNotification" ToRole="User" />
+        </EntityType>
+        <Association Name="FK_UserNotifications_Users_UserId">
+          <End Type="ltw_final_projectModel.User" Role="User" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Type="ltw_final_projectModel.UserNotification" Role="UserNotification" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="User">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="UserNotification">
+              <PropertyRef Name="UserId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
       </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -1263,6 +1329,20 @@
                 <ScalarProperty Name="SenderId" ColumnName="SenderId" />
                 <ScalarProperty Name="ConversationId" ColumnName="ConversationId" />
                 <ScalarProperty Name="MessageId" ColumnName="MessageId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="UserNotifications">
+            <EntityTypeMapping TypeName="ltw_final_projectModel.UserNotification">
+              <MappingFragment StoreEntitySet="UserNotifications">
+                <ScalarProperty Name="CreatedAt" ColumnName="CreatedAt" />
+                <ScalarProperty Name="IsRead" ColumnName="IsRead" />
+                <ScalarProperty Name="ReferenceUrl" ColumnName="ReferenceUrl" />
+                <ScalarProperty Name="Type" ColumnName="Type" />
+                <ScalarProperty Name="Message" ColumnName="Message" />
+                <ScalarProperty Name="Title" ColumnName="Title" />
+                <ScalarProperty Name="UserId" ColumnName="UserId" />
+                <ScalarProperty Name="NotificationId" ColumnName="NotificationId" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

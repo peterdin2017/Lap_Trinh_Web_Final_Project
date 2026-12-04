@@ -1,5 +1,6 @@
 ﻿@using System
 @using Lap_Trinh_Web_Final_Project.Services
+@using Lap_Trinh_Web_Final_Project.Models
 
 @{
     bool daDangNhap = Session["AccountId"] != null;
@@ -40,7 +41,24 @@
     }
 
     int soThongBao = 0;
+    var danhSachThongBao = new System.Collections.Generic.List<UserNotification>();
     int soSanPhamTrongGio = 0;
+
+    try
+    {
+        long notificationUserId;
+        if (daDangNhap && long.TryParse(Convert.ToString(Session["UserId"]), out notificationUserId))
+        {
+            var notificationService = new NotificationService();
+            soThongBao = notificationService.GetUnreadCount(notificationUserId);
+            danhSachThongBao = new System.Collections.Generic.List<UserNotification>(
+                notificationService.GetRecent(notificationUserId, 12));
+        }
+    }
+    catch (Exception ex)
+    {
+        System.Diagnostics.Trace.TraceError("Không tải được thông báo: " + ex);
+    }
 
     try
     {
@@ -75,19 +93,69 @@
 
             @if (daDangNhap)
             {
-                <a class="store-header__utility-link store-header__notification"
-                   href="#"
-                   aria-label="Thông báo@(soThongBao > 0 ? ", " + soThongBao + " chưa đọc" : "")">
-                    <i class="bi bi-bell" aria-hidden="true"></i>
-                    <span>Thông báo</span>
-
-                    @if (soThongBao > 0)
-                    {
-                        <span class="store-header__badge">
+                <div class="store-notifications" data-notifications
+                     data-recent-url="@Url.Action("GetRecent", "Notifications", new { area = "Store" })"
+                     data-mark-url="@Url.Action("MarkAsRead", "Notifications", new { area = "Store" })?id=__id__"
+                     data-mark-all-url="@Url.Action("MarkAllAsRead", "Notifications", new { area = "Store" })"
+                     data-ticket-url="@Url.Action("Ticket", "SupportChat", new { area = "Store" })">
+                    <button type="button"
+                            class="store-header__utility-link store-header__notification"
+                            data-notifications-toggle
+                            aria-expanded="false"
+                            aria-label="Thông báo@(soThongBao > 0 ? ", " + soThongBao + " chưa đọc" : "")">
+                        <i class="bi bi-bell" aria-hidden="true"></i>
+                        <span>Thông báo</span>
+                        <span class="store-notifications__badge" data-notifications-badge @(soThongBao == 0 ? "hidden" : "")>
                             @(soThongBao > 99 ? "99+" : soThongBao.ToString())
                         </span>
-                    }
-                </a>
+                    </button>
+
+                    <section class="store-notifications__dropdown" data-notifications-dropdown hidden>
+                        <div class="store-notifications__header">
+                            <strong>Thông báo của bạn</strong>
+                            <button type="button" data-notifications-mark-all>Đánh dấu tất cả đã đọc</button>
+                        </div>
+                        <div class="store-notifications__list" data-notifications-list>
+                            @if (danhSachThongBao.Count == 0)
+                            {
+                                <div class="store-notifications__empty" data-notifications-empty>
+                                    <i class="bi bi-bell-slash" aria-hidden="true"></i>
+                                    <span>Bạn chưa có thông báo nào.</span>
+                                </div>
+                            }
+                            else
+                            {
+                                foreach (var item in danhSachThongBao)
+                                {
+                                    string iconClass = item.Type == "ORDER_COMPLETED" ? "bi-check-circle-fill" :
+                                        item.Type == "ORDER_CANCELLED" ? "bi-x-circle-fill" : "bi-box-seam-fill";
+                                    string targetUrl = string.IsNullOrWhiteSpace(item.ReferenceUrl)
+                                        ? Url.Action("Orders", "Account", new
+                                        {
+                                            area = "Store"
+                                        })
+                                        : item.ReferenceUrl;
+                                    <a class="store-notifications__item @(item.IsRead ? "is-read" : "is-unread")"
+                                       href="@targetUrl"
+                                       data-notification-id="@item.NotificationId"
+                                       data-read="@(item.IsRead ? "true" : "false")">
+                                        <span class="store-notifications__icon @item.Type"><i class="bi @iconClass" aria-hidden="true"></i></span>
+                                        <span class="store-notifications__copy">
+                                            <strong>@item.Title</strong>
+                                            <span class="store-notifications__message">@item.Message</span>
+                                            <time data-relative-time="@item.CreatedAt.ToString("o", System.Globalization.CultureInfo.InvariantCulture)">@item.CreatedAt.ToString("dd/MM/yyyy HH:mm")</time>
+                                        </span>
+                                        <span class="store-notifications__dot" aria-hidden="true"></span>
+                                    </a>
+                                }
+                            }
+                        </div>
+                        <div class="store-notifications__footer">
+                            <a href="@Url.Action("Orders", "Account", new { area = "Store" })">Xem tất cả đơn hàng của tôi</a>
+                        </div>
+                    </section>
+                    @Html.AntiForgeryToken()
+                </div>
 
                 @Html.Partial(
                          "~/Areas/Store/Views/Shared/_AccountDropdown.cshtml")

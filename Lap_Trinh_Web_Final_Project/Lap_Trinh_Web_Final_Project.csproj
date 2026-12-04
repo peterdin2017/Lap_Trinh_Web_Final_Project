@@ -191,6 +191,7 @@
     <Compile Include="Areas\Admin\Controllers\SupportChatController.cs" />
     <Compile Include="Areas\Admin\Controllers\UsersController.cs" />
     <Compile Include="Areas\Admin\ViewModels\AccountManagementViewModels.cs" />
+    <Compile Include="Areas\Admin\ViewModels\AdminDashboardViewModel.cs" />
     <Compile Include="Areas\Admin\ViewModels\CategoryEditViewModel.cs" />
     <Compile Include="Areas\Admin\ViewModels\CategoryViewModels.cs" />
     <Compile Include="Areas\Admin\ViewModels\OrderManagementViewModels.cs" />
@@ -207,6 +208,7 @@
     <Compile Include="Areas\Store\Controllers\HomeController.cs" />
     <Compile Include="Areas\Store\Controllers\Auth\LoginController.cs" />
     <Compile Include="Areas\Store\Controllers\Auth\RegisterController.cs" />
+    <Compile Include="Areas\Store\Controllers\NotificationsController.cs" />
     <Compile Include="Areas\Store\Controllers\SupportChatController.cs" />
     <Compile Include="Areas\Store\StoreAreaRegistration.cs" />
     <Compile Include="Areas\Store\ViewModels\Account\AccountAddressViewModels.cs" />
@@ -278,6 +280,9 @@
     <Compile Include="Models\UserAddress.cs">
       <DependentUpon>Lap_Trinh_Web_Final_Project.tt</DependentUpon>
     </Compile>
+    <Compile Include="Models\UserNotification.cs">
+      <DependentUpon>Lap_Trinh_Web_Final_Project.tt</DependentUpon>
+    </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Services\AccountService.cs" />
     <Compile Include="Services\CartService.cs" />
@@ -286,6 +291,7 @@
     <Compile Include="Services\GoogleAccountService.cs" />
     <Compile Include="Services\ImageService.cs" />
     <Compile Include="Services\KiemTra.cs" />
+    <Compile Include="Services\NotificationService.cs" />
     <Compile Include="Services\OtpService.cs" />
     <Compile Include="Services\ProductService.cs" />
     <Compile Include="Services\StoreCartProductInfo.cs" />
@@ -328,6 +334,7 @@
     <Content Include="Content\store\cart\cart.css" />
     <Content Include="Content\store\checkout\checkout.css" />
     <Content Include="Content\store\flash.css" />
+    <Content Include="Content\store\notifications.css" />
     <Content Include="Content\store\product\product-detail.css" />
     <Content Include="Content\store\support-chat.css" />
     <Content Include="favicon.ico" />
@@ -437,6 +444,7 @@
     <Content Include="Scripts\shared\cancel-order.js" />
     <Content Include="Scripts\store\cart\cart.js" />
     <Content Include="Scripts\store\flash.js" />
+    <Content Include="Scripts\store\notifications.js" />
     <Content Include="Scripts\store\product\product-detail.js" />
     <Content Include="Scripts\store\support-chat.js" />
     <Content Include="Web.config" />
@@ -452,6 +460,7 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
+    <Folder Include="Areas\Store\Views\Notifications\" />
     <Folder Include="Areas\Store\Views\SupportChat\" />
     <Folder Include="Controllers\" />
   </ItemGroup>

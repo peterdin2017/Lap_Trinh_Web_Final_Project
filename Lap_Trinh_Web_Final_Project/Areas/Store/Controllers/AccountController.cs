@@ -1,5 +1,6 @@
 ﻿using Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels.Account;
 using Lap_Trinh_Web_Final_Project.Models;
+using Lap_Trinh_Web_Final_Project.Services;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -268,11 +269,33 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
                     return CancelOrderError("Không thể hủy đơn hàng. Dữ liệu chưa được thay đổi.", 500);
                 }
 
+                string notificationWarning = null;
+                try
+                {
+                    long userId = NotificationService.GetUserIdByAccountId(accountId);
+                    if (userId > 0)
+                    {
+                        new NotificationService().CreateOrderNotification(
+                            userId,
+                            orderCode,
+                            "Bạn đã hủy đơn hàng thành công",
+                            "Bạn đã hủy thành công đơn hàng #" + orderCode + ". Lý do: " + cancelReason,
+                            "ORDER_CANCELLED");
+                    }
+                    else notificationWarning = "Đơn đã hủy nhưng không tìm thấy hồ sơ khách hàng để lưu thông báo.";
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Trace.TraceError("Could not create customer cancel notification: " + ex);
+                    notificationWarning = "Đơn đã hủy nhưng chưa lưu được thông báo. Kiểm tra kết nối SQL và bảng UserNotifications.";
+                }
+
                 string message = "Đã hủy đơn " + orderCode + ".";
                 if (Request.IsAjaxRequest())
-                    return Json(new { success = true, message = message });
+                    return Json(new { success = true, message = message, notificationWarning = notificationWarning });
 
                 TempData["Success"] = message;
+                if (!string.IsNullOrWhiteSpace(notificationWarning)) TempData["Warning"] = notificationWarning;
                 return RedirectToAction("Orders");
             }
         }
@@ -342,7 +365,7 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
         }
 
         [HttpGet]
-        public ActionResult Profile()
+        public new ActionResult Profile()
         {
             long accountId;
             if (!TryGetAccountId(out accountId))
@@ -365,7 +388,7 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Profile(AccountProfileViewModel model)
+        public new ActionResult Profile(AccountProfileViewModel model)
         {
             long accountId;
             if (!TryGetAccountId(out accountId))

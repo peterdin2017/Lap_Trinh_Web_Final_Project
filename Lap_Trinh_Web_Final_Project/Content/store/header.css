@@ -33,14 +33,39 @@
     white-space: nowrap;
 }
 
-    .store-header__utility-link:hover {
+/* Reset native button styles for the notification control even if the
+   notifications stylesheet is delayed or cached by the browser. */
+.store-header button.store-header__notification {
+    appearance: none;
+    -webkit-appearance: none;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: rgba(255,255,255,.96);
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+}
+
+    .store-header button.store-header__notification:hover {
         color: #fff;
         opacity: .82;
     }
 
-    .store-header__utility-link i {
-        font-size: 1rem;
+    .store-header button.store-header__notification:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 4px;
     }
+
+.store-header__utility-link:hover {
+    color: #fff;
+    opacity: .82;
+}
+
+.store-header__utility-link i {
+    font-size: 1rem;
+}
 
 /* Chấm đỏ số thông báo chưa đọc */
 .store-header__badge {
@@ -430,6 +455,7 @@
         display: none;
     }
 }
+
 .store-header {
     position: relative;
     z-index: 2000;

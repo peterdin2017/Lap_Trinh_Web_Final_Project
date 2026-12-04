@@ -7,6 +7,7 @@ using System.Web.Mvc;
 using Lap_Trinh_Web_Final_Project.Areas.Admin.ViewModels;
 using Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels.Account;
 using Lap_Trinh_Web_Final_Project.Models;
+using Lap_Trinh_Web_Final_Project.Services;
 using System.Data.SqlClient;
 
 namespace Lap_Trinh_Web_Final_Project.Areas.Admin.Controllers
@@ -126,6 +127,7 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Admin.Controllers
             using (var transaction = db.Database.BeginTransaction(IsolationLevel.Serializable))
             {
                 string orderCode;
+                long accountId;
                 try
                 {
                     var order = db.Orders.Include(x => x.OrderDetails)
@@ -164,20 +166,27 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Admin.Controllers
 
                     db.SaveChanges();
                     orderCode = order.OrderCode;
+                    accountId = order.AccountId;
                     transaction.Commit();
                 }
                 catch (Exception ex)
                 {
                     try { transaction.Rollback(); } catch { }
                     System.Diagnostics.Trace.TraceError(ex.ToString());
-                    return StatusError("Không thể hủy đơn hàng. Dữ liệu chưa được thay đổi.", 500);
+                    return StatusError(
+                        "Không thể hủy đơn hàng: " + ex.GetBaseException().Message,
+                        500);
                 }
+
+                string notificationWarning;
+                SendOrderNotification(accountId, orderCode, "Cancelled", cancelReason, out notificationWarning);
 
                 string message = "Đã hủy đơn " + orderCode + ".";
                 if (Request.IsAjaxRequest())
-                    return Json(new { success = true, message = message, counts = GetStatusCounts(db) });
+                    return Json(new { success = true, message = message, notificationWarning = notificationWarning, counts = GetStatusCounts(db) });
 
                 TempData["Success"] = message;
+                if (!string.IsNullOrWhiteSpace(notificationWarning)) TempData["Warning"] = notificationWarning;
                 return RedirectToAction("Index");
             }
         }
@@ -209,6 +218,7 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Admin.Controllers
                 long updatedOrderId;
                 string updatedOrderStatus;
                 string updatedPaymentStatus;
+                long updatedAccountId;
                 try
                 {
                     var order = db.Orders
@@ -244,6 +254,7 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Admin.Controllers
                     updatedOrderId = order.OrderId;
                     updatedOrderStatus = order.OrderStatus;
                     updatedPaymentStatus = order.PaymentStatus;
+                    updatedAccountId = order.AccountId;
                 }
                 catch (Exception ex)
                 {
@@ -256,6 +267,9 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Admin.Controllers
                         500);
                 }
 
+                string notificationWarning;
+                SendOrderNotification(updatedAccountId, updatedOrderCode, updatedOrderStatus, null, out notificationWarning);
+
                 string successMessage = "Đã cập nhật trạng thái đơn " + updatedOrderCode + ".";
                 if (Request.IsAjaxRequest())
                 {
@@ -266,11 +280,13 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Admin.Controllers
                         orderId = updatedOrderId,
                         orderStatus = updatedOrderStatus,
                         paymentStatus = updatedPaymentStatus,
+                        notificationWarning = notificationWarning,
                         counts = GetStatusCounts(db)
                     });
                 }
 
                 TempData["Success"] = successMessage;
+                if (!string.IsNullOrWhiteSpace(notificationWarning)) TempData["Warning"] = notificationWarning;
                 return RedirectToAction("Index", new
                 {
                     status = NormalizeStatus(currentStatus),
@@ -291,6 +307,53 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Admin.Controllers
 
             TempData["Error"] = message;
             return RedirectToAction("Index");
+        }
+
+        private static void SendOrderNotification(long accountId, string orderCode, string status, string cancelReason, out string warning)
+        {
+            warning = null;
+            string title;
+            string message;
+            string type;
+            switch (status)
+            {
+                case "Confirmed":
+                    title = "Đơn hàng đã được xác nhận";
+                    message = "Đơn hàng #" + orderCode + " đã được xác nhận và đang chuẩn bị hàng.";
+                    type = "ORDER_CONFIRMED";
+                    break;
+                case "Shipping":
+                    title = "Đơn hàng đang được giao";
+                    message = "Đơn hàng #" + orderCode + " đã được bàn giao cho đơn vị vận chuyển.";
+                    type = "ORDER_SHIPPING";
+                    break;
+                case "Completed":
+                    title = "Đơn hàng đã hoàn tất";
+                    message = "Đơn hàng #" + orderCode + " đã giao thành công. Cảm ơn bạn đã mua sắm!";
+                    type = "ORDER_COMPLETED";
+                    break;
+                case "Cancelled":
+                    title = "Đơn hàng đã bị hủy";
+                    message = "Đơn hàng #" + orderCode + " đã bị hủy bởi cửa hàng. Lý do: " + (cancelReason ?? "Không có lý do.");
+                    type = "ORDER_CANCELLED";
+                    break;
+                default:
+                    return;
+            }
+
+            try
+            {
+                long userId = NotificationService.GetUserIdByAccountId(accountId);
+                if (userId > 0)
+                    new NotificationService().CreateOrderNotification(userId, orderCode, title, message, type);
+                else
+                    warning = "Đơn đã cập nhật nhưng không tìm thấy hồ sơ khách hàng để lưu thông báo.";
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceError("Could not create customer order notification: " + ex);
+                warning = "Đơn đã cập nhật nhưng chưa lưu được thông báo. Kiểm tra kết nối SQL và bảng UserNotifications.";
+            }
         }
 
         private static bool CanTransition(string current, string next)

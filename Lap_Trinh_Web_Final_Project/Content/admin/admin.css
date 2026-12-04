@@ -640,6 +640,63 @@ html[data-bs-theme="dark"] .ad-switch {
     height: 290px;
 }
 
+.ad-chart-card {
+    background: var(--admin-bg-surface, var(--ad-card));
+    border-color: var(--admin-border, var(--ad-border));
+}
+
+.ad-chart-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 2px 0 14px;
+}
+
+    .ad-chart-summary > div {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 12px;
+        border: 1px solid var(--admin-border, var(--ad-border));
+        border-radius: 10px;
+        background: var(--admin-bg-subtle, var(--ad-bg));
+    }
+
+    .ad-chart-summary span {
+        color: var(--admin-text-secondary, var(--ad-muted));
+        font-size: 12px;
+    }
+
+    .ad-chart-summary strong {
+        color: var(--admin-text-primary, var(--ad-text));
+        font-size: 14px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+.ad-chart-error {
+    margin: 0 0 10px;
+    padding: 8px 10px;
+    border: 1px solid rgba(239, 68, 68, .3);
+    border-radius: 8px;
+    background: rgba(239, 68, 68, .08);
+    color: #B91C1C;
+    font-size: 12px;
+}
+
+html[data-theme="dark"] .ad-chart-error,
+html[data-bs-theme="dark"] .ad-chart-error {
+    color: #FCA5A5;
+}
+
+@media (max-width: 575px) {
+    .ad-chart-summary {
+        grid-template-columns: 1fr;
+    }
+}
+
 .ad-range .btn {
     font-size: 12.5px;
     padding: 3px 10px;

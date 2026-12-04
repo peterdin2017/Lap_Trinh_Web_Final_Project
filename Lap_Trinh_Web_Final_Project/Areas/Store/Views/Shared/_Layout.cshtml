@@ -36,7 +36,10 @@
           href="@Url.Content("~/Content/store/account/account-menu.css")" />
 
     <link rel="stylesheet"
-          href="@Url.Content("~/Content/store/support-chat.css")?v=1" />
+          href="@Url.Content("~/Content/store/support-chat.css")?v=2" />
+
+    <link rel="stylesheet"
+          href="@Url.Content("~/Content/store/notifications.css")?v=2" />
 
     @RenderSection("styles", required: false)
 </head>
@@ -60,7 +63,8 @@
     <script src="@Url.Content("~/Scripts/jquery.signalR-2.4.3.min.js")"></script>
     <script src="@Url.Content("~/Scripts/bootstrap.bundle.min.js")"></script>
     <script src="@Url.Content("~/Scripts/store/flash.js")"></script>
-    <script src="@Url.Content("~/Scripts/store/support-chat.js")?v=1"></script>
+    <script src="@Url.Content("~/Scripts/store/support-chat.js")?v=2"></script>
+    <script src="@Url.Content("~/Scripts/store/notifications.js")?v=2"></script>
 
     @if (Session["AccountId"] != null)
     {

@@ -112,8 +112,10 @@
             var pendingBadge = document.querySelector("[data-pending-orders]");
             if (pendingBadge && data.counts) pendingBadge.textContent = data.counts.Pending || 0;
             modal.hide();
-            showToast(data.message || "Đã hủy đơn hàng.", false);
-            window.setTimeout(function () { window.location.reload(); }, 700);
+            var message = data.message || "Đã hủy đơn hàng.";
+            if (data.notificationWarning) message += " " + data.notificationWarning;
+            showToast(message, !!data.notificationWarning);
+            window.setTimeout(function () { window.location.reload(); }, data.notificationWarning ? 2200 : 700);
         }).catch(function (error) {
             showToast(error.message || "Không thể hủy đơn hàng.", true);
         }).finally(function () {

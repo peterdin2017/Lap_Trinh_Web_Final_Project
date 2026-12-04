@@ -334,8 +334,8 @@
                         });
                         var pendingBadge = document.querySelector("[data-pending-orders]");
                         if (pendingBadge && data.counts) pendingBadge.textContent = data.counts.Pending || 0;
-                        showToast(data.message, false);
-                        window.setTimeout(function () { window.location.reload(); }, 700);
+                        showToast(data.message + (data.notificationWarning ? " " + data.notificationWarning : ""), !!data.notificationWarning);
+                        window.setTimeout(function () { window.location.reload(); }, data.notificationWarning ? 2200 : 700);
                     }).catch(function (error) {
                         showToast(error.message, true);
                         if (submit) {

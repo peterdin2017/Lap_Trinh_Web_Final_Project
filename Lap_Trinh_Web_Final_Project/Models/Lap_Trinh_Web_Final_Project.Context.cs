@@ -39,5 +39,6 @@ namespace Lap_Trinh_Web_Final_Project.Models
         public virtual DbSet<UserAddress> UserAddresses { get; set; }
         public virtual DbSet<ChatConversation> ChatConversations { get; set; }
         public virtual DbSet<ChatMessage> ChatMessages { get; set; }
+        public virtual DbSet<UserNotification> UserNotifications { get; set; }
     }
 }
