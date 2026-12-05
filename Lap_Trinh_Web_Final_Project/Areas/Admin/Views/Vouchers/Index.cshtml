@@ -1,0 +1,36 @@
+﻿@using System.Globalization
+@model IList<Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels.VoucherViewModel>
+@{ Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml"; ViewBag.Title = "Quản lý Voucher"; var vi = CultureInfo.GetCultureInfo("vi-VN"); }
+@section styles {
+    <link rel="stylesheet" href="@Url.Content("~/Content/admin/voucher/vouchers.css")?v=1" /> }
+<section class="av-page">
+    <header class="av-heading"><div><h2>Quản lý Voucher</h2><p>Theo dõi mã giảm giá và thời gian sử dụng.</p></div><a class="av-primary" href="@Url.Action("Create")"><i class="bi bi-plus-lg"></i> Tạo voucher</a></header>
+    @Html.AntiForgeryToken()
+    <div class="av-table-wrap">
+        <table class="av-table">
+            <thead><tr><th>Mã / Chương trình</th><th>Mức giảm</th><th>Điều kiện</th><th>Lượt dùng</th><th>Hiệu lực</th><th>Trạng thái</th><th></th></tr></thead>
+            <tbody>
+                @if (Model == null || Model.Count == 0)
+                {
+                    <tr><td colspan="7" class="av-empty">Chưa có voucher. Tạo mã đầu tiên để bắt đầu.</td></tr>
+ }
+                else
+                {
+                    foreach (var v in Model)
+                    {
+                        var expired = v.EndDate < DateTime.Now;
+                        <tr><td><strong class="av-code">@v.Code</strong><small>@v.Title</small></td><td>@v.DiscountLabel</td><td>@v.MinOrderAmount.ToString("N0", vi) đ trở lên</td><td><strong>@v.UsedCount / @v.UsageLimit</strong><div class="av-progress"><span style="width:@v.UsagePercent%"></span></div></td><td>@v.StartDate.ToString("dd/MM/yy") – @v.EndDate.ToString("dd/MM/yy")</td><td><span class="av-status @(v.Status == "active" && !expired ? "is-active" : expired ? "is-expired" : "is-hidden")">@(expired ? "Hết hạn" : v.Status == "active" ? "Đang hoạt động" : "Đang ẩn")</span></td><td class="av-actions"><a class="av-secondary" href="@Url.Action("Edit", new { id = v.VoucherId })">Sửa</a>@using (Html.BeginForm("Toggle", "Vouchers", new
+                        {
+                            area = "Admin",
+                            id = v.VoucherId
+                        }, FormMethod.Post, new
+                        {
+                            @class = "av-inline"
+                        }))
+                        {@Html.AntiForgeryToken()<button class="av-secondary" type="submit">@(v.Status == "active" ? "Ẩn" : "Hiện")</button>}</td></tr>
+}
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

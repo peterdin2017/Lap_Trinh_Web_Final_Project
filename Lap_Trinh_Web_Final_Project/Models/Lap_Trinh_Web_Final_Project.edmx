@@ -95,7 +95,7 @@
           <Property Name="OrderStatus" Type="varchar" MaxLength="20" Nullable="false" />
           <Property Name="Subtotal" Type="decimal" Precision="14" Scale="0" Nullable="false" />
           <Property Name="ShippingFee" Type="decimal" Precision="14" Scale="0" Nullable="false" />
-          <Property Name="DiscountAmount" Type="decimal" Precision="14" Scale="0" Nullable="false" />
+          <Property Name="DiscountAmount" Type="decimal" Precision="18" Scale="2" Nullable="false" />
           <Property Name="TotalAmount" Type="decimal" Precision="14" Scale="0" Nullable="false" />
           <Property Name="Note" Type="nvarchar" MaxLength="1000" />
           <Property Name="CancellationReason" Type="nvarchar" MaxLength="1000" />
@@ -104,6 +104,8 @@
           <Property Name="CancelReason" Type="nvarchar" MaxLength="500" />
           <Property Name="CancelledBy" Type="varchar" MaxLength="20" />
           <Property Name="CancelledAt" Type="datetime" />
+          <Property Name="VoucherId" Type="bigint" />
+          <Property Name="VoucherCode" Type="varchar" MaxLength="30" />
         </EntityType>
         <EntityType Name="Otps">
           <Key>
@@ -218,6 +220,35 @@
           <Property Name="Gender" Type="nvarchar" MaxLength="10" />
           <Property Name="CreatedAt" Type="datetime2" Precision="0" Nullable="false" />
           <Property Name="UpdatedAt" Type="datetime2" Precision="0" />
+        </EntityType>
+        <EntityType Name="UserVouchers">
+          <Key>
+            <PropertyRef Name="UserVoucherId" />
+          </Key>
+          <Property Name="UserVoucherId" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="UserId" Type="bigint" Nullable="false" />
+          <Property Name="VoucherId" Type="bigint" Nullable="false" />
+          <Property Name="IsUsed" Type="bit" Nullable="false" />
+          <Property Name="SavedAt" Type="datetime" Nullable="false" />
+          <Property Name="UsedAt" Type="datetime" />
+        </EntityType>
+        <EntityType Name="Vouchers">
+          <Key>
+            <PropertyRef Name="VoucherId" />
+          </Key>
+          <Property Name="VoucherId" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Code" Type="varchar" MaxLength="30" Nullable="false" />
+          <Property Name="Title" Type="nvarchar" MaxLength="150" Nullable="false" />
+          <Property Name="DiscountType" Type="varchar" MaxLength="20" Nullable="false" />
+          <Property Name="DiscountValue" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="MaxDiscountAmount" Type="decimal" Precision="18" Scale="2" />
+          <Property Name="MinOrderAmount" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="UsageLimit" Type="int" Nullable="false" />
+          <Property Name="UsedCount" Type="int" Nullable="false" />
+          <Property Name="StartDate" Type="datetime" Nullable="false" />
+          <Property Name="EndDate" Type="datetime" Nullable="false" />
+          <Property Name="Status" Type="varchar" MaxLength="20" Nullable="false" />
+          <Property Name="CreatedAt" Type="datetime" Nullable="false" />
         </EntityType>
         <Association Name="FK_CartItems_Products">
           <End Role="Products" Type="Self.Products" Multiplicity="1" />
@@ -353,6 +384,18 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="FK_Orders_Vouchers">
+          <End Role="Vouchers" Type="Self.Vouchers" Multiplicity="0..1" />
+          <End Role="Orders" Type="Self.Orders" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Vouchers">
+              <PropertyRef Name="VoucherId" />
+            </Principal>
+            <Dependent Role="Orders">
+              <PropertyRef Name="VoucherId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="FK_Otps_Accounts">
           <End Role="Accounts" Type="Self.Accounts" Multiplicity="1">
             <OnDelete Action="Cascade" />
@@ -449,6 +492,34 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="FK_UserVouchers_Users">
+          <End Role="Users" Type="Self.Users" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="UserVouchers" Type="Self.UserVouchers" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Users">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="UserVouchers">
+              <PropertyRef Name="UserId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_UserVouchers_Vouchers">
+          <End Role="Vouchers" Type="Self.Vouchers" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="UserVouchers" Type="Self.UserVouchers" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Vouchers">
+              <PropertyRef Name="VoucherId" />
+            </Principal>
+            <Dependent Role="UserVouchers">
+              <PropertyRef Name="VoucherId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <EntityContainer Name="ltw_final_projectModelStoreContainer">
           <EntitySet Name="Accounts" EntityType="Self.Accounts" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="CartItems" EntityType="Self.CartItems" Schema="dbo" store:Type="Tables" />
@@ -465,6 +536,8 @@
           <EntitySet Name="UserAddresses" EntityType="Self.UserAddresses" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="UserNotifications" EntityType="Self.UserNotifications" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Users" EntityType="Self.Users" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="UserVouchers" EntityType="Self.UserVouchers" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Vouchers" EntityType="Self.Vouchers" Schema="dbo" store:Type="Tables" />
           <AssociationSet Name="FK_CartItems_Products" Association="Self.FK_CartItems_Products">
             <End Role="Products" EntitySet="Products" />
             <End Role="CartItems" EntitySet="CartItems" />
@@ -509,6 +582,10 @@
             <End Role="Accounts" EntitySet="Accounts" />
             <End Role="Orders" EntitySet="Orders" />
           </AssociationSet>
+          <AssociationSet Name="FK_Orders_Vouchers" Association="Self.FK_Orders_Vouchers">
+            <End Role="Vouchers" EntitySet="Vouchers" />
+            <End Role="Orders" EntitySet="Orders" />
+          </AssociationSet>
           <AssociationSet Name="FK_Otps_Accounts" Association="Self.FK_Otps_Accounts">
             <End Role="Accounts" EntitySet="Accounts" />
             <End Role="Otps" EntitySet="Otps" />
@@ -536,6 +613,14 @@
           <AssociationSet Name="FK_Users_Accounts" Association="Self.FK_Users_Accounts">
             <End Role="Accounts" EntitySet="Accounts" />
             <End Role="Users" EntitySet="Users" />
+          </AssociationSet>
+          <AssociationSet Name="FK_UserVouchers_Users" Association="Self.FK_UserVouchers_Users">
+            <End Role="Users" EntitySet="Users" />
+            <End Role="UserVouchers" EntitySet="UserVouchers" />
+          </AssociationSet>
+          <AssociationSet Name="FK_UserVouchers_Vouchers" Association="Self.FK_UserVouchers_Vouchers">
+            <End Role="Vouchers" EntitySet="Vouchers" />
+            <End Role="UserVouchers" EntitySet="UserVouchers" />
           </AssociationSet>
         </EntityContainer>
       </Schema></edmx:StorageModels>
@@ -594,6 +679,7 @@
           <NavigationProperty Name="ChatConversations" Relationship="ltw_final_projectModel.FK_ChatConversations_Users_CustomerId" FromRole="User" ToRole="ChatConversation" />
           <NavigationProperty Name="ChatMessages" Relationship="ltw_final_projectModel.FK_ChatMessages_Users_SenderId" FromRole="User" ToRole="ChatMessage" />
           <NavigationProperty Name="UserNotifications" Relationship="ltw_final_projectModel.FK_UserNotifications_Users_UserId" FromRole="User" ToRole="UserNotification" />
+          <NavigationProperty Name="UserVouchers" Relationship="ltw_final_projectModel.FK_UserVouchers_Users" FromRole="User" ToRole="UserVoucher" />
         </EntityType>
         <Association Name="FK_Otps_Accounts">
           <End Role="Accounts" Type="Self.Account" Multiplicity="1">
@@ -710,6 +796,20 @@
           <AssociationSet Name="FK_UserNotifications_Users_UserId" Association="ltw_final_projectModel.FK_UserNotifications_Users_UserId">
             <End Role="User" EntitySet="Users" />
             <End Role="UserNotification" EntitySet="UserNotifications" />
+          </AssociationSet>
+          <EntitySet Name="UserVouchers" EntityType="ltw_final_projectModel.UserVoucher" />
+          <EntitySet Name="Vouchers" EntityType="ltw_final_projectModel.Voucher" />
+          <AssociationSet Name="FK_Orders_Vouchers" Association="ltw_final_projectModel.FK_Orders_Vouchers">
+            <End Role="Voucher" EntitySet="Vouchers" />
+            <End Role="Order" EntitySet="Orders" />
+          </AssociationSet>
+          <AssociationSet Name="FK_UserVouchers_Users" Association="ltw_final_projectModel.FK_UserVouchers_Users">
+            <End Role="User" EntitySet="Users" />
+            <End Role="UserVoucher" EntitySet="UserVouchers" />
+          </AssociationSet>
+          <AssociationSet Name="FK_UserVouchers_Vouchers" Association="ltw_final_projectModel.FK_UserVouchers_Vouchers">
+            <End Role="Voucher" EntitySet="Vouchers" />
+            <End Role="UserVoucher" EntitySet="UserVouchers" />
           </AssociationSet>
         </EntityContainer>
         <EntityType Name="Category">
@@ -890,7 +990,7 @@
           <Property Name="OrderStatus" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="false" />
           <Property Name="Subtotal" Type="Decimal" Nullable="false" Precision="14" Scale="0" />
           <Property Name="ShippingFee" Type="Decimal" Nullable="false" Precision="14" Scale="0" />
-          <Property Name="DiscountAmount" Type="Decimal" Nullable="false" Precision="14" Scale="0" />
+          <Property Name="DiscountAmount" Type="Decimal" Nullable="false" Precision="18" Scale="2" />
           <Property Name="TotalAmount" Type="Decimal" Nullable="false" Precision="14" Scale="0" />
           <Property Name="Note" Type="String" MaxLength="1000" FixedLength="false" Unicode="true" />
           <Property Name="CancellationReason" Type="String" MaxLength="1000" FixedLength="false" Unicode="true" />
@@ -901,6 +1001,9 @@
           <Property Name="CancelReason" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
           <Property Name="CancelledBy" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
           <Property Name="CancelledAt" Type="DateTime" Precision="3" />
+          <Property Name="VoucherId" Type="Int64" />
+          <Property Name="VoucherCode" Type="String" MaxLength="30" FixedLength="false" Unicode="false" />
+          <NavigationProperty Name="Voucher" Relationship="ltw_final_projectModel.FK_Orders_Vouchers" FromRole="Order" ToRole="Voucher" />
         </EntityType>
         <Association Name="FK_Orders_Accounts">
           <End Type="ltw_final_projectModel.Account" Role="Account" Multiplicity="1" />
@@ -1111,6 +1214,79 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <EntityType Name="UserVoucher">
+          <Key>
+            <PropertyRef Name="UserVoucherId" />
+          </Key>
+          <Property Name="UserVoucherId" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="UserId" Type="Int64" Nullable="false" />
+          <Property Name="VoucherId" Type="Int64" Nullable="false" />
+          <Property Name="IsUsed" Type="Boolean" Nullable="false" />
+          <Property Name="SavedAt" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="UsedAt" Type="DateTime" Precision="3" />
+          <NavigationProperty Name="User" Relationship="ltw_final_projectModel.FK_UserVouchers_Users" FromRole="UserVoucher" ToRole="User" />
+          <NavigationProperty Name="Voucher" Relationship="ltw_final_projectModel.FK_UserVouchers_Vouchers" FromRole="UserVoucher" ToRole="Voucher" />
+        </EntityType>
+        <EntityType Name="Voucher">
+          <Key>
+            <PropertyRef Name="VoucherId" />
+          </Key>
+          <Property Name="VoucherId" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Code" Type="String" Nullable="false" MaxLength="30" FixedLength="false" Unicode="false" />
+          <Property Name="Title" Type="String" Nullable="false" MaxLength="150" FixedLength="false" Unicode="true" />
+          <Property Name="DiscountType" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="false" />
+          <Property Name="DiscountValue" Type="Decimal" Nullable="false" Precision="18" Scale="2" />
+          <Property Name="MaxDiscountAmount" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="MinOrderAmount" Type="Decimal" Nullable="false" Precision="18" Scale="2" />
+          <Property Name="UsageLimit" Type="Int32" Nullable="false" />
+          <Property Name="UsedCount" Type="Int32" Nullable="false" />
+          <Property Name="StartDate" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="EndDate" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="Status" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="false" />
+          <Property Name="CreatedAt" Type="DateTime" Nullable="false" Precision="3" />
+          <NavigationProperty Name="Orders" Relationship="ltw_final_projectModel.FK_Orders_Vouchers" FromRole="Voucher" ToRole="Order" />
+          <NavigationProperty Name="UserVouchers" Relationship="ltw_final_projectModel.FK_UserVouchers_Vouchers" FromRole="Voucher" ToRole="UserVoucher" />
+        </EntityType>
+        <Association Name="FK_Orders_Vouchers">
+          <End Type="ltw_final_projectModel.Voucher" Role="Voucher" Multiplicity="0..1" />
+          <End Type="ltw_final_projectModel.Order" Role="Order" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Voucher">
+              <PropertyRef Name="VoucherId" />
+            </Principal>
+            <Dependent Role="Order">
+              <PropertyRef Name="VoucherId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_UserVouchers_Users">
+          <End Type="ltw_final_projectModel.User" Role="User" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Type="ltw_final_projectModel.UserVoucher" Role="UserVoucher" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="User">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="UserVoucher">
+              <PropertyRef Name="UserId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_UserVouchers_Vouchers">
+          <End Type="ltw_final_projectModel.Voucher" Role="Voucher" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Type="ltw_final_projectModel.UserVoucher" Role="UserVoucher" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Voucher">
+              <PropertyRef Name="VoucherId" />
+            </Principal>
+            <Dependent Role="UserVoucher">
+              <PropertyRef Name="VoucherId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
       </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -1266,6 +1442,8 @@
           <EntitySetMapping Name="Orders">
             <EntityTypeMapping TypeName="ltw_final_projectModel.Order">
               <MappingFragment StoreEntitySet="Orders">
+                <ScalarProperty Name="VoucherCode" ColumnName="VoucherCode" />
+                <ScalarProperty Name="VoucherId" ColumnName="VoucherId" />
                 <ScalarProperty Name="CancelledAt" ColumnName="CancelledAt" />
                 <ScalarProperty Name="CancelledBy" ColumnName="CancelledBy" />
                 <ScalarProperty Name="CancelReason" ColumnName="CancelReason" />
@@ -1343,6 +1521,37 @@
                 <ScalarProperty Name="Title" ColumnName="Title" />
                 <ScalarProperty Name="UserId" ColumnName="UserId" />
                 <ScalarProperty Name="NotificationId" ColumnName="NotificationId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="UserVouchers">
+            <EntityTypeMapping TypeName="ltw_final_projectModel.UserVoucher">
+              <MappingFragment StoreEntitySet="UserVouchers">
+                <ScalarProperty Name="UsedAt" ColumnName="UsedAt" />
+                <ScalarProperty Name="SavedAt" ColumnName="SavedAt" />
+                <ScalarProperty Name="IsUsed" ColumnName="IsUsed" />
+                <ScalarProperty Name="VoucherId" ColumnName="VoucherId" />
+                <ScalarProperty Name="UserId" ColumnName="UserId" />
+                <ScalarProperty Name="UserVoucherId" ColumnName="UserVoucherId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Vouchers">
+            <EntityTypeMapping TypeName="ltw_final_projectModel.Voucher">
+              <MappingFragment StoreEntitySet="Vouchers">
+                <ScalarProperty Name="CreatedAt" ColumnName="CreatedAt" />
+                <ScalarProperty Name="Status" ColumnName="Status" />
+                <ScalarProperty Name="EndDate" ColumnName="EndDate" />
+                <ScalarProperty Name="StartDate" ColumnName="StartDate" />
+                <ScalarProperty Name="UsedCount" ColumnName="UsedCount" />
+                <ScalarProperty Name="UsageLimit" ColumnName="UsageLimit" />
+                <ScalarProperty Name="MinOrderAmount" ColumnName="MinOrderAmount" />
+                <ScalarProperty Name="MaxDiscountAmount" ColumnName="MaxDiscountAmount" />
+                <ScalarProperty Name="DiscountValue" ColumnName="DiscountValue" />
+                <ScalarProperty Name="DiscountType" ColumnName="DiscountType" />
+                <ScalarProperty Name="Title" ColumnName="Title" />
+                <ScalarProperty Name="Code" ColumnName="Code" />
+                <ScalarProperty Name="VoucherId" ColumnName="VoucherId" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

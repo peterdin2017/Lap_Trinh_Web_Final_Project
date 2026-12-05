@@ -1,0 +1,85 @@
+﻿@using System.Globalization
+@using System.Linq
+@model IList<Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels.VoucherViewModel>
+@{ Layout = "~/Areas/Store/Views/Shared/_Layout.cshtml"; ViewBag.Title = "Săn Voucher"; var vi = CultureInfo.GetCultureInfo("vi-VN"); }
+
+@section styles {
+    <link rel="stylesheet" href="@Url.Content("~/Content/store/voucher/promotions.css")?v=2" />
+}
+
+<section class="promotions-page"
+         data-save-url="@Url.Action("SaveVoucher", "Promotions", new { area = "Store" })"
+         data-cart-url="@Url.Action("Index", "Cart", new { area = "Store" })">
+    <header class="promotions-heading">
+        <div class="promotions-heading__copy">
+            <span class="promotions-kicker"><i class="bi bi-stars"></i> ƯU ĐÃI DÀNH CHO BẠN</span>
+            <h1>Săn mã giảm giá</h1>
+            <p>Lưu voucher vào ví và sử dụng ngay khi thanh toán đơn hàng.</p>
+        </div>
+        <a class="promotions-wallet-link" href="@Url.Action("Vouchers", "Account", new { area = "Store" })">
+            Xem ví Voucher của tôi <i class="bi bi-arrow-right"></i>
+        </a>
+    </header>
+    <div class="voucher-grid">
+        @if (Model == null || Model.Count == 0)
+        {
+            <div class="promotions-empty">Hiện chưa có voucher đang phát hành.</div>
+        }
+        else
+        {
+            foreach (var voucher in Model)
+            {
+                <article class="voucher-ticket">
+                    <div class="voucher-ticket__discount">
+                        <span>GIẢM GIÁ</span>
+                        <strong>@(voucher.DiscountType == "PERCENT" ? voucher.DiscountValue.ToString("0.##") + "%" : (voucher.DiscountValue / 1000m).ToString("0.#") + "K")</strong>
+                    </div>
+                    <div class="voucher-ticket__content">
+                        <div class="voucher-ticket__topline">
+                            <h2>@voucher.Title</h2>
+                            <button type="button" class="voucher-code-copy" data-copy-code="@voucher.Code" aria-label="Sao chép mã @voucher.Code" title="Sao chép mã">
+                                <span>@voucher.Code</span><i class="bi bi-copy"></i>
+                            </button>
+                        </div>
+                        <p class="voucher-minimum">
+                            <i class="bi bi-cart-check"></i>
+                            @(voucher.MinOrderAmount <= 0 ? "Không yêu cầu giá trị đơn tối thiểu" : "Đơn tối thiểu " + voucher.MinOrderAmount.ToString("N0", vi) + "đ")
+                        </p>
+                        <div class="voucher-usage"><span>Đã dùng @voucher.UsagePercent%</span><span>HSD: @voucher.EndDate.ToString("dd/MM/yyyy")</span></div>
+                        <div class="voucher-progress"><i style="width:@voucher.UsagePercent%"></i></div>
+                        <div class="voucher-ticket__actions">
+                            @if (voucher.IsSaved)
+                            {
+                                <button type="button" class="voucher-saved" disabled>Đã lưu <i class="bi bi-check-lg"></i></button>
+                                <a href="@Url.Action("Index", "Cart", new { area = "Store" })">Dùng ngay <i class="bi bi-arrow-right"></i></a>
+                            }
+                            else
+                            {
+                                using (Html.BeginForm("SaveVoucher", "Promotions", new
+                                {
+                                    area = "Store"
+                                }, FormMethod.Post, new
+                                {
+                                    @class = "voucher-save-form",
+                                    data_voucher_save_form = "true"
+                                }))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@voucher.VoucherId" />
+                                    <button type="submit" class="voucher-save" data-voucher-save="@voucher.VoucherId">
+                                        <i class="bi bi-bookmark-plus"></i> Lưu mã
+                                    </button>
+                                }
+                            }
+                        </div>
+                    </div>
+                </article>
+            }
+        }
+    </div>
+</section>
+<div class="voucher-toast" id="voucherToast" role="status"></div>
+
+@section scripts {
+    <script src="@Url.Content("~/Scripts/store/voucher/promotions.js")?v=3"></script>
+}

@@ -18,7 +18,9 @@
 
 @section styles {
     <link rel="stylesheet"
-          href="@Url.Content("~/Content/store/checkout/checkout.css")?v=5" />
+          href="@Url.Content("~/Content/store/checkout/checkout.css")?v=7" />
+    <link rel="stylesheet"
+          href="@Url.Content("~/Content/store/voucher/checkout-voucher.css")?v=3" />
 }
 
 <main class="checkout-page">
@@ -53,6 +55,8 @@
         @Html.HiddenFor(m => m.BuyNowProductId)
         @Html.HiddenFor(m => m.BuyNowVariantId)
         @Html.HiddenFor(m => m.BuyNowQuantity)
+        @Html.HiddenFor(m => m.VoucherCode, new { id = "VoucherCode" })
+        @Html.HiddenFor(m => m.VoucherId, new { id = "VoucherId" })
         @Html.HiddenFor(m => m.SelectedAddressId,
                       new
                       {
@@ -68,15 +72,12 @@
                             <h2>Địa chỉ nhận hàng</h2>
                         </div>
 
-                        @if (Model.SavedAddresses != null &&
-                             Model.SavedAddresses.Any())
-                        {
-                            <button type="button"
-                                    class="checkout-address-change"
-                                    data-address-modal-open>
-                                Thay đổi
-                            </button>
-                        }
+                        <button type="button"
+                                class="checkout-address-change"
+                                id="btnChangeAddress"
+                                data-address-modal-open>
+                            @(Model.SavedAddresses != null && Model.SavedAddresses.Any() ? "Thay đổi" : "Thêm địa chỉ")
+                        </button>
                     </div>
 
                     @if (selectedAddress != null)
@@ -85,16 +86,16 @@
                              id="checkoutAddressPreview">
                             <div class="checkout-address-preview__person">
                                 <strong id="previewName">@selectedAddress.ReceiverName</strong>
+                                <span class="checkout-address-preview__separator" aria-hidden="true">|</span>
                                 <span id="previewPhone">@selectedAddress.Phone</span>
+                                <span class="checkout-address-badge"
+                                      id="previewDefault"
+                                      style="@(selectedAddress.IsDefault ? "" : "display:none")">
+                                    Mặc định
+                                </span>
                             </div>
 
                             <p id="previewAddress">@selectedAddress.FullAddress</p>
-
-                            <span class="checkout-address-badge"
-                                  id="previewDefault"
-                                  style="@(selectedAddress.IsDefault ? "" : "display:none")">
-                                Mặc định
-                            </span>
                         </div>
                     }
                     else
@@ -306,9 +307,25 @@
                     }
                 </div>
 
-                <div class="checkout-summary-row">
+                <div class="checkout-voucher-box">
+                    <div class="checkout-voucher-heading">
+                        <label for="voucherCodeInput">Mã giảm giá</label>
+                        <button type="button" class="checkout-voucher-wallet-open" id="openVoucherWallet" data-url="@Url.Action("GetVoucherWallet", "Checkout", new { area = "Store" })"><i class="bi bi-ticket-perforated" aria-hidden="true"></i> Chọn voucher đã lưu</button>
+                    </div>
+                    <div class="checkout-voucher-controls">
+                        <input id="voucherCodeInput" type="text" maxlength="30" value="@Model.VoucherCode" placeholder="Nhập mã voucher" autocomplete="off" />
+                        <button type="button" id="applyVoucherButton" data-url="@Url.Action("ApplyVoucher", "Checkout", new { area = "Store" })">Áp dụng</button>
+                    </div>
+                    <div class="checkout-voucher-applied" id="checkoutVoucherApplied" style="@(Model.DiscountAmount > 0 && !String.IsNullOrWhiteSpace(Model.VoucherCode) ? "" : "display:none")">
+                        <span><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Đã áp dụng mã <strong id="checkoutVoucherAppliedCode">@Model.VoucherCode</strong> <span id="checkoutVoucherAppliedDiscount">(-@Model.DiscountAmount.ToString("N0", vi) ₫)</span></span>
+                        <button type="button" id="removeCheckoutVoucher" aria-label="Gỡ voucher">×</button>
+                    </div>
+                    <small id="voucherMessage" aria-live="polite"></small>
+                </div>
+
+                <div class="checkout-summary-row" id="checkoutSubtotalRow" data-shipping="@Model.ShippingFee.ToString(CultureInfo.InvariantCulture)">
                     <span>Tạm tính</span>
-                    <strong>@Model.Subtotal.ToString("N0", vi) ₫</strong>
+                    <strong id="checkoutSubtotal" data-value="@Model.Subtotal">@Model.Subtotal.ToString("N0", vi) ₫</strong>
                 </div>
 
                 <div class="checkout-summary-row">
@@ -320,17 +337,14 @@
                     </strong>
                 </div>
 
-                @if (Model.DiscountAmount > 0)
-                {
-                    <div class="checkout-summary-row">
-                        <span>Giảm giá</span>
-                        <strong>-@Model.DiscountAmount.ToString("N0", vi) ₫</strong>
-                    </div>
-                }
+                <div class="checkout-summary-row" id="checkoutDiscountRow" style="@(Model.DiscountAmount > 0 ? "" : "display:none")">
+                    <span>Giảm giá <small id="checkoutAppliedVoucher">@(Model.VoucherCode ?? "")</small></span>
+                    <strong id="checkoutDiscount">-@Model.DiscountAmount.ToString("N0", vi) ₫</strong>
+                </div>
 
                 <div class="checkout-summary-total">
                     <span>Tổng thanh toán</span>
-                    <strong>@Model.TotalAmount.ToString("N0", vi) ₫</strong>
+                    <strong id="checkoutTotal">@Model.TotalAmount.ToString("N0", vi) ₫</strong>
                 </div>
 
                 <button type="submit"
@@ -349,194 +363,96 @@
     }
 </main>
 
-@if (Model.SavedAddresses != null && Model.SavedAddresses.Any())
-{
-    <div class="checkout-address-modal"
-         id="checkoutAddressModal"
-         aria-hidden="true">
-        <button type="button"
-                class="checkout-address-modal__backdrop"
-                data-address-modal-close
-                aria-label="Đóng"></button>
+<div class="checkout-voucher-modal" id="voucherWalletModal" aria-hidden="true">
+    <section class="checkout-voucher-modal__panel" role="dialog" aria-modal="true" aria-labelledby="voucherWalletTitle">
+        <header class="checkout-voucher-modal__header">
+            <h2 id="voucherWalletTitle">Chọn Voucher của cửa hàng</h2>
+            <button type="button" id="closeVoucherWallet" aria-label="Đóng">×</button>
+        </header>
+        <form class="checkout-voucher-modal__quick-apply" id="voucherModalApplyForm">
+            <label class="visually-hidden" for="voucherModalCodeInput">Nhập mã voucher</label>
+            <input id="voucherModalCodeInput" type="text" maxlength="30" placeholder="Nhập mã voucher" autocomplete="off" />
+            <button type="submit" id="applyVoucherModalButton">Áp dụng</button>
+        </form>
+        <div id="voucherWalletList" class="checkout-voucher-wallet-list" aria-live="polite"><p>Đang tải voucher...</p></div>
+        <footer class="checkout-voucher-modal__footer">
+            <p id="voucherSelectionSummary">Chưa chọn voucher</p>
+            <div>
+                <button type="button" class="checkout-voucher-modal__back" data-voucher-modal-close>Trở lại</button>
+                <button type="button" class="checkout-voucher-modal__accept" id="confirmVoucherSelection" disabled>Đồng ý</button>
+            </div>
+        </footer>
+    </section>
+</div>
 
-        <section class="checkout-address-modal__dialog"
-                 role="dialog"
-                 aria-modal="true"
-                 aria-labelledby="addressModalTitle">
-            <header>
-                <h2 id="addressModalTitle">Chọn địa chỉ nhận hàng</h2>
-                <button type="button"
-                        class="checkout-address-modal__x"
-                        data-address-modal-close
-                        aria-label="Đóng">
-                    ×
-                </button>
-            </header>
+<div class="checkout-address-modal" id="checkoutAddressModal" aria-hidden="true">
+    <button type="button" class="checkout-address-modal__backdrop" data-address-modal-close aria-label="Đóng"></button>
+    <section class="checkout-address-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="addressModalTitle">
+        <header class="checkout-address-modal__header">
+            <h2 id="addressModalTitle">Địa chỉ của tôi</h2>
+            <button type="button" class="checkout-address-modal__x" data-address-modal-close aria-label="Đóng">×</button>
+        </header>
 
-            <div class="checkout-address-modal__list">
-                @foreach (var address in Model.SavedAddresses)
+        <div class="checkout-address-modal__list" id="checkoutAddressList">
+            @if (Model.SavedAddresses != null && Model.SavedAddresses.Any())
+            {
+                foreach (var address in Model.SavedAddresses)
                 {
                     <label class="checkout-address-choice">
-                        <input type="radio"
-                               name="checkoutAddressChoice"
-                               value="@address.AddressId"
-                               data-name="@address.ReceiverName"
-                               data-phone="@address.Phone"
-                               data-street="@address.StreetAddress"
-                               data-province="@address.Province"
-                               data-district="@address.District"
-                               data-ward="@address.Ward"
+                        <input type="radio" name="checkoutAddressChoice" value="@address.AddressId"
+                               data-name="@address.ReceiverName" data-phone="@address.Phone"
+                               data-street="@address.StreetAddress" data-province="@address.Province"
+                               data-district="@address.District" data-ward="@address.Ward"
                                data-default="@(address.IsDefault ? "true" : "false")"
                                @(Model.SelectedAddressId == address.AddressId ? "checked" : "") />
-
-                        <span>
-                            <strong>@address.ReceiverName</strong> · @address.Phone
-
-                            @if (address.IsDefault)
-                            {
-                                <em>Mặc định</em>
-                            }
-
+                        <span class="checkout-address-choice__copy">
+                            <span class="checkout-address-choice__person">
+                                <strong>@address.ReceiverName</strong><i aria-hidden="true">|</i><span>@address.Phone</span>
+                                @if (address.IsDefault)
+                                {<em>Mặc định</em>}
+                            </span>
                             <small>@address.FullAddress</small>
                         </span>
                     </label>
                 }
+            }
+            else
+            {
+                <p class="checkout-address-empty-modal">Bạn chưa lưu địa chỉ nào. Hãy thêm địa chỉ mới bên dưới.</p>
+            }
+        </div>
+
+        <div class="checkout-address-modal__add-action">
+            <button type="button" id="showQuickAddressForm">+ Thêm địa chỉ mới</button>
+        </div>
+
+        <form id="quickAddressForm" class="checkout-quick-address-form" data-url="@Url.Action("QuickAddAddress", "Checkout", new { area = "Store" })" hidden>
+            @Html.AntiForgeryToken()
+            <div class="checkout-quick-address-form__grid">
+                <label>Họ tên người nhận<input name="ReceiverName" maxlength="100" required /></label>
+                <label>Số điện thoại<input name="Phone" type="tel" maxlength="20" required /></label>
+                <label class="is-full">Địa chỉ cụ thể<input name="StreetAddress" maxlength="255" required /></label>
+                <label>Tỉnh / Thành phố<input name="Province" maxlength="100" required /></label>
+                <label>Quận / Huyện<input name="District" maxlength="100" required /></label>
+                <label>Phường / Xã<input name="Ward" maxlength="100" required /></label>
             </div>
+            <div class="checkout-quick-address-form__actions">
+                <button type="button" class="checkout-address-modal__cancel" id="cancelQuickAddress">Quay lại danh sách</button>
+                <button type="submit" class="checkout-address-modal__confirm" id="saveQuickAddress">Lưu địa chỉ</button>
+            </div>
+        </form>
 
-            <footer>
-                <a href="@Url.Action("Addresses", "Account", new { area = "Store" })">
-                    Quản lý sổ địa chỉ
-                </a>
-
-                <div>
-                    <button type="button"
-                            class="checkout-address-modal__cancel"
-                            data-address-modal-close>
-                        Hủy
-                    </button>
-                    <button type="button"
-                            class="checkout-address-modal__confirm"
-                            id="applyAddress">
-                        Xác nhận
-                    </button>
-                </div>
-            </footer>
-        </section>
-    </div>
-}
+        <footer class="checkout-address-modal__footer" id="checkoutAddressFooter">
+            <div>
+                <button type="button" class="checkout-address-modal__cancel" data-address-modal-close>Hủy</button>
+                <button type="button" class="checkout-address-modal__confirm" id="applyAddress">Xác nhận</button>
+            </div>
+        </footer>
+    </section>
+</div>
+<div class="checkout-address-toast" id="checkoutAddressToast" role="status" aria-live="polite">Đã cập nhật địa chỉ nhận hàng</div>
 
 @section scripts {
-    <script>
-        (function () {
-            var form = document.getElementById("checkoutForm");
-            var button = document.getElementById("placeOrderButton");
-            var radios = document.querySelectorAll(".checkout-payment-radio");
-            var bankInfo = document.getElementById("bankTransferInfo");
-
-            function updatePayment() {
-                var selected =
-                    document.querySelector(".checkout-payment-radio:checked");
-
-                if (bankInfo) {
-                    bankInfo.hidden =
-                        !selected || selected.value !== "BANK_TRANSFER";
-                }
-            }
-
-            radios.forEach(function (radio) {
-                radio.addEventListener("change", updatePayment);
-            });
-
-            updatePayment();
-
-            if (form) {
-                form.addEventListener("submit", function () {
-                    if (!form.checkValidity()) return;
-
-                    if (button) {
-                        button.disabled = true;
-                        button.querySelector("span").textContent =
-                            "Đang xử lý...";
-                    }
-                });
-            }
-
-            var modal = document.getElementById("checkoutAddressModal");
-
-            function closeModal() {
-                if (!modal) return;
-
-                modal.classList.remove("is-open");
-                modal.setAttribute("aria-hidden", "true");
-                document.body.classList.remove("checkout-modal-open");
-            }
-
-            document.querySelectorAll("[data-address-modal-open]")
-                .forEach(function (element) {
-                    element.addEventListener("click", function () {
-                        if (!modal) return;
-
-                        modal.classList.add("is-open");
-                        modal.setAttribute("aria-hidden", "false");
-                        document.body.classList.add("checkout-modal-open");
-                    });
-                });
-
-            document.querySelectorAll("[data-address-modal-close]")
-                .forEach(function (element) {
-                    element.addEventListener("click", closeModal);
-                });
-
-            document.addEventListener("keydown", function (event) {
-                if (event.key === "Escape") closeModal();
-            });
-
-            var applyButton = document.getElementById("applyAddress");
-
-            if (applyButton) {
-                applyButton.addEventListener("click", function () {
-                    var choice = document.querySelector(
-                        "input[name='checkoutAddressChoice']:checked");
-
-                    if (!choice) return;
-
-                    document.getElementById("SelectedAddressId").value =
-                        choice.value;
-                    document.getElementById("ReceiverName").value =
-                        choice.dataset.name || "";
-                    document.getElementById("ReceiverPhone").value =
-                        choice.dataset.phone || "";
-                    document.getElementById("StreetAddress").value =
-                        choice.dataset.street || "";
-                    document.getElementById("Province").value =
-                        choice.dataset.province || "";
-                    document.getElementById("District").value =
-                        choice.dataset.district || "";
-                    document.getElementById("Ward").value =
-                        choice.dataset.ward || "";
-
-                    document.getElementById("previewName").textContent =
-                        choice.dataset.name || "";
-                    document.getElementById("previewPhone").textContent =
-                        choice.dataset.phone || "";
-                    document.getElementById("previewAddress").textContent =
-                        [
-                            choice.dataset.street,
-                            choice.dataset.ward,
-                            choice.dataset.district,
-                            choice.dataset.province
-                        ].filter(Boolean).join(", ");
-
-                    var badge = document.getElementById("previewDefault");
-
-                    if (badge) {
-                        badge.style.display =
-                            choice.dataset.default === "true" ? "" : "none";
-                    }
-
-                    closeModal();
-                });
-            }
-        })();
-    </script>
+    <script src="@Url.Content("~/Scripts/store/voucher/checkout-voucher.js")?v=3"></script>
+    <script src="@Url.Content("~/Scripts/store/voucher/checkout-form.js")?v=2"></script>
 }

@@ -36,8 +36,13 @@
         <AssociationConnector Association="ltw_final_projectModel.FK_ChatConversations_Users_CustomerId" />
         <AssociationConnector Association="ltw_final_projectModel.FK_ChatMessages_ChatConversations" />
         <AssociationConnector Association="ltw_final_projectModel.FK_ChatMessages_Users_SenderId" />
-        <EntityTypeShape EntityType="ltw_final_projectModel.UserNotification" Width="1.5" PointX="5.25" PointY="0.75" />
+        <EntityTypeShape EntityType="ltw_final_projectModel.UserNotification" Width="1.5" PointX="6.25" PointY="0.5" />
         <AssociationConnector Association="ltw_final_projectModel.FK_UserNotifications_Users_UserId" />
+        <EntityTypeShape EntityType="ltw_final_projectModel.UserVoucher" Width="1.5" PointX="9.625" PointY="12.75" />
+        <EntityTypeShape EntityType="ltw_final_projectModel.Voucher" Width="1.5" PointX="7.375" PointY="13" />
+        <AssociationConnector Association="ltw_final_projectModel.FK_Orders_Vouchers" />
+        <AssociationConnector Association="ltw_final_projectModel.FK_UserVouchers_Users" />
+        <AssociationConnector Association="ltw_final_projectModel.FK_UserVouchers_Vouchers" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

@@ -105,12 +105,49 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels
         }
     }
 
+    public class QuickAddAddressViewModel
+    {
+        public string ReceiverName
+        {
+            get; set;
+        }
+        public string Phone
+        {
+            get; set;
+        }
+        public string StreetAddress
+        {
+            get; set;
+        }
+        public string Province
+        {
+            get; set;
+        }
+        public string District
+        {
+            get; set;
+        }
+        public string Ward
+        {
+            get; set;
+        }
+    }
+
     public class CheckoutViewModel
     {
         public string Source
         {
             get; set;
         }
+        public string VoucherCode
+        {
+            get; set;
+        }
+        public long? VoucherId
+        {
+            get; set;
+        }
+        public List<VoucherViewModel> SavedVouchers { get; set; } = new List<VoucherViewModel>();
         public string SelectedItems
         {
             get; set;

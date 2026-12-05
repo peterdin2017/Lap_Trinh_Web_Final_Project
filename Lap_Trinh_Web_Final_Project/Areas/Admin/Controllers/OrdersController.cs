@@ -145,6 +145,8 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Admin.Controllers
                         return StatusError("Đơn hàng này không còn ở trạng thái được phép hủy.", 409);
                     }
 
+                    long userId = NotificationService.GetUserIdByAccountId(order.AccountId);
+                    VoucherService.RestoreForCancelledOrder(db, orderId, userId);
                     RestockOrder(db, order);
 
                     int affected = db.Database.ExecuteSqlCommand(

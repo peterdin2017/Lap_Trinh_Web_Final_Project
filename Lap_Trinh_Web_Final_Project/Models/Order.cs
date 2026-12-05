@@ -40,9 +40,12 @@ namespace Lap_Trinh_Web_Final_Project.Models
         public string CancelReason { get; set; }
         public string CancelledBy { get; set; }
         public Nullable<System.DateTime> CancelledAt { get; set; }
+        public Nullable<long> VoucherId { get; set; }
+        public string VoucherCode { get; set; }
     
         public virtual Account Account { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<OrderDetail> OrderDetails { get; set; }
+        public virtual Voucher Voucher { get; set; }
     }
 }

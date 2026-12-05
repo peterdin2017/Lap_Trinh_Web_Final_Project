@@ -1,0 +1,127 @@
+﻿.av-wallet-panel {
+    min-width: 0
+}
+
+.av-wallet-tabs {
+    display: flex;
+    gap: 22px;
+    border-bottom: 1px solid #e5e7eb;
+    margin-bottom: 18px
+}
+
+    .av-wallet-tabs a {
+        padding: 12px 2px;
+        color: #64748b;
+        text-decoration: none;
+        border-bottom: 2px solid transparent
+    }
+
+        .av-wallet-tabs a.active {
+            color: #1a94ff;
+            border-color: #1a94ff;
+            font-weight: 700
+        }
+
+.av-wallet-list {
+    display: grid;
+    gap: 12px
+}
+
+.av-wallet-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    border-radius: 12px
+}
+
+    .av-wallet-card.is-expired {
+        opacity: .65
+    }
+
+.av-wallet-mark {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: #eff6ff;
+    color: #1a94ff;
+    font-size: 21px
+}
+
+.av-wallet-info {
+    display: grid;
+    gap: 3px;
+    flex: 1
+}
+
+    .av-wallet-info strong {
+        color: #1a94ff;
+        letter-spacing: .04em
+    }
+
+    .av-wallet-info b {
+        font-size: 14px
+    }
+
+    .av-wallet-info span, .av-wallet-info small {
+        color: #64748b
+    }
+
+.av-wallet-use {
+    padding: 8px 13px;
+    border-radius: 8px;
+    background: #1a94ff;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 700
+}
+
+.av-wallet-badge {
+    color: #64748b;
+    background: #f1f5f9;
+    border-radius: 20px;
+    padding: 6px 10px;
+    font-size: 12px
+}
+
+.av-wallet-empty {
+    min-height: 250px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 10px;
+    color: #64748b;
+    text-align: center
+}
+
+    .av-wallet-empty i {
+        font-size: 34px;
+        color: #1a94ff
+    }
+
+    .av-wallet-empty strong {
+        color: #0f172a;
+        font-size: 17px
+    }
+
+    .av-wallet-empty a {
+        color: #1a94ff;
+        font-weight: 700;
+        text-decoration: none
+    }
+
+@media(max-width:620px) {
+    .av-wallet-card {
+        align-items: flex-start;
+        flex-wrap: wrap
+    }
+
+    .av-wallet-use, .av-wallet-badge {
+        margin-left: 58px
+    }
+}

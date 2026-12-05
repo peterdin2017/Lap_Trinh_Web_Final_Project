@@ -1,4 +1,5 @@
 ﻿using Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels.Account;
+using Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels;
 using Lap_Trinh_Web_Final_Project.Models;
 using Lap_Trinh_Web_Final_Project.Services;
 using System;
@@ -91,6 +92,29 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
             };
 
             return View("~/Areas/Store/Views/Account/Orders.cshtml", model);
+        }
+
+        [HttpGet]
+        public ActionResult Vouchers(string tab = "available")
+        {
+            long accountId;
+            if (!TryGetAccountId(out accountId))
+                return RedirectToAction("Index", "Login", new { area = "Store", returnUrl = Request.RawUrl });
+            long userId;
+            if (!long.TryParse(Convert.ToString(Session["UserId"]), out userId) || userId <= 0)
+                userId = NotificationService.GetUserIdByAccountId(accountId);
+            if (userId <= 0) return new HttpStatusCodeResult(403, "Không tìm thấy hồ sơ người dùng.");
+
+            var vouchers = VoucherService.GetWallet(db, userId);
+            string normalized = (tab ?? "available").ToLowerInvariant();
+            if (normalized != "used" && normalized != "expired") normalized = "available";
+            DateTime now = DateTime.Now;
+            vouchers = normalized == "used"
+                ? vouchers.Where(x => x.IsUsed).ToList()
+                : normalized == "expired"
+                    ? vouchers.Where(x => !x.IsUsed && (!x.IsUsable || x.EndDate < now)).ToList()
+                    : vouchers.Where(x => !x.IsUsed && x.IsUsable).ToList();
+            return View("~/Areas/Store/Views/Account/Vouchers.cshtml", new VoucherWalletViewModel { Tab = normalized, Vouchers = vouchers });
         }
 
         [HttpPost]
@@ -239,6 +263,10 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
                         return CancelOrderError("Chỉ có thể tự hủy đơn hàng đang chờ xác nhận.", 409);
                     }
 
+                    long voucherUserId;
+                    if (!long.TryParse(Convert.ToString(Session["UserId"]), out voucherUserId) || voucherUserId <= 0)
+                        voucherUserId = NotificationService.GetUserIdByAccountId(accountId);
+                    VoucherService.RestoreForCancelledOrder(db, orderId, voucherUserId);
                     RestockCancelledOrder(order);
                     int affected = db.Database.ExecuteSqlCommand(
                         @"UPDATE dbo.Orders

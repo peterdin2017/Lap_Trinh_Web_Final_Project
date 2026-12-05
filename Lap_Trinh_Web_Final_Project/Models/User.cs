@@ -21,6 +21,7 @@ namespace Lap_Trinh_Web_Final_Project.Models
             this.ChatConversations = new HashSet<ChatConversation>();
             this.ChatMessages = new HashSet<ChatMessage>();
             this.UserNotifications = new HashSet<UserNotification>();
+            this.UserVouchers = new HashSet<UserVoucher>();
         }
     
         public long UserId { get; set; }
@@ -42,5 +43,7 @@ namespace Lap_Trinh_Web_Final_Project.Models
         public virtual ICollection<ChatMessage> ChatMessages { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<UserNotification> UserNotifications { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<UserVoucher> UserVouchers { get; set; }
     }
 }

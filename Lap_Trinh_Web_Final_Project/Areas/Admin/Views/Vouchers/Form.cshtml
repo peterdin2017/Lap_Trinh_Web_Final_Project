@@ -1,0 +1,17 @@
+﻿@model Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels.VoucherViewModel
+@{ Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml"; bool edit = Model.VoucherId > 0; ViewBag.Title = edit ? "Sửa Voucher" : "Tạo Voucher"; }
+@section styles {
+    <link rel="stylesheet" href="@Url.Content("~/Content/admin/voucher/vouchers.css")?v=1" /> }
+<section class="av-form-page">
+    <a href="@Url.Action("Index")" class="av-back"><i class="bi bi-arrow-left"></i> Danh sách voucher</a><div class="av-form-card">
+        <h2>@(edit ? "Cập nhật voucher" : "Tạo voucher mới")</h2><p>Thiết lập điều kiện và thời gian hiệu lực.</p>
+        @using (Html.BeginForm(edit ? "Edit" : "Create", "Vouchers", new
+        {
+            area = "Admin"
+        }, FormMethod.Post))
+        {@Html.AntiForgeryToken() @Html.HiddenFor(x => x.VoucherId) @Html.HiddenFor(x => x.UsedCount) @Html.ValidationSummary(false, "", new { @class = "av-errors" })
+        <div class="av-fields"><label>Mã voucher * @Html.TextBoxFor(x => x.Code, new { required = "required", maxlength = "30", autocomplete = "off", @class = "av-input", data_uppercase = "true" })</label><label>Tên chương trình * @Html.TextBoxFor(x => x.Title, new { required = "required", maxlength = "150", @class = "av-input" })</label><label>Loại giảm giá * @Html.DropDownListFor(x => x.DiscountType, new SelectList(new[] { new { Value = "FIXED", Text = "Giảm số tiền" }, new { Value = "PERCENT", Text = "Giảm phần trăm" } }, "Value", "Text", Model.DiscountType), new { @class = "av-input", id = "discountType" })</label><label>Mức giảm * @Html.TextBoxFor(x => x.DiscountValue, new { type = "number", min = "1", step = "0.01", required = "required", @class = "av-input" })</label><label id="maxDiscountField">Giảm tối đa @Html.TextBoxFor(x => x.MaxDiscountAmount, new { type = "number", min = "0", step = "1000", @class = "av-input" })</label><label>Đơn tối thiểu * @Html.TextBoxFor(x => x.MinOrderAmount, new { type = "number", min = "0", step = "1000", required = "required", @class = "av-input" })</label><label>Số lượt phát hành * @Html.TextBoxFor(x => x.UsageLimit, new { type = "number", min = Model.UsedCount, required = "required", @class = "av-input" })</label><label>Ngày bắt đầu * @Html.TextBoxFor(x => x.StartDate, "{0:yyyy-MM-ddTHH:mm}", new { type = "datetime-local", required = "required", @class = "av-input" })</label><label>Ngày kết thúc * @Html.TextBoxFor(x => x.EndDate, "{0:yyyy-MM-ddTHH:mm}", new { type = "datetime-local", required = "required", @class = "av-input" })</label><label>Trạng thái @Html.DropDownListFor(x => x.Status, new SelectList(new[] { new { Value = "active", Text = "Đang hoạt động" }, new { Value = "inactive", Text = "Đang ẩn" } }, "Value", "Text", Model.Status), new { @class = "av-input" })</label></div><div class="av-buttons"><a class="av-cancel" href="@Url.Action("Index")">Quay lại</a><button class="av-save" type="submit">Lưu voucher</button></div>}
+    </div>
+</section>
+@section scripts {
+    <script src="@Url.Content("~/Scripts/admin/voucher/voucher-form.js")?v=1"></script> }

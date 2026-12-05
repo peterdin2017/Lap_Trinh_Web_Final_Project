@@ -4,6 +4,11 @@
 
 @{
     bool daDangNhap = Session["AccountId"] != null;
+    string currentController = Convert.ToString(ViewContext.RouteData.Values["controller"]);
+    string currentAction = Convert.ToString(ViewContext.RouteData.Values["action"]);
+    bool homeActive = string.Equals(currentController, "Home", StringComparison.OrdinalIgnoreCase)
+        && (string.IsNullOrWhiteSpace(currentAction) || string.Equals(currentAction, "Index", StringComparison.OrdinalIgnoreCase));
+    bool promotionsActive = string.Equals(currentController, "Promotions", StringComparison.OrdinalIgnoreCase);
 
     string ten = ((Session["AccountName"] as string)
         ?? (Session["AccountEmail"] as string)
@@ -240,12 +245,13 @@
         </div>
 
         <nav class="store-nav" aria-label="Điều hướng cửa hàng">
-            <a class="store-nav__link is-active"
+            <a class="store-nav__link @(homeActive ? "is-active" : "")"
                href="@Url.Action("Index", "Home", new { area = "Store" })">
                 Trang chủ
             </a>
             <a class="store-nav__link" href="#store-products">Sản phẩm</a>
-            <a class="store-nav__link" href="#store-promotions">Khuyến mãi</a>
+            <a class="store-nav__link @(promotionsActive ? "is-active" : "")"
+               href="@Url.Action("Index", "Promotions", new { area = "Store" })">Khuyến mãi</a>
             <a class="store-nav__link" href="#store-support">Hỗ trợ</a>
         </nav>
     </div>

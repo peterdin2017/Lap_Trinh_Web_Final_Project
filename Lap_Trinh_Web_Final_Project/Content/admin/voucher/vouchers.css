@@ -1,0 +1,211 @@
+﻿.av-page, .av-form-page {
+    color: var(--admin-text-primary);
+    font-family: inherit
+}
+
+.av-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px
+}
+
+    .av-heading h2, .av-form-card h2 {
+        font-size: 22px;
+        font-weight: 700;
+        margin: 0
+    }
+
+    .av-heading p, .av-form-card > p {
+        color: var(--admin-text-muted);
+        margin: 5px 0 0
+    }
+
+.av-table-wrap, .av-form-card {
+    background: var(--admin-bg-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: 12px;
+    overflow: auto;
+    box-shadow: var(--admin-shadow)
+}
+
+.av-table {
+    width: 100%;
+    border-collapse: collapse
+}
+
+    .av-table th, .av-table td {
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--admin-border);
+        text-align: left;
+        white-space: nowrap
+    }
+
+    .av-table th {
+        background: var(--admin-bg-subtle);
+        color: var(--admin-text-secondary);
+        font-size: 12px;
+        text-transform: uppercase
+    }
+
+    .av-table td small {
+        display: block;
+        color: var(--admin-text-muted);
+        margin-top: 4px
+    }
+
+.av-code {
+    color: var(--admin-primary);
+    font-size: 15px
+}
+
+.av-progress {
+    height: 5px;
+    background: var(--admin-bg-hover);
+    border-radius: 9px;
+    margin-top: 6px;
+    min-width: 70px
+}
+
+    .av-progress span {
+        display: block;
+        height: 100%;
+        background: var(--admin-primary);
+        border-radius: 9px
+    }
+
+.av-status {
+    display: inline-block;
+    border-radius: 20px;
+    padding: 5px 9px;
+    font-size: 12px
+}
+
+    .av-status.is-active {
+        background: rgba(16,185,129,.14);
+        color: #10B981
+    }
+
+    .av-status.is-expired {
+        background: rgba(245,158,11,.15);
+        color: #F59E0B
+    }
+
+    .av-status.is-hidden {
+        background: var(--admin-bg-subtle);
+        color: var(--admin-text-muted)
+    }
+
+.av-primary, .av-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border: 1px solid var(--admin-border-strong);
+    background: var(--admin-bg-subtle);
+    color: var(--admin-text-primary);
+    border-radius: 8px;
+    text-decoration: none
+}
+
+.av-primary {
+    background: var(--admin-primary);
+    color: white;
+    border-color: var(--admin-primary);
+    font-weight: 700
+}
+
+.av-actions {
+    display: flex;
+    gap: 6px
+}
+
+.av-inline {
+    display: inline
+}
+
+.av-empty {
+    text-align: center !important;
+    color: var(--admin-text-muted);
+    padding: 42px !important
+}
+
+.av-table tr:last-child td {
+    border-bottom: 0
+}
+
+.av-form-page {
+    max-width: 900px;
+    margin: auto
+}
+
+.av-back {
+    display: inline-block;
+    margin: 0 0 14px;
+    color: var(--admin-primary);
+    text-decoration: none
+}
+
+.av-form-card {
+    padding: 24px
+}
+
+    .av-form-card > p {
+        margin: 5px 0 20px
+    }
+
+.av-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px
+}
+
+    .av-fields label {
+        display: grid;
+        gap: 7px;
+        font-weight: 600
+    }
+
+.av-input {
+    width: 100%;
+    border: 1px solid var(--admin-border-strong);
+    border-radius: 8px;
+    background: var(--admin-input-bg);
+    color: var(--admin-text-primary);
+    padding: 10px 12px;
+    font: inherit
+}
+
+.av-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px
+}
+
+.av-cancel, .av-save {
+    padding: 10px 16px;
+    border-radius: 8px;
+    text-decoration: none;
+    border: 1px solid var(--admin-border-strong);
+    color: var(--admin-text-primary);
+    background: var(--admin-bg-subtle)
+}
+
+.av-save {
+    background: var(--admin-primary);
+    color: white;
+    border-color: var(--admin-primary);
+    font-weight: 700
+}
+
+.av-errors {
+    color: #ef4444;
+    margin-bottom: 12px
+}
+
+@media(max-width:700px) {
+    .av-fields {
+        grid-template-columns: 1fr
+    }
+}

@@ -40,4 +40,10 @@
         </svg>
         <span>Đơn hàng của tôi</span>
     </a>
+
+    <a class="account-sidebar__link @(activePage == "Vouchers" ? "is-active" : "")"
+       href="@Url.Action("Vouchers", "Account", new { area = "Store" })">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7Z"></path><path d="M9 8v2m0 4v2"></path></svg>
+        <span>Voucher của tôi</span>
+    </a>
 </aside>

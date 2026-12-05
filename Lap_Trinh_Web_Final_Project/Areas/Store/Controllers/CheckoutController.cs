@@ -1,5 +1,6 @@
 ﻿using Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels;
 using Lap_Trinh_Web_Final_Project.Models;
+using Lap_Trinh_Web_Final_Project.Services;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -71,6 +72,7 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
                 }
 
                 CalculateTotals(model);
+                LoadVoucherWallet(model, userId);
                 return View(model);
             }
             catch (InvalidOperationException ex)
@@ -221,6 +223,14 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
                     decimal shippingFee =
                         subtotal >= 1000000m ? 0m : 30000m;
                     decimal discount = 0m;
+                    VoucherViewModel appliedVoucher = null;
+                    if (!string.IsNullOrWhiteSpace(model.VoucherCode))
+                    {
+                        appliedVoucher = VoucherService.FindByCode(
+                            db, userId, model.VoucherCode, subtotal, false);
+                        discount = appliedVoucher.DiscountAmount;
+                        model.VoucherId = appliedVoucher.VoucherId;
+                    }
                     DateTime now = VietnamNow();
 
                     var order = new Order
@@ -248,6 +258,16 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
 
                     db.Orders.Add(order);
                     db.SaveChanges();
+
+                    if (appliedVoucher != null)
+                    {
+                        VoucherService.Consume(db, userId, appliedVoucher);
+                        db.Database.ExecuteSqlCommand(
+                            "UPDATE dbo.Orders SET VoucherId=@voucherId, VoucherCode=@voucherCode WHERE OrderId=@orderId",
+                            new System.Data.SqlClient.SqlParameter("@voucherId", appliedVoucher.VoucherId),
+                            new System.Data.SqlClient.SqlParameter("@voucherCode", appliedVoucher.Code),
+                            new System.Data.SqlClient.SqlParameter("@orderId", order.OrderId));
+                    }
 
                     foreach (var line in lines)
                     {
@@ -411,6 +431,8 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
                     model.BuyNowQuantity);
 
                 CalculateTotals(model);
+                LoadVoucherWallet(model, userId);
+                ApplyRetainedVoucher(model, userId);
             }
             catch (InvalidOperationException ex)
             {
@@ -611,7 +633,7 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
                                StreetAddress, Province, District, Ward, IsDefault
                         FROM dbo.UserAddresses
                         WHERE AccountId = @AccountId
-                        ORDER BY IsDefault DESC, CreatedAt DESC, AddressId DESC";
+                        ORDER BY IsDefault DESC, AddressId DESC";
 
                     var parameter = command.CreateParameter();
                     parameter.ParameterName = "@AccountId";
@@ -647,6 +669,96 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
             return result;
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult QuickAddAddress(QuickAddAddressViewModel model)
+        {
+            long accountId;
+            long userId;
+            if (!TryGetLogin(out accountId, out userId))
+            {
+                Response.StatusCode = 401;
+                return Json(new { success = false, message = "Vui lòng đăng nhập lại để thêm địa chỉ." });
+            }
+
+            model = model ?? new QuickAddAddressViewModel();
+            model.ReceiverName = (model.ReceiverName ?? string.Empty).Trim();
+            model.Phone = (model.Phone ?? string.Empty).Trim();
+            model.StreetAddress = (model.StreetAddress ?? string.Empty).Trim();
+            model.Province = (model.Province ?? string.Empty).Trim();
+            model.District = (model.District ?? string.Empty).Trim();
+            model.Ward = (model.Ward ?? string.Empty).Trim();
+
+            if (model.ReceiverName.Length == 0 || model.ReceiverName.Length > 100 ||
+                model.Phone.Length == 0 || model.Phone.Length > 20 ||
+                !Regex.IsMatch(model.Phone, @"^[0-9+\s().-]{9,20}$") ||
+                model.StreetAddress.Length == 0 || model.StreetAddress.Length > 255 ||
+                model.Province.Length == 0 || model.Province.Length > 100 ||
+                model.District.Length == 0 || model.District.Length > 100 ||
+                model.Ward.Length == 0 || model.Ward.Length > 100)
+            {
+                Response.StatusCode = 400;
+                return Json(new { success = false, message = "Vui lòng nhập đầy đủ thông tin địa chỉ hợp lệ." });
+            }
+
+            try
+            {
+                bool isFirstAddress = !db.UserAddresses.Any(x => x.AccountId == accountId);
+                var address = new UserAddress
+                {
+                    AccountId = accountId,
+                    RecipientName = model.ReceiverName,
+                    Phone = model.Phone,
+                    StreetAddress = model.StreetAddress,
+                    Province = model.Province,
+                    District = model.District,
+                    Ward = model.Ward,
+                    IsDefault = isFirstAddress,
+                    CreatedAt = DateTime.Now,
+                    UpdatedAt = DateTime.Now
+                };
+
+                db.UserAddresses.Add(address);
+                db.SaveChanges();
+
+                var result = new CheckoutAddressViewModel
+                {
+                    AddressId = address.AddressId,
+                    ReceiverName = address.RecipientName,
+                    Phone = address.Phone,
+                    StreetAddress = address.StreetAddress,
+                    Province = address.Province,
+                    District = address.District,
+                    Ward = address.Ward,
+                    IsDefault = address.IsDefault
+                };
+
+                return Json(new
+                {
+                    success = true,
+                    message = "Đã thêm địa chỉ nhận hàng.",
+                    address = new
+                    {
+                        addressId = result.AddressId,
+                        receiverName = result.ReceiverName,
+                        phone = result.Phone,
+                        streetAddress = result.StreetAddress,
+                        province = result.Province,
+                        district = result.District,
+                        ward = result.Ward,
+                        fullAddress = result.FullAddress,
+                        isDefault = result.IsDefault
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceError("Checkout QuickAddAddress failed: " + ex);
+                Response.StatusCode = 500;
+                return Json(new { success = false, message = "Không thể lưu địa chỉ lúc này. Vui lòng thử lại." });
+            }
+        }
+
         private static void ComposeShippingAddress(
             CheckoutViewModel model)
         {
@@ -676,6 +788,107 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
             model.ShippingFee =
                 model.Subtotal >= 1000000m ? 0m : 30000m;
             model.DiscountAmount = 0m;
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public ActionResult ApplyVoucher(string code, string source, string selectedItems,
+            long? productId, long? variantId, int quantity = 1)
+        {
+            long accountId, userId;
+            if (!TryGetLogin(out accountId, out userId))
+            {
+                string checkoutUrl = Url.Action("Index", "Checkout", new { area = "Store", items = selectedItems, productId = productId, variantId = variantId, quantity = quantity });
+                return Json(new { success = false, loginUrl = Url.Action("Index", "Login", new { area = "Store", returnUrl = checkoutUrl }), message = "Vui lòng đăng nhập để sử dụng voucher." });
+            }
+            try
+            {
+                var lines = LoadCheckoutLines(userId, source, selectedItems, productId, variantId, quantity);
+                decimal subtotal = lines.Sum(x => x.LineTotal);
+                decimal shipping = subtotal >= 1000000m ? 0m : 30000m;
+                // Các voucher đang phát hành công khai cũng có thể áp dụng trực tiếp;
+                // voucher đã lưu vẫn được kiểm tra quyền sử dụng trong VoucherService.
+                var voucher = VoucherService.FindByCode(db, userId, code, subtotal, false);
+                return Json(new { success = true, voucherId = voucher.VoucherId, code = voucher.Code, title = voucher.Title, discount = voucher.DiscountAmount, subtotal = subtotal, shipping = shipping, total = Math.Max(0m, subtotal + shipping - voucher.DiscountAmount), message = "Đã áp dụng voucher " + voucher.Code + "." });
+            }
+            catch (InvalidOperationException ex) { return Json(new { success = false, message = ex.Message }); }
+            catch (Exception ex) { System.Diagnostics.Trace.TraceError("Apply voucher failed: " + ex); return Json(new { success = false, message = "Không thể kiểm tra voucher lúc này." }); }
+        }
+
+        [HttpGet]
+        public ActionResult GetVoucherWallet(string source, string selectedItems, long? productId, long? variantId, int quantity = 1)
+        {
+            long accountId, userId;
+            if (!TryGetLogin(out accountId, out userId)) return new HttpStatusCodeResult(401);
+            try
+            {
+                var lines = LoadCheckoutLines(userId, source, selectedItems, productId, variantId, quantity);
+                decimal subtotal = lines.Sum(x => x.LineTotal);
+                var vouchers = VoucherService.GetPromotions(db, userId)
+                    .Where(v => !v.IsSaved || !v.IsUsed)
+                    .Select(v =>
+                    {
+                        v.IsUsable = (!v.IsSaved || !v.IsUsed) &&
+                                      subtotal >= v.MinOrderAmount &&
+                                      v.UsedCount < v.UsageLimit;
+                        if (v.IsUsable)
+                        {
+                            decimal amount = v.DiscountType == "PERCENT" ? subtotal * v.DiscountValue / 100m : v.DiscountValue;
+                            if (v.DiscountType == "PERCENT" && v.MaxDiscountAmount.HasValue) amount = Math.Min(amount, v.MaxDiscountAmount.Value);
+                            v.DiscountAmount = Math.Min(subtotal, Math.Round(amount, 0, MidpointRounding.AwayFromZero));
+                        }
+                        else
+                        {
+                            v.DiscountAmount = 0m;
+                        }
+                        return v;
+                    })
+                    .OrderByDescending(v => v.IsUsable)
+                    .ThenBy(v => v.EndDate)
+                    .Select(v => new
+                    {
+                        v.VoucherId,
+                        v.Code,
+                        v.Title,
+                        v.DiscountType,
+                        v.DiscountValue,
+                        v.MaxDiscountAmount,
+                        v.MinOrderAmount,
+                        v.UsedCount,
+                        v.UsageLimit,
+                        v.EndDate,
+                        v.IsSaved,
+                        v.IsUsed,
+                        v.IsUsable,
+                        v.DiscountAmount,
+                        RemainingAmount = Math.Max(0m, v.MinOrderAmount - subtotal)
+                    })
+                    .ToList();
+                return Json(new { success = true, subtotal = subtotal, vouchers = vouchers }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex) { System.Diagnostics.Trace.TraceError("Load voucher wallet failed: " + ex); return Json(new { success = false, message = "Không thể tải ví voucher." }, JsonRequestBehavior.AllowGet); }
+        }
+
+        private void LoadVoucherWallet(CheckoutViewModel model, long userId)
+        {
+            try { model.SavedVouchers = VoucherService.GetWallet(db, userId).ToList(); }
+            catch (Exception ex) { System.Diagnostics.Trace.TraceError("Load checkout voucher wallet failed: " + ex); model.SavedVouchers = new List<VoucherViewModel>(); }
+        }
+
+        private void ApplyRetainedVoucher(CheckoutViewModel model, long userId)
+        {
+            if (string.IsNullOrWhiteSpace(model.VoucherCode)) return;
+            try
+            {
+                var voucher = VoucherService.FindByCode(db, userId, model.VoucherCode, model.Subtotal, false);
+                model.VoucherCode = voucher.Code;
+                model.VoucherId = voucher.VoucherId;
+                model.DiscountAmount = voucher.DiscountAmount;
+            }
+            catch (InvalidOperationException ex)
+            {
+                model.VoucherCode = null;
+                TempData["Warning"] = ex.Message;
+            }
         }
 
         private static List<SelectedCartItem> ParseSelectedItems(

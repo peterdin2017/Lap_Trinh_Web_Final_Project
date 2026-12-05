@@ -1057,3 +1057,306 @@
             width: 12px;
         }
 }
+
+/* Checkout address preview: two readable rows. Keep these rules after legacy styles. */
+.checkout-page .checkout-address-preview {
+    display: block;
+    margin-bottom: 22px;
+    padding: 14px 16px;
+    border-color: #e5e7eb;
+    border-radius: 10px
+}
+
+.checkout-page .checkout-address-preview__person {
+    display: flex;
+    min-height: 22px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px
+}
+
+    .checkout-page .checkout-address-preview__person strong {
+        color: #0f172a;
+        font-weight: 700
+    }
+
+    .checkout-page .checkout-address-preview__person span:not(.checkout-address-badge) {
+        color: #475569
+    }
+
+    .checkout-page .checkout-address-preview__person .checkout-address-preview__separator {
+        color: #cbd5e1
+    }
+
+.checkout-page .checkout-address-preview p {
+    margin: 0;
+    color: #475569;
+    font-size: 13.5px;
+    line-height: 1.5
+}
+
+.checkout-page .checkout-address-preview .checkout-address-badge {
+    padding: 2px 10px;
+    border-radius: 6px;
+    font-size: 12px
+}
+
+/* Checkout address selector and inline add-address form. */
+.checkout-address-modal__dialog {
+    width: min(520px,100%);
+    max-height: min(88vh,700px);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    border-radius: 14px
+}
+
+    .checkout-address-modal__dialog > [hidden], .checkout-quick-address-form[hidden], .checkout-address-modal__list[hidden], .checkout-address-modal__add-action[hidden], .checkout-address-modal__footer[hidden] {
+        display: none !important
+    }
+
+.checkout-address-modal__header {
+    flex: none
+}
+
+.checkout-address-modal__list {
+    max-height: 360px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    gap: 10px;
+    padding: 14px 20px;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent
+}
+
+.checkout-address-choice {
+    align-items: center;
+    padding: 13px 14px;
+    border-color: #e5e7eb;
+    border-radius: 10px;
+    background: #fff;
+    transition: border-color .16s,background .16s,box-shadow .16s
+}
+
+    .checkout-address-choice:has(input:checked) {
+        border-color: #1a94ff;
+        background: #eff6ff;
+        box-shadow: 0 0 0 1px rgba(26,148,255,.08)
+    }
+
+    .checkout-address-choice > input {
+        flex: none;
+        width: 17px;
+        height: 17px;
+        margin: 0;
+        accent-color: #1a94ff
+    }
+
+.checkout-address-choice__copy {
+    display: block;
+    min-width: 0;
+    flex: 1
+}
+
+.checkout-address-choice__person {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    color: #475569;
+    font-size: 13px
+}
+
+    .checkout-address-choice__person strong {
+        color: #0f172a;
+        font-size: 14px;
+        font-weight: 700
+    }
+
+    .checkout-address-choice__person i {
+        color: #cbd5e1;
+        font-style: normal
+    }
+
+    .checkout-address-choice__person em {
+        margin: 0;
+        padding: 2px 8px;
+        border-radius: 6px;
+        background: #1a94ff;
+        color: #fff;
+        font-size: 10px;
+        font-style: normal;
+        font-weight: 700
+    }
+
+.checkout-address-choice__copy > small {
+    display: block;
+    margin-top: 5px;
+    color: #475569;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere
+}
+
+.checkout-address-empty-modal {
+    margin: 0;
+    padding: 18px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 9px;
+    color: #64748b;
+    text-align: center;
+    font-size: 13px
+}
+
+.checkout-address-modal__add-action {
+    padding: 0 20px 14px
+}
+
+    .checkout-address-modal__add-action button {
+        width: 100%;
+        min-height: 40px;
+        border: 1px dashed #93c5fd;
+        border-radius: 9px;
+        background: #f8fbff;
+        color: #1a94ff;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer
+    }
+
+        .checkout-address-modal__add-action button:hover {
+            border-color: #1a94ff;
+            background: #eff6ff
+        }
+
+.checkout-address-modal__footer {
+    flex: none;
+    padding: 14px 20px 18px
+}
+
+    .checkout-address-modal__footer > div {
+        margin-left: auto
+    }
+
+.checkout-quick-address-form {
+    padding: 16px 20px 18px;
+    overflow: auto
+}
+
+.checkout-quick-address-form__grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 12px
+}
+
+    .checkout-quick-address-form__grid label {
+        display: grid;
+        gap: 6px;
+        color: #475569;
+        font-size: 12px;
+        font-weight: 600
+    }
+
+        .checkout-quick-address-form__grid label.is-full {
+            grid-column: 1/-1
+        }
+
+    .checkout-quick-address-form__grid input {
+        box-sizing: border-box;
+        width: 100%;
+        height: 39px;
+        padding: 0 11px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        background: #fff;
+        color: #0f172a;
+        font: inherit;
+        font-size: 13px
+    }
+
+        .checkout-quick-address-form__grid input:focus {
+            outline: 0;
+            border-color: #1a94ff;
+            box-shadow: 0 0 0 3px rgba(26,148,255,.12)
+        }
+
+.checkout-quick-address-form__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid #e5e7eb
+}
+
+    .checkout-quick-address-form__actions button {
+        min-height: 38px;
+        padding: 0 14px
+    }
+
+        .checkout-quick-address-form__actions button:disabled {
+            opacity: .65;
+            cursor: wait
+        }
+
+.checkout-address-toast {
+    position: fixed;
+    top: 22px;
+    right: 22px;
+    z-index: 13000;
+    max-width: calc(100vw - 32px);
+    padding: 12px 16px;
+    border: 1px solid #bbf7d0;
+    border-radius: 10px;
+    background: #f0fdf4;
+    box-shadow: 0 10px 28px rgba(15,23,42,.14);
+    color: #047857;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    transform: translateY(-8px);
+    pointer-events: none;
+    transition: opacity .2s,transform .2s
+}
+
+    .checkout-address-toast.is-visible {
+        opacity: 1;
+        transform: translateY(0)
+    }
+
+@media(max-width:520px) {
+    .checkout-address-modal {
+        padding: 12px
+    }
+
+    .checkout-address-modal__dialog {
+        max-height: 92vh
+    }
+
+    .checkout-address-modal__list {
+        padding: 12px 14px
+    }
+
+    .checkout-address-modal__add-action {
+        padding: 0 14px 12px
+    }
+
+    .checkout-quick-address-form {
+        padding: 14px
+    }
+
+    .checkout-quick-address-form__grid {
+        grid-template-columns: 1fr
+    }
+
+        .checkout-quick-address-form__grid label.is-full {
+            grid-column: auto
+        }
+
+    .checkout-address-toast {
+        top: 12px;
+        right: 12px
+    }
+}
