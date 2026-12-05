@@ -1,0 +1,191 @@
+﻿@using System.Globalization
+@using Lap_Trinh_Web_Final_Project.Areas.Admin.ViewModels
+@model ProductDiscountPageViewModel
+@{
+    CultureInfo vi = new CultureInfo("vi-VN");
+}
+
+@section styles {
+    <link rel="stylesheet" href="@Url.Content("~/Content/admin/product-discounts/product-discounts.css")?v=1" />
+}
+
+<div class="pd-page" data-product-discounts
+     data-quick-url="@Url.Action("ApplyQuick", "ProductDiscounts", new { area = "Admin" })"
+     data-bulk-url="@Url.Action("ApplyBulk", "ProductDiscounts", new { area = "Admin" })"
+     data-remove-url="@Url.Action("Remove", "ProductDiscounts", new { area = "Admin" })">
+    @Html.AntiForgeryToken()
+    <div class="pd-heading">
+        <div>
+            <h1>Giảm giá sản phẩm</h1>
+            <p>Quản lý ưu đãi và theo dõi các sản phẩm cần kích cầu.</p>
+        </div>
+        <button type="button" class="pd-button pd-button--primary" data-open-bulk>
+            <i class="bi bi-tags"></i> Thiết lập giảm giá
+        </button>
+    </div>
+
+    <section class="pd-panel">
+        <div class="pd-section-heading">
+            <div>
+                <h2>Đề xuất sản phẩm nên giảm giá</h2>
+                <p>Gợi ý theo tồn kho và số lượng đã bán.</p>
+            </div>
+            <span class="pd-count">@Model.Suggestions.Count gợi ý</span>
+        </div>
+        @if (Model.Suggestions.Count == 0)
+        {
+            <div class="pd-empty">Hiện chưa có sản phẩm cần đề xuất giảm giá.</div>
+        }
+        else
+        {
+            <div class="pd-suggestions">
+                @foreach (ProductDiscountRowViewModel item in Model.Suggestions)
+                {
+                    string image = string.IsNullOrWhiteSpace(item.ImageUrl)
+                        ? Url.Content("~/Content/images/no-image.png")
+                        : Url.Content(item.ImageUrl.StartsWith("~/") ? item.ImageUrl : "~/" + item.ImageUrl.TrimStart('/', '\\'));
+                    <article class="pd-suggestion">
+                        <img src="@image" alt="@item.ProductName" />
+                        <div class="pd-suggestion__body">
+                            <h3>@item.ProductName</h3>
+                            <div class="pd-muted">Giá gốc: <strong>@item.Price.ToString("N0", vi) ₫</strong></div>
+                            <div class="pd-muted">Tồn @item.StockQuantity · Đã bán @item.SoldCount</div>
+                            <span class="pd-reason @(item.SoldCount == 0 ? "pd-reason--purple" : "pd-reason--orange")">@item.SuggestionReason</span>
+                            <div class="pd-quick">
+                                <label>
+                                    <span>% giảm</span>
+                                    <input type="number" min="1" max="90" value="10" data-quick-percent />
+                                </label>
+                                <button type="button" class="pd-button pd-button--primary"
+                                        data-quick-apply data-product-id="@item.ProductId">
+                                    Áp dụng ngay
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+
+    <section class="pd-panel">
+        <div class="pd-section-heading">
+            <div>
+                <h2>Sản phẩm đang giảm giá</h2>
+                <p>Giá sau giảm được áp dụng ở Storefront trong thời gian hợp lệ.</p>
+            </div>
+            <span class="pd-count">@Model.DiscountedProducts.Count sản phẩm</span>
+        </div>
+        <div class="pd-table-wrap">
+            <table class="pd-table">
+                <thead>
+                    <tr>
+                        <th>Sản phẩm</th>
+                        <th>Giá gốc</th>
+                        <th>Mức giảm</th>
+                        <th>Giá sau giảm</th>
+                        <th>Thời gian áp dụng</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.DiscountedProducts.Count == 0)
+                    {
+                        <tr><td colspan="6" class="pd-empty">Chưa có sản phẩm được thiết lập giảm giá.</td></tr>
+                    }
+                    else
+                    {
+                        foreach (ProductDiscountRowViewModel item in Model.DiscountedProducts)
+                        {
+                            string image = string.IsNullOrWhiteSpace(item.ImageUrl)
+                                ? Url.Content("~/Content/images/no-image.png")
+                                : Url.Content(item.ImageUrl.StartsWith("~/") ? item.ImageUrl : "~/" + item.ImageUrl.TrimStart('/', '\\'));
+                            <tr data-discount-row="@item.ProductId">
+                                <td>
+                                    <div class="pd-product-cell">
+                                        <img src="@image" alt="" />
+                                        <strong>@item.ProductName</strong>
+                                    </div>
+                                </td>
+                                <td>@item.Price.ToString("N0", vi) ₫</td>
+                                <td><span class="pd-discount-badge">-@item.DiscountPercent%</span></td>
+                                <td><strong class="pd-final-price">@item.FinalPrice.ToString("N0", vi) ₫</strong></td>
+                                <td class="pd-muted">
+                                    @(item.DiscountStartDate.HasValue ? item.DiscountStartDate.Value.ToString("dd/MM/yyyy HH:mm") : "Ngay lập tức")
+                                    <span class="pd-date-separator">—</span>
+                                    @(item.DiscountEndDate.HasValue ? item.DiscountEndDate.Value.ToString("dd/MM/yyyy HH:mm") : "Không giới hạn")
+                                </td>
+                                <td>
+                                    <div class="pd-actions">
+                                        <button type="button" class="pd-button pd-button--quiet"
+                                                data-edit-discount data-product-id="@item.ProductId"
+                                                data-percent="@item.DiscountPercent"
+                                                data-start="@(item.DiscountStartDate.HasValue ? item.DiscountStartDate.Value.ToString("yyyy-MM-ddTHH:mm") : "")"
+                                                data-end="@(item.DiscountEndDate.HasValue ? item.DiscountEndDate.Value.ToString("yyyy-MM-ddTHH:mm") : "")">
+                                            Sửa mức giảm
+                                        </button>
+                                        <button type="button" class="pd-button pd-button--danger"
+                                                data-remove-discount data-product-id="@item.ProductId">
+                                            Gỡ giảm giá
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<div class="modal fade pd-modal" id="productDiscountModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <form data-bulk-form>
+                <div class="modal-header">
+                    <div><h2 class="modal-title">Thiết lập giảm giá</h2><p>Chọn sản phẩm và thời gian áp dụng ưu đãi.</p></div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="pd-select-all"><label><input type="checkbox" data-select-all /> Chọn tất cả sản phẩm đang bán</label></div>
+                    <div class="pd-product-picker">
+                        @foreach (ProductDiscountRowViewModel item in Model.SelectableProducts)
+                        {
+                            <label class="pd-product-option">
+                                <input type="checkbox" value="@item.ProductId" data-select-product />
+                                <span>@item.ProductName</span>
+                                @if (item.DiscountPercent > 0)
+                                {
+                                    <small>Đang giảm @item.DiscountPercent%</small>
+                                }
+                            </label>
+                        }
+                    </div>
+                    <div class="pd-form-grid">
+                        <label>
+                            Mức giảm (%)
+                            <input type="number" min="1" max="90" value="10" required data-bulk-percent />
+                        </label>
+                        <label>
+                            Bắt đầu
+                            <input type="datetime-local" data-bulk-start />
+                        </label>
+                        <label>
+                            Kết thúc
+                            <input type="datetime-local" data-bulk-end />
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="pd-button pd-button--quiet" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="pd-button pd-button--primary">Lưu giảm giá</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="@Url.Content("~/Scripts/admin/product-discounts/product-discounts.js")?v=1"></script>
+}

@@ -1145,3 +1145,73 @@
 .store-home__product-actions {
     margin-top: auto;
 }
+/* Product discount presentation */
+.store-home__product-image {
+    position: relative;
+}
+
+.store-home__discount-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 2;
+    padding: 5px 9px;
+    border-radius: 7px;
+    color: #fff;
+    background: #EF4444;
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: 0 4px 10px rgba(127, 29, 29, .18);
+}
+
+.store-home__product-price-row {
+    flex-wrap: wrap;
+    gap: 5px 9px;
+}
+
+.store-home__product-price.is-discounted {
+    color: #EF4444;
+}
+
+.store-home__product-original-price {
+    color: #94A3B8;
+    font-size: 12px;
+    text-decoration: line-through;
+}
+
+.store-detail__price-panel del {
+    color: #94A3B8;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.store-detail__discount-pill, .store-cart__discount-pill {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    padding: 4px 8px;
+    border-radius: 20px;
+    color: #B91C1C;
+    background: #FEF2F2;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.store-detail__price-panel .store-detail__discount-pill {
+    font-size: 12px;
+}
+
+.store-cart__original-price, .checkout-original-price {
+    display: block;
+    color: #94A3B8;
+    font-size: 12px;
+}
+
+.store-detail__price-panel strong.is-discounted {
+    color: #EF4444;
+}
+
+.store-home__product-badge.has-discount {
+    left: auto;
+    right: 9px;
+}

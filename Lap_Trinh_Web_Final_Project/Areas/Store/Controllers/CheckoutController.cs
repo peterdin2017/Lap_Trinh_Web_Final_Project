@@ -541,7 +541,9 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
                            !string.IsNullOrWhiteSpace(variant.ImageUrl)
                     ? variant.ImageUrl
                     : product.ImageUrl,
-                UnitPrice = variant == null ? product.Price : variant.Price,
+                OriginalUnitPrice = variant == null ? product.Price : variant.Price,
+                UnitPrice = product.GetFinalPrice(variant == null ? product.Price : variant.Price),
+                DiscountPercent = product.IsDiscountActive ? product.DiscountPercent : 0,
                 Quantity = quantity,
                 AvailableStock = variant == null
                     ? product.StockQuantity
@@ -606,8 +608,8 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
                     if (string.IsNullOrWhiteSpace(model.ReceiverPhone))
                         model.ReceiverPhone = user.Phone;
 
-                    if (string.IsNullOrWhiteSpace(model.StreetAddress))
-                        model.StreetAddress = user.Address;
+                    // Địa chỉ được quản lý riêng trong UserAddresses.
+                    // Không đọc cột Users.Address đã được loại khỏi mô hình.
                 }
             }
 

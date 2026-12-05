@@ -22,8 +22,8 @@ namespace Lap_Trinh_Web_Final_Project.Models
         public System.DateTime CreatedAt { get; set; }
         public System.DateTime UpdatedAt { get; set; }
     
-        public virtual Product Product { get; set; }
         public virtual ProductVariant ProductVariant { get; set; }
         public virtual User User { get; set; }
+        public virtual Product Product { get; set; }
     }
 }

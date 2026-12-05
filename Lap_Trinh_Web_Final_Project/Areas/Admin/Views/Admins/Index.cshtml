@@ -2,7 +2,7 @@
 @model Lap_Trinh_Web_Final_Project.Areas.Admin.ViewModels.AdminAccountListViewModel
 @{ var vi = CultureInfo.GetCultureInfo("vi-VN"); }
 @section styles {
-    <link rel="stylesheet" href="@Url.Content("~/Content/admin/account-management.css")?v=1" /> }
+    <link rel="stylesheet" href="@Url.Content("~/Content/admin/account/account-management.css")?v=1" /> }
 @section headerActions { <a class="am-btn am-btn-primary" href="@Url.Action("CreateAdmin", "Admins", new { area = "Admin" })"><i class="bi bi-person-plus"></i> Cấp tài khoản quản trị</a> }
 <div class="am-page">
     <section class="am-card">
@@ -14,7 +14,7 @@
                     @if (Model.Admins.Count == 0)
                     {
                         <tr><td colspan="6" class="am-empty">Chưa có tài khoản quản trị.</td></tr>
-}
+                    }
                     @foreach (var admin in Model.Admins)
                     {
                         var displayName = string.IsNullOrWhiteSpace(admin.FullName) ? "Quản trị viên" : admin.FullName;

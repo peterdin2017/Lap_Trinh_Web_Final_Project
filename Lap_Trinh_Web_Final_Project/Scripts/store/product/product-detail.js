@@ -22,6 +22,8 @@
 
     var mainImage = root.querySelector("[data-main-image]");
     var priceElement = root.querySelector("[data-product-price]");
+    var originalPriceElement = root.querySelector("[data-product-original-price]");
+    var discountBadgeElement = root.querySelector("[data-product-discount]");
     var stockCount = root.querySelector("[data-stock-count]");
     var stockStatus = root.querySelector("[data-stock-status]");
     var quantityInput = root.querySelector("[data-quantity-input]");
@@ -311,6 +313,17 @@
             priceElement.textContent = formatPrice(
                 button.getAttribute("data-variant-price")
             );
+            var selectedDiscount = parseInt(button.getAttribute("data-variant-discount"), 10) || 0;
+            priceElement.classList.toggle("is-discounted", selectedDiscount > 0);
+        }
+        var variantDiscount = parseInt(button.getAttribute("data-variant-discount"), 10) || 0;
+        if (originalPriceElement) {
+            originalPriceElement.textContent = formatPrice(button.getAttribute("data-variant-original-price"));
+            originalPriceElement.style.display = variantDiscount > 0 ? "" : "none";
+        }
+        if (discountBadgeElement) {
+            discountBadgeElement.textContent = variantDiscount > 0 ? "Giảm " + variantDiscount + "%" : "";
+            discountBadgeElement.style.display = variantDiscount > 0 ? "" : "none";
         }
 
         var available = setStock(

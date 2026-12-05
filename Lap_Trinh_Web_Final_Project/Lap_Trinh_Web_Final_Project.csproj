@@ -187,6 +187,7 @@
     <Compile Include="Areas\Admin\Controllers\CategoriesController.cs" />
     <Compile Include="Areas\Admin\Controllers\HomeController.cs" />
     <Compile Include="Areas\Admin\Controllers\OrdersController.cs" />
+    <Compile Include="Areas\Admin\Controllers\ProductDiscountsController.cs" />
     <Compile Include="Areas\Admin\Controllers\ProductsController.cs" />
     <Compile Include="Areas\Admin\Controllers\SupportChatController.cs" />
     <Compile Include="Areas\Admin\Controllers\UsersController.cs" />
@@ -196,6 +197,7 @@
     <Compile Include="Areas\Admin\ViewModels\CategoryEditViewModel.cs" />
     <Compile Include="Areas\Admin\ViewModels\CategoryViewModels.cs" />
     <Compile Include="Areas\Admin\ViewModels\OrderManagementViewModels.cs" />
+    <Compile Include="Areas\Admin\ViewModels\ProductDiscountViewModels.cs" />
     <Compile Include="Areas\Admin\ViewModels\ProductEditViewModel.cs" />
     <Compile Include="Areas\Admin\ViewModels\ProductListItem.cs" />
     <Compile Include="Areas\Admin\ViewModels\ProductVariantEditInput.cs" />
@@ -302,6 +304,7 @@
     <Compile Include="Services\KiemTra.cs" />
     <Compile Include="Services\NotificationService.cs" />
     <Compile Include="Services\OtpService.cs" />
+    <Compile Include="Services\ProductPricing.cs" />
     <Compile Include="Services\ProductService.cs" />
     <Compile Include="Services\StoreCartProductInfo.cs" />
     <Compile Include="Services\StoreProductService.cs" />
@@ -310,19 +313,20 @@
     <Compile Include="Startup.cs" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="Content\admin\account-management.css" />
-    <Content Include="Content\admin\orders.css" />
-    <Content Include="Content\admin\support-chat.css" />
+    <Content Include="Content\admin\account\account-management.css" />
+    <Content Include="Content\admin\order\orders.css" />
+    <Content Include="Content\admin\product-discounts\product-discounts.css" />
+    <Content Include="Content\admin\support-chat\support-chat.css" />
     <Content Include="Content\admin\voucher\vouchers.css" />
     <Content Include="Content\shared\cancel-order.css" />
     <Content Include="Content\store\account\account-forms.css" />
-    <Content Include="Content\store\account\account-menu.css" />
+    <Content Include="Content\store\layout\account-menu.css" />
     <Content Include="Content\store\account\addresses.css" />
-    <Content Include="Content\admin\admin.css" />
-    <Content Include="Content\admin\category-admin.css" />
+    <Content Include="Content\admin\layout\admin.css" />
+    <Content Include="Content\admin\category\category-admin.css" />
     <Content Include="Content\admin\login\admin-login.css" />
-    <Content Include="Content\admin\product.css" />
-    <Content Include="Content\auth\auth.css" />
+    <Content Include="Content\admin\product\product.css" />
+    <Content Include="Content\auth\steps\auth.css" />
     <Content Include="Content\store\account\orders.css" />
     <Content Include="Content\store\account\vouchers.css" />
     <Content Include="Content\store\auth\login.css" />
@@ -345,18 +349,18 @@
     <Content Include="Content\store\auth\register.css" />
     <Content Include="Content\store\cart\cart.css" />
     <Content Include="Content\store\checkout\checkout.css" />
-    <Content Include="Content\store\flash.css" />
-    <Content Include="Content\store\notifications.css" />
+    <Content Include="Content\shared\flash.css" />
+    <Content Include="Content\store\notification\notifications.css" />
     <Content Include="Content\store\product\product-detail.css" />
-    <Content Include="Content\store\support-chat.css" />
+    <Content Include="Content\store\support-chat\support-chat.css" />
     <Content Include="Content\store\voucher\checkout-voucher.css" />
     <Content Include="Content\store\voucher\promotions.css" />
     <Content Include="favicon.ico" />
     <Content Include="Global.asax" />
-    <Content Include="Content\store\layout.css" />
-    <Content Include="Content\store\header.css" />
-    <Content Include="Content\store\footer.css" />
-    <Content Include="Content\store\home.css" />
+    <Content Include="Content\store\layout\layout.css" />
+    <Content Include="Content\store\layout\header.css" />
+    <Content Include="Content\store\layout\footer.css" />
+    <Content Include="Content\store\home\home.css" />
     <Content Include="Models\Lap_Trinh_Web_Final_Project.Context.tt">
       <Generator>TextTemplatingFileGenerator</Generator>
       <DependentUpon>Lap_Trinh_Web_Final_Project.edmx</DependentUpon>
@@ -369,6 +373,7 @@
     </Content>
     <Content Include="Scripts\admin\admin.js" />
     <Content Include="Scripts\admin\dashboard.js" />
+    <Content Include="Scripts\admin\product-discounts\product-discounts.js" />
     <Content Include="Scripts\admin\products\product-create.js" />
     <Content Include="Scripts\admin\support-chat-badge.js" />
     <Content Include="Scripts\admin\support-chat.js" />
@@ -447,6 +452,7 @@
     <Content Include="Areas\Store\Views\Promotions\Index.cshtml" />
     <Content Include="Areas\Store\Views\Account\Vouchers.cshtml" />
     <Content Include="Areas\Admin\Views\Vouchers\Form.cshtml" />
+    <Content Include="Areas\Admin\Views\ProductDiscounts\Index.cshtml" />
     <None Include="Scripts\jquery-3.7.0.intellisense.js" />
     <Content Include="Scripts\jquery-3.7.0.js" />
     <Content Include="Scripts\jquery-3.7.0.min.js" />
@@ -468,7 +474,7 @@
     <Content Include="Scripts\store\support-chat.js" />
     <Content Include="Scripts\store\voucher\checkout-form.js" />
     <Content Include="Scripts\store\voucher\checkout-voucher.js" />
-    <Content Include="Scripts\store\voucher\promotion.js" />
+    <Content Include="Scripts\store\voucher\promotions.js" />
     <Content Include="Scripts\store\voucher\voucher-form.js" />
     <Content Include="Web.config" />
     <Content Include="Web.Debug.config">

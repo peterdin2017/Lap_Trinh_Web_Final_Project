@@ -78,6 +78,9 @@ namespace Lap_Trinh_Web_Final_Project.Services
                         Brand = p.Brand,
                         CategoryName = p.Category.CategoryName,
                         Price = p.Price,
+                        DiscountPercent = p.DiscountPercent,
+                        DiscountStartDate = p.DiscountStartDate,
+                        DiscountEndDate = p.DiscountEndDate,
                         ImageUrl = p.ImageUrl,
                         SoldCount = p.SoldCount,
                         RatingAvg = p.RatingAvg,
@@ -127,6 +130,9 @@ namespace Lap_Trinh_Web_Final_Project.Services
                         VariantId = v.VariantId,
                         VariantName = v.VariantName,
                         Price = v.Price,
+                        DiscountPercent = product.DiscountPercent,
+                        DiscountStartDate = product.DiscountStartDate,
+                        DiscountEndDate = product.DiscountEndDate,
                         StockQuantity = v.StockQuantity,
                         ImageUrl = v.ImageUrl
                     })
@@ -184,6 +190,9 @@ namespace Lap_Trinh_Web_Final_Project.Services
                         Brand = p.Brand,
                         CategoryName = p.Category.CategoryName,
                         Price = p.Price,
+                        DiscountPercent = p.DiscountPercent,
+                        DiscountStartDate = p.DiscountStartDate,
+                        DiscountEndDate = p.DiscountEndDate,
                         ImageUrl = p.ImageUrl,
                         SoldCount = p.SoldCount,
                         RatingAvg = p.RatingAvg,
@@ -209,6 +218,9 @@ namespace Lap_Trinh_Web_Final_Project.Services
                         : product.Category.CategoryName,
                     ParentCategoryName = parentCategoryName,
                     Price = product.Price,
+                    DiscountPercent = product.DiscountPercent,
+                    DiscountStartDate = product.DiscountStartDate,
+                    DiscountEndDate = product.DiscountEndDate,
                     RatingAvg = product.RatingAvg,
                     RatingCount = product.RatingCount,
                     SoldCount = product.SoldCount,
@@ -270,7 +282,10 @@ namespace Lap_Trinh_Web_Final_Project.Services
                         HasVariants = true,
                         VariantId = variant.VariantId,
                         VariantName = variant.VariantName,
-                        Price = variant.Price,
+                        Price = product.GetFinalPrice(variant.Price),
+                        OriginalPrice = variant.Price,
+                        DiscountPercent = product.DiscountPercent,
+                        IsDiscountActive = product.IsDiscountActive,
                         StockQuantity = variant.StockQuantity
                     };
                 }
@@ -282,7 +297,10 @@ namespace Lap_Trinh_Web_Final_Project.Services
                     Brand = product.Brand,
                     ImageUrl = product.ImageUrl,
                     HasVariants = false,
-                    Price = product.Price,
+                    Price = product.FinalPrice,
+                    OriginalPrice = product.Price,
+                    DiscountPercent = product.DiscountPercent,
+                    IsDiscountActive = product.IsDiscountActive,
                     StockQuantity = product.StockQuantity
                 };
             }
@@ -330,7 +348,10 @@ namespace Lap_Trinh_Web_Final_Project.Services
                         HasVariants = true,
                         VariantId = variant.VariantId,
                         VariantName = variant.VariantName,
-                        Price = variant.Price,
+                        Price = product.GetFinalPrice(variant.Price),
+                        OriginalPrice = variant.Price,
+                        DiscountPercent = product.DiscountPercent,
+                        IsDiscountActive = product.IsDiscountActive,
                         StockQuantity = System.Math.Min(
                             product.StockQuantity,
                             variant.StockQuantity),
@@ -348,7 +369,10 @@ namespace Lap_Trinh_Web_Final_Project.Services
                     Brand = product.Brand,
                     ImageUrl = product.ImageUrl,
                     HasVariants = false,
-                    Price = product.Price,
+                    Price = product.FinalPrice,
+                    OriginalPrice = product.Price,
+                    DiscountPercent = product.DiscountPercent,
+                    IsDiscountActive = product.IsDiscountActive,
                     StockQuantity = product.StockQuantity,
                     IsActive = isActive
                 };

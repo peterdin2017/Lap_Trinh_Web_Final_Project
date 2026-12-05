@@ -21,7 +21,7 @@ namespace Lap_Trinh_Web_Final_Project.Models
         public System.DateTime SavedAt { get; set; }
         public Nullable<System.DateTime> UsedAt { get; set; }
     
-        public virtual User User { get; set; }
         public virtual Voucher Voucher { get; set; }
+        public virtual User User { get; set; }
     }
 }

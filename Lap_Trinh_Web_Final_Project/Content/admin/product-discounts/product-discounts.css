@@ -1,0 +1,405 @@
+﻿.pd-page {
+    display: grid;
+    gap: 20px;
+    color: var(--admin-text-primary);
+    font-family: inherit;
+}
+
+.pd-heading, .pd-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+    .pd-heading h1 {
+        margin: 0;
+        color: var(--admin-text-primary);
+        font-family: inherit;
+        font-size: 25px;
+        font-weight: 700;
+        line-height: 1.25;
+    }
+
+    .pd-heading p, .pd-section-heading p {
+        margin: 5px 0 0;
+        color: var(--admin-text-muted);
+        font-size: 13px;
+    }
+
+.pd-panel {
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid var(--admin-border);
+    border-radius: 12px;
+    background: var(--admin-bg-surface);
+    box-shadow: var(--admin-shadow);
+}
+
+.pd-section-heading {
+    margin-bottom: 17px;
+}
+
+    .pd-section-heading h2 {
+        margin: 0;
+        color: var(--admin-text-primary);
+        font-size: 17px;
+        font-weight: 700;
+    }
+
+.pd-count {
+    padding: 6px 10px;
+    border-radius: 20px;
+    background: var(--admin-primary-soft);
+    color: var(--admin-primary);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.pd-suggestions {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 14px;
+}
+
+.pd-suggestion {
+    display: flex;
+    gap: 13px;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--admin-border);
+    border-radius: 10px;
+    background: var(--admin-bg-subtle);
+}
+
+    .pd-suggestion > img {
+        width: 82px;
+        height: 82px;
+        flex: 0 0 82px;
+        object-fit: cover;
+        border: 1px solid var(--admin-border);
+        border-radius: 8px;
+        background: var(--admin-bg-surface);
+    }
+
+.pd-suggestion__body {
+    min-width: 0;
+    flex: 1;
+}
+
+.pd-suggestion h3 {
+    overflow: hidden;
+    margin: 0 0 7px;
+    color: var(--admin-text-primary);
+    font-size: 14px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pd-muted {
+    color: var(--admin-text-secondary);
+    font-size: 12px;
+}
+
+    .pd-muted strong {
+        color: var(--admin-text-primary);
+    }
+
+.pd-reason {
+    display: inline-block;
+    margin-top: 7px;
+    padding: 4px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.pd-reason--orange {
+    color: #B45309;
+    background: rgba(245,158,11,.14);
+}
+
+.pd-reason--purple {
+    color: #7E22CE;
+    background: rgba(168,85,247,.14);
+}
+
+:root[data-theme="dark"] .pd-reason--orange {
+    color: #FCD34D;
+    background: rgba(245,158,11,.18);
+}
+
+:root[data-theme="dark"] .pd-reason--purple {
+    color: #D8B4FE;
+    background: rgba(168,85,247,.2);
+}
+
+.pd-quick {
+    display: flex;
+    align-items: end;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+    .pd-quick label, .pd-form-grid label {
+        display: grid;
+        gap: 5px;
+        color: var(--admin-text-secondary);
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .pd-quick input, .pd-form-grid input {
+        width: 90px;
+        height: 36px;
+        padding: 0 9px;
+        border: 1px solid var(--admin-border-strong);
+        border-radius: 8px;
+        color: var(--admin-text-primary);
+        background: var(--admin-input-bg);
+    }
+
+.pd-button {
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 0 12px;
+    border: 1px solid var(--admin-border-strong);
+    border-radius: 8px;
+    color: var(--admin-text-primary);
+    background: var(--admin-bg-surface);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+    .pd-button:disabled {
+        opacity: .55;
+        cursor: not-allowed;
+    }
+
+.pd-button--primary {
+    border-color: var(--admin-primary);
+    color: #fff;
+    background: var(--admin-primary);
+}
+
+    .pd-button--primary:hover {
+        filter: brightness(.96);
+    }
+
+.pd-button--quiet {
+    background: var(--admin-bg-subtle);
+}
+
+.pd-button--danger {
+    color: #DC2626;
+    border-color: rgba(239,68,68,.35);
+    background: rgba(239,68,68,.06);
+}
+
+:root[data-theme="dark"] .pd-button--danger {
+    color: #FCA5A5;
+    background: rgba(239,68,68,.12);
+}
+
+.pd-table-wrap {
+    overflow: auto;
+}
+
+.pd-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    color: var(--admin-text-primary);
+    font-size: 12px;
+}
+
+    .pd-table th {
+        padding: 11px 12px;
+        border-bottom: 1px solid var(--admin-border);
+        color: var(--admin-text-secondary);
+        background: var(--admin-bg-subtle);
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .pd-table td {
+        padding: 12px;
+        border-bottom: 1px solid var(--admin-border);
+        vertical-align: middle;
+    }
+
+    .pd-table tbody tr:hover {
+        background: var(--admin-bg-hover);
+    }
+
+.pd-product-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 210px;
+}
+
+    .pd-product-cell img {
+        width: 42px;
+        height: 42px;
+        flex: 0 0 42px;
+        object-fit: cover;
+        border: 1px solid var(--admin-border);
+        border-radius: 7px;
+    }
+
+    .pd-product-cell strong {
+        color: var(--admin-text-primary);
+    }
+
+.pd-discount-badge {
+    padding: 5px 8px;
+    border-radius: 20px;
+    color: #DC2626;
+    background: rgba(239,68,68,.12);
+    font-weight: 700;
+}
+
+:root[data-theme="dark"] .pd-discount-badge {
+    color: #FCA5A5;
+    background: rgba(239,68,68,.2);
+}
+
+.pd-final-price {
+    color: #EF4444;
+    white-space: nowrap;
+}
+
+.pd-date-separator {
+    padding: 0 3px;
+}
+
+.pd-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.pd-empty {
+    padding: 25px;
+    color: var(--admin-text-muted);
+    text-align: center;
+}
+
+.pd-modal .modal-content {
+    overflow: hidden;
+    border: 1px solid var(--admin-border);
+    border-radius: 12px;
+    color: var(--admin-text-primary);
+    background: var(--admin-bg-surface);
+}
+
+.pd-modal .modal-header, .pd-modal .modal-footer {
+    border-color: var(--admin-border);
+}
+
+.pd-modal .modal-title {
+    color: var(--admin-text-primary);
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.pd-modal .modal-header p {
+    margin: 5px 0 0;
+    color: var(--admin-text-muted);
+    font-size: 12px;
+}
+
+.pd-select-all {
+    margin-bottom: 10px;
+    color: var(--admin-text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.pd-product-picker {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 7px;
+    max-height: 220px;
+    overflow: auto;
+    padding: 2px;
+}
+
+.pd-product-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 9px;
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    color: var(--admin-text-primary);
+    background: var(--admin-bg-subtle);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+    .pd-product-option span {
+        overflow: hidden;
+        flex: 1;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .pd-product-option small {
+        color: var(--admin-text-muted);
+        white-space: nowrap;
+    }
+
+.pd-form-grid {
+    display: flex;
+    gap: 12px;
+    margin-top: 15px;
+}
+
+    .pd-form-grid input {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .pd-form-grid label {
+        flex: 1;
+    }
+
+@media(max-width:900px) {
+    .pd-suggestions {
+        grid-template-columns: 1fr;
+    }
+
+    .pd-table {
+        min-width: 850px;
+    }
+}
+
+@media(max-width:600px) {
+    .pd-heading, .pd-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .pd-quick {
+        flex-wrap: wrap;
+    }
+
+    .pd-form-grid {
+        flex-direction: column;
+    }
+
+    .pd-product-picker {
+        grid-template-columns: 1fr;
+    }
+}

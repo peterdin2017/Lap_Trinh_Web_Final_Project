@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
 namespace Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels
 {
@@ -19,6 +20,37 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels
         public decimal Price
         {
             get; set;
+        }
+        public int DiscountPercent
+        {
+            get; set;
+        }
+        public DateTime? DiscountStartDate
+        {
+            get; set;
+        }
+        public DateTime? DiscountEndDate
+        {
+            get; set;
+        }
+        public bool IsDiscountActive
+        {
+            get
+            {
+                DateTime now = DateTime.Now;
+                return DiscountPercent > 0 &&
+                       (!DiscountStartDate.HasValue || DiscountStartDate.Value <= now) &&
+                       (!DiscountEndDate.HasValue || DiscountEndDate.Value >= now);
+            }
+        }
+        public decimal FinalPrice
+        {
+            get
+            {
+                if (IsDiscountActive)
+                    return Math.Round(Price * (100 - DiscountPercent) / 100m, 0, MidpointRounding.AwayFromZero);
+                return Price;
+            }
         }
         public decimal RatingAvg
         {

@@ -2,6 +2,7 @@
 @model Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels.VoucherWalletViewModel
 @{ Layout = "~/Areas/Store/Views/Shared/_Layout.cshtml"; ViewBag.Title = "Voucher của tôi"; var vi = CultureInfo.GetCultureInfo("vi-VN"); }
 @section styles {
+    <link rel="stylesheet" href="@Url.Content("~/Content/store/account/addresses.css?v=2")" />
     <link rel="stylesheet" href="@Url.Content("~/Content/store/account/vouchers.css")?v=1" /> }
 <main class="account-voucher-page">
     <div class="account-layout">
@@ -12,13 +13,17 @@
             @if (Model.Vouchers == null || Model.Vouchers.Count == 0)
             {<div class="av-wallet-empty"><i class="bi bi-ticket-perforated"></i><strong>Chưa có voucher ở mục này</strong><span>Lưu mã ưu đãi tại trang Khuyến mãi để dùng khi thanh toán.</span><a href="@Url.Action("Index", "Promotions", new { area = "Store" })">Khám phá ưu đãi</a></div> }
             else
-            { <div class="av-wallet-list">@foreach (var v in Model.Vouchers)
-                {<article class="av-wallet-card @(Model.Tab == "expired" ? "is-expired" : "")"><div class="av-wallet-mark"><i class="bi bi-ticket-perforated"></i></div><div class="av-wallet-info"><strong>@v.Code</strong><b>@v.Title</b><span>@v.DiscountLabel · Đơn tối thiểu @v.MinOrderAmount.ToString("N0", vi)đ</span><small>HSD: @v.EndDate.ToString("dd/MM/yyyy")</small></div>@if (Model.Tab == "available" && v.IsUsable)
-                {<a class="av-wallet-use" href="@Url.Action("Index", "Cart", new { area = "Store" })">Dùng ngay</a> }
-                else if (Model.Tab == "used")
-                { <span class="av-wallet-badge">Đã dùng</span> }
-                else
-                { <span class="av-wallet-badge">Hết hạn</span>}</article>}</div>}
+            { <div class="av-wallet-list">
+                    @foreach (var v in Model.Vouchers)
+                    {<article class="av-wallet-card @(Model.Tab == "expired" ? "is-expired" : "")">
+                            <div class="av-wallet-mark"><i class="bi bi-ticket-perforated"></i></div><div class="av-wallet-info"><strong>@v.Code</strong><b>@v.Title</b><span>@v.DiscountLabel · Đơn tối thiểu @v.MinOrderAmount.ToString("N0", vi)đ</span><small>HSD: @v.EndDate.ToString("dd/MM/yyyy")</small></div>@if (Model.Tab == "available" && v.IsUsable)
+                            {<a class="av-wallet-use" href="@Url.Action("Index", "Cart", new { area = "Store" })">Dùng ngay</a> }
+                            else if (Model.Tab == "used")
+                            { <span class="av-wallet-badge">Đã dùng</span> }
+                            else
+                            { <span class="av-wallet-badge">Hết hạn</span>}
+                        </article>}
+        </div>}
         </section>
     </div>
 </main>

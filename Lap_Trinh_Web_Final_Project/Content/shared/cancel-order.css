@@ -189,36 +189,6 @@ body.cancel-order-modal-open .modal-backdrop.show {
         font-weight: 700;
     }
 
-.cancel-order-toast {
-    position: fixed;
-    top: 18px;
-    right: 18px;
-    z-index: 10000;
-    width: min(380px, calc(100vw - 36px));
-    padding: 13px 16px;
-    border: 1px solid #bbf7d0;
-    border-left: 4px solid #16a34a;
-    border-radius: 10px;
-    color: #166534;
-    background: #fff;
-    box-shadow: 0 12px 32px rgba(15, 23, 42, .18);
-    opacity: 0;
-    pointer-events: none;
-    transform: translateY(-8px);
-    transition: opacity .18s ease, transform .18s ease;
-}
-
-    .cancel-order-toast.is-visible {
-        opacity: 1;
-        transform: translateY(0);
-    }
-
-    .cancel-order-toast.is-error {
-        border-color: #fecaca;
-        border-left-color: #dc2626;
-        color: #991b1b;
-    }
-
 @media (max-width: 575.98px) {
     .cancel-order-modal__header {
         padding: 18px 18px 14px;

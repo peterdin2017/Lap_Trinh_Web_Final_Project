@@ -27,10 +27,8 @@ namespace Lap_Trinh_Web_Final_Project.Models
     
         public virtual DbSet<Account> Accounts { get; set; }
         public virtual DbSet<Otp> Otps { get; set; }
-        public virtual DbSet<User> Users { get; set; }
         public virtual DbSet<Category> Categories { get; set; }
         public virtual DbSet<ProductImage> ProductImages { get; set; }
-        public virtual DbSet<Product> Products { get; set; }
         public virtual DbSet<ProductVariant> ProductVariants { get; set; }
         public virtual DbSet<sysdiagram> sysdiagrams { get; set; }
         public virtual DbSet<CartItem> CartItems { get; set; }
@@ -42,5 +40,7 @@ namespace Lap_Trinh_Web_Final_Project.Models
         public virtual DbSet<UserNotification> UserNotifications { get; set; }
         public virtual DbSet<UserVoucher> UserVouchers { get; set; }
         public virtual DbSet<Voucher> Vouchers { get; set; }
+        public virtual DbSet<User> Users { get; set; }
+        public virtual DbSet<Product> Products { get; set; }
     }
 }

@@ -29,6 +29,14 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels
         {
             get; set;
         }
+        public decimal OriginalUnitPrice
+        {
+            get; set;
+        }
+        public int DiscountPercent
+        {
+            get; set;
+        }
         public int Quantity
         {
             get; set;

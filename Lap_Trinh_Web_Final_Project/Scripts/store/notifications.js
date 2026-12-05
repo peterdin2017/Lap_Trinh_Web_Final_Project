@@ -117,14 +117,10 @@
         return request(url, "id=" + encodeURIComponent(id))
             .then(function (data) { if (data.success) setCount(data.unreadCount); });
     }
-    function showToast(item) {
-        var toast = document.createElement("div");
-        toast.className = "store-notifications__toast";
-        toast.innerHTML = '<i class="bi bi-bell-fill" aria-hidden="true"></i><div><strong></strong><span></span></div>';
-        toast.querySelector("strong").textContent = item.title || "Thông báo mới";
-        toast.querySelector("span").textContent = item.message || "Bạn có cập nhật mới về đơn hàng.";
-        document.body.appendChild(toast);
-        window.setTimeout(function () { toast.remove(); }, 5000);
+    function handleNotification(item) {
+        if (!item) return;
+        // SignalR chỉ đồng bộ badge và danh sách trong dropdown. Toast hiển thị
+        // duy nhất qua cơ chế flash dùng chung khi có thao tác trực tiếp.
         refresh().catch(function () { });
     }
 
@@ -180,7 +176,7 @@
             if (!data.success || !data.ticket) return;
             hubConnection = jQuery.hubConnection("/supportChatHub", { qs: { ticket: data.ticket } });
             hubProxy = hubConnection.createHubProxy("supportChatHub");
-            hubProxy.on("receiveNotification", showToast);
+            hubProxy.on("receiveNotification", handleNotification);
             return hubConnection.start();
         }).catch(function () { });
     }

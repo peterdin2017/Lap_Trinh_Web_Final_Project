@@ -13,22 +13,32 @@
                 @if (Model == null || Model.Count == 0)
                 {
                     <tr><td colspan="7" class="av-empty">Chưa có voucher. Tạo mã đầu tiên để bắt đầu.</td></tr>
- }
+                }
                 else
                 {
                     foreach (var v in Model)
                     {
                         var expired = v.EndDate < DateTime.Now;
-                        <tr><td><strong class="av-code">@v.Code</strong><small>@v.Title</small></td><td>@v.DiscountLabel</td><td>@v.MinOrderAmount.ToString("N0", vi) đ trở lên</td><td><strong>@v.UsedCount / @v.UsageLimit</strong><div class="av-progress"><span style="width:@v.UsagePercent%"></span></div></td><td>@v.StartDate.ToString("dd/MM/yy") – @v.EndDate.ToString("dd/MM/yy")</td><td><span class="av-status @(v.Status == "active" && !expired ? "is-active" : expired ? "is-expired" : "is-hidden")">@(expired ? "Hết hạn" : v.Status == "active" ? "Đang hoạt động" : "Đang ẩn")</span></td><td class="av-actions"><a class="av-secondary" href="@Url.Action("Edit", new { id = v.VoucherId })">Sửa</a>@using (Html.BeginForm("Toggle", "Vouchers", new
-                        {
-                            area = "Admin",
-                            id = v.VoucherId
-                        }, FormMethod.Post, new
-                        {
-                            @class = "av-inline"
-                        }))
-                        {@Html.AntiForgeryToken()<button class="av-secondary" type="submit">@(v.Status == "active" ? "Ẩn" : "Hiện")</button>}</td></tr>
-}
+                        <tr>
+                            <td><strong class="av-code">@v.Code</strong><small>@v.Title</small></td>
+                            <td>@v.DiscountLabel</td>
+                            <td>@v.MinOrderAmount.ToString("N0", vi) đ trở lên</td>
+                            <td><strong>@v.UsedCount / @v.UsageLimit</strong><div class="av-progress"><span style="width:@v.UsagePercent%"></span></div></td>
+                            <td>@v.StartDate.ToString("dd/MM/yy") – @v.EndDate.ToString("dd/MM/yy")</td>
+                            <td><span class="av-status @(v.Status == "active" && !expired ? "is-active" : expired ? "is-expired" : "is-hidden")">@(expired ? "Hết hạn" : v.Status == "active" ? "Đang hoạt động" : "Đang ẩn")</span></td>
+                            <td class="av-actions">
+                                <a class="av-secondary" href="@Url.Action("Edit", new { id = v.VoucherId })">Sửa</a>@using (Html.BeginForm("Toggle", "Vouchers", new
+                                {
+                                    area = "Admin",
+                                    id = v.VoucherId
+                                }, FormMethod.Post, new
+                                {
+                                    @class = "av-inline"
+                                }))
+                                {@Html.AntiForgeryToken()<button class="av-secondary" type="submit">@(v.Status == "active" ? "Ẩn" : "Hiện")</button>}
+                            </td>
+                        </tr>
+                    }
                 }
             </tbody>
         </table>

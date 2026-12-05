@@ -214,60 +214,10 @@
             text-decoration: underline
         }
 
-.store-notifications__toast {
-    position: fixed;
-    top: 20px;
-    right: 20px;
-    z-index: 10000;
-    display: flex;
-    max-width: min(360px,calc(100vw - 32px));
-    gap: 10px;
-    padding: 13px 16px;
-    border: 1px solid #BFDBFE;
-    border-radius: 11px;
-    background: #fff;
-    color: #172033;
-    box-shadow: 0 12px 32px rgba(15,23,42,.18);
-    animation: notification-toast-in .2s ease-out
-}
-
-    .store-notifications__toast i {
-        color: #1A94FF
-    }
-
-    .store-notifications__toast strong {
-        display: block;
-        font-size: 12px
-    }
-
-    .store-notifications__toast span {
-        display: block;
-        margin-top: 3px;
-        color: #64748B;
-        font-size: 11px
-    }
-
-@keyframes notification-toast-in {
-    from {
-        opacity: 0;
-        transform: translateY(-8px)
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0)
-    }
-}
-
 @media(max-width:575px) {
     .store-notifications__dropdown {
         position: fixed;
         top: 72px;
-        right: 12px
-    }
-
-    .store-notifications__toast {
-        top: 12px;
         right: 12px
     }
 }

@@ -17,7 +17,7 @@
 }
 
 @section styles {
-    <link href="~/Content/admin/product.css?v=5" rel="stylesheet" /> }
+    <link href="~/Content/admin/product/product.css?v=5" rel="stylesheet" /> }
 @section headerActions {
     <a href="@Url.Action("Create", "Products", new { area = "Admin" })" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Thêm sản phẩm</a>
 }
@@ -77,33 +77,33 @@
                                 {<span class="pf-out-stock">Hết hàng</span> }
                                 else
                                 { @p.StockQuantity}
-                        </td>
-                        <td class="pf-col-status"><span class="pf-status @statusClass">@statusLabel</span></td>
-                        <td class="pf-col-actions">
-                            <div class="pf-row-actions">
-                                <a class="btn pf-action-btn pf-edit-btn" title="Sửa sản phẩm" href="@Url.Action("Edit", "Products", new { area = "Admin", id = p.ProductId })"><i class="bi bi-pencil-square"></i><span>Sửa</span></a>
-                                @using (Html.BeginForm("ChangeStatus", "Products", new
-                                {
-                                    area = "Admin",
-                                    id = p.ProductId
-                                }, FormMethod.Post, new
-                                {
-                                    @class = "pf-status-form"
-                                }))
-                                {
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="status" value="@(p.Status == "active" ? "hidden" : "active")" />
-                                    <button class="btn pf-action-btn pf-toggle-btn @(p.Status == "active" ? "pf-hide-btn" : "pf-show-btn")"
-                                            type="submit"
-                                            title="@(p.Status == "active" ? "Ẩn sản phẩm" : "Hiện sản phẩm")">
-                                        <i class="bi @(p.Status == "active" ? "bi-eye-slash" : "bi-eye")" aria-hidden="true"></i>
-                                        <span>@(p.Status == "active" ? "Ẩn" : "Hiện")</span>
-                                    </button>
-                                }
-                            </div>
-                        </td>
-                    </tr>
-                }
+                            </td>
+                            <td class="pf-col-status"><span class="pf-status @statusClass">@statusLabel</span></td>
+                            <td class="pf-col-actions">
+                                <div class="pf-row-actions">
+                                    <a class="btn pf-action-btn pf-edit-btn" title="Sửa sản phẩm" href="@Url.Action("Edit", "Products", new { area = "Admin", id = p.ProductId })"><i class="bi bi-pencil-square"></i><span>Sửa</span></a>
+                                    @using (Html.BeginForm("ChangeStatus", "Products", new
+                                    {
+                                        area = "Admin",
+                                        id = p.ProductId
+                                    }, FormMethod.Post, new
+                                    {
+                                        @class = "pf-status-form"
+                                    }))
+                                    {
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="status" value="@(p.Status == "active" ? "hidden" : "active")" />
+                                        <button class="btn pf-action-btn pf-toggle-btn @(p.Status == "active" ? "pf-hide-btn" : "pf-show-btn")"
+                                                type="submit"
+                                                title="@(p.Status == "active" ? "Ẩn sản phẩm" : "Hiện sản phẩm")">
+                                            <i class="bi @(p.Status == "active" ? "bi-eye-slash" : "bi-eye")" aria-hidden="true"></i>
+                                            <span>@(p.Status == "active" ? "Ẩn" : "Hiện")</span>
+                                        </button>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
                     <tr id="pfNoResult" hidden><td colspan="6" class="pf-no-result">Không tìm thấy sản phẩm phù hợp.</td></tr>
                 </tbody>
             </table>

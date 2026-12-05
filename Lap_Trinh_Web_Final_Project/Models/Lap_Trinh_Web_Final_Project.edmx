@@ -154,6 +154,9 @@
           <Property Name="PublishedAt" Type="datetime2" Precision="7" />
           <Property Name="CreatedAt" Type="datetime2" Precision="7" />
           <Property Name="UpdatedAt" Type="datetime2" Precision="7" />
+          <Property Name="DiscountPercent" Type="int" Nullable="false" />
+          <Property Name="DiscountStartDate" Type="datetime" />
+          <Property Name="DiscountEndDate" Type="datetime" />
         </EntityType>
         <EntityType Name="ProductVariants">
           <Key>
@@ -215,7 +218,6 @@
           <Property Name="AccountId" Type="bigint" Nullable="false" />
           <Property Name="FullName" Type="nvarchar" MaxLength="255" Nullable="false" />
           <Property Name="Phone" Type="varchar" MaxLength="15" />
-          <Property Name="Address" Type="nvarchar" MaxLength="200" />
           <Property Name="BirthDate" Type="date" />
           <Property Name="Gender" Type="nvarchar" MaxLength="10" />
           <Property Name="CreatedAt" Type="datetime2" Precision="0" Nullable="false" />
@@ -640,9 +642,9 @@
           <Property Name="CreatedAt" Type="DateTime" Nullable="false" Precision="0" />
           <Property Name="UpdatedAt" Type="DateTime" Precision="0" />
           <NavigationProperty Name="Otps" Relationship="Self.FK_Otps_Accounts" FromRole="Accounts" ToRole="Otps" />
-          <NavigationProperty Name="Users" Relationship="Self.FK_Users_Accounts" FromRole="Accounts" ToRole="Users" />
           <NavigationProperty Name="Orders" Relationship="ltw_final_projectModel.FK_Orders_Accounts" FromRole="Account" ToRole="Order" />
           <NavigationProperty Name="UserAddresses" Relationship="ltw_final_projectModel.FK_UserAddresses_Accounts" FromRole="Account" ToRole="UserAddress" />
+          <NavigationProperty Name="Users" Relationship="ltw_final_projectModel.FK_Users_Accounts" FromRole="Account" ToRole="User" />
         </EntityType>
         <EntityType Name="Otp">
           <Key>
@@ -661,26 +663,6 @@
           <Property Name="UpdatedAt" Type="DateTime" Precision="0" />
           <NavigationProperty Name="Account" Relationship="Self.FK_Otps_Accounts" FromRole="Otps" ToRole="Accounts" />
         </EntityType>
-        <EntityType Name="User">
-          <Key>
-            <PropertyRef Name="UserId" />
-          </Key>
-          <Property Name="UserId" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="AccountId" Type="Int64" Nullable="false" />
-          <Property Name="FullName" Type="String" MaxLength="255" FixedLength="false" Unicode="true" Nullable="false" />
-          <Property Name="Phone" Type="String" MaxLength="15" FixedLength="false" Unicode="false" />
-          <Property Name="Address" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
-          <Property Name="BirthDate" Type="DateTime" Precision="0" />
-          <Property Name="Gender" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
-          <Property Name="CreatedAt" Type="DateTime" Nullable="false" Precision="0" />
-          <Property Name="UpdatedAt" Type="DateTime" Precision="0" />
-          <NavigationProperty Name="Account" Relationship="Self.FK_Users_Accounts" FromRole="Users" ToRole="Accounts" />
-          <NavigationProperty Name="CartItems" Relationship="ltw_final_projectModel.FK_CartItems_Users" FromRole="User" ToRole="CartItem" />
-          <NavigationProperty Name="ChatConversations" Relationship="ltw_final_projectModel.FK_ChatConversations_Users_CustomerId" FromRole="User" ToRole="ChatConversation" />
-          <NavigationProperty Name="ChatMessages" Relationship="ltw_final_projectModel.FK_ChatMessages_Users_SenderId" FromRole="User" ToRole="ChatMessage" />
-          <NavigationProperty Name="UserNotifications" Relationship="ltw_final_projectModel.FK_UserNotifications_Users_UserId" FromRole="User" ToRole="UserNotification" />
-          <NavigationProperty Name="UserVouchers" Relationship="ltw_final_projectModel.FK_UserVouchers_Users" FromRole="User" ToRole="UserVoucher" />
-        </EntityType>
         <Association Name="FK_Otps_Accounts">
           <End Role="Accounts" Type="Self.Account" Multiplicity="1">
             <OnDelete Action="Cascade" />
@@ -695,52 +677,20 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK_Users_Accounts">
-          <End Role="Accounts" Type="Self.Account" Multiplicity="1">
-            <OnDelete Action="Cascade" />
-          </End>
-          <End Role="Users" Type="Self.User" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="Accounts">
-              <PropertyRef Name="AccountId" />
-            </Principal>
-            <Dependent Role="Users">
-              <PropertyRef Name="AccountId" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
         <EntityContainer Name="Lap_Trinh_Web_Final_Project_Entities" annotation:LazyLoadingEnabled="true">
           <EntitySet Name="Accounts" EntityType="Self.Account" />
           <EntitySet Name="Otps" EntityType="Self.Otp" />
-          <EntitySet Name="Users" EntityType="Self.User" />
           <AssociationSet Name="FK_Otps_Accounts" Association="Self.FK_Otps_Accounts">
             <End Role="Accounts" EntitySet="Accounts" />
             <End Role="Otps" EntitySet="Otps" />
           </AssociationSet>
-          <AssociationSet Name="FK_Users_Accounts" Association="Self.FK_Users_Accounts">
-            <End Role="Accounts" EntitySet="Accounts" />
-            <End Role="Users" EntitySet="Users" />
-          </AssociationSet>
           <EntitySet Name="Categories" EntityType="ltw_final_projectModel.Category" />
           <EntitySet Name="ProductImages" EntityType="ltw_final_projectModel.ProductImage" />
-          <EntitySet Name="Products" EntityType="ltw_final_projectModel.Product" />
           <EntitySet Name="ProductVariants" EntityType="ltw_final_projectModel.ProductVariant" />
           <EntitySet Name="sysdiagrams" EntityType="ltw_final_projectModel.sysdiagram" />
           <AssociationSet Name="FK_Categories_Parent" Association="ltw_final_projectModel.FK_Categories_Parent">
             <End Role="Category" EntitySet="Categories" />
             <End Role="Category1" EntitySet="Categories" />
-          </AssociationSet>
-          <AssociationSet Name="FK_Products_Categories" Association="ltw_final_projectModel.FK_Products_Categories">
-            <End Role="Category" EntitySet="Categories" />
-            <End Role="Product" EntitySet="Products" />
-          </AssociationSet>
-          <AssociationSet Name="FK_ProductImages_Products" Association="ltw_final_projectModel.FK_ProductImages_Products">
-            <End Role="Product" EntitySet="Products" />
-            <End Role="ProductImage" EntitySet="ProductImages" />
-          </AssociationSet>
-          <AssociationSet Name="FK_ProductVariants_Products" Association="ltw_final_projectModel.FK_ProductVariants_Products">
-            <End Role="Product" EntitySet="Products" />
-            <End Role="ProductVariant" EntitySet="ProductVariants" />
           </AssociationSet>
           <EntitySet Name="CartItems" EntityType="ltw_final_projectModel.CartItem" />
           <EntitySet Name="OrderDetails" EntityType="ltw_final_projectModel.OrderDetail" />
@@ -749,24 +699,12 @@
             <End Role="Account" EntitySet="Accounts" />
             <End Role="Order" EntitySet="Orders" />
           </AssociationSet>
-          <AssociationSet Name="FK_CartItems_Products" Association="ltw_final_projectModel.FK_CartItems_Products">
-            <End Role="Product" EntitySet="Products" />
-            <End Role="CartItem" EntitySet="CartItems" />
-          </AssociationSet>
           <AssociationSet Name="FK_CartItems_ProductVariants" Association="ltw_final_projectModel.FK_CartItems_ProductVariants">
             <End Role="ProductVariant" EntitySet="ProductVariants" />
             <End Role="CartItem" EntitySet="CartItems" />
           </AssociationSet>
-          <AssociationSet Name="FK_CartItems_Users" Association="ltw_final_projectModel.FK_CartItems_Users">
-            <End Role="User" EntitySet="Users" />
-            <End Role="CartItem" EntitySet="CartItems" />
-          </AssociationSet>
           <AssociationSet Name="FK_OrderDetails_Orders" Association="ltw_final_projectModel.FK_OrderDetails_Orders">
             <End Role="Order" EntitySet="Orders" />
-            <End Role="OrderDetail" EntitySet="OrderDetails" />
-          </AssociationSet>
-          <AssociationSet Name="FK_OrderDetails_Products" Association="ltw_final_projectModel.FK_OrderDetails_Products">
-            <End Role="Product" EntitySet="Products" />
             <End Role="OrderDetail" EntitySet="OrderDetails" />
           </AssociationSet>
           <AssociationSet Name="FK_OrderDetails_ProductVariants" Association="ltw_final_projectModel.FK_OrderDetails_ProductVariants">
@@ -780,36 +718,66 @@
           </AssociationSet>
           <EntitySet Name="ChatConversations" EntityType="ltw_final_projectModel.ChatConversation" />
           <EntitySet Name="ChatMessages" EntityType="ltw_final_projectModel.ChatMessage" />
-          <AssociationSet Name="FK_ChatConversations_Users_CustomerId" Association="ltw_final_projectModel.FK_ChatConversations_Users_CustomerId">
-            <End Role="User" EntitySet="Users" />
-            <End Role="ChatConversation" EntitySet="ChatConversations" />
-          </AssociationSet>
           <AssociationSet Name="FK_ChatMessages_ChatConversations" Association="ltw_final_projectModel.FK_ChatMessages_ChatConversations">
             <End Role="ChatConversation" EntitySet="ChatConversations" />
             <End Role="ChatMessage" EntitySet="ChatMessages" />
           </AssociationSet>
-          <AssociationSet Name="FK_ChatMessages_Users_SenderId" Association="ltw_final_projectModel.FK_ChatMessages_Users_SenderId">
-            <End Role="User" EntitySet="Users" />
-            <End Role="ChatMessage" EntitySet="ChatMessages" />
-          </AssociationSet>
           <EntitySet Name="UserNotifications" EntityType="ltw_final_projectModel.UserNotification" />
-          <AssociationSet Name="FK_UserNotifications_Users_UserId" Association="ltw_final_projectModel.FK_UserNotifications_Users_UserId">
-            <End Role="User" EntitySet="Users" />
-            <End Role="UserNotification" EntitySet="UserNotifications" />
-          </AssociationSet>
           <EntitySet Name="UserVouchers" EntityType="ltw_final_projectModel.UserVoucher" />
           <EntitySet Name="Vouchers" EntityType="ltw_final_projectModel.Voucher" />
           <AssociationSet Name="FK_Orders_Vouchers" Association="ltw_final_projectModel.FK_Orders_Vouchers">
             <End Role="Voucher" EntitySet="Vouchers" />
             <End Role="Order" EntitySet="Orders" />
           </AssociationSet>
+          <AssociationSet Name="FK_UserVouchers_Vouchers" Association="ltw_final_projectModel.FK_UserVouchers_Vouchers">
+            <End Role="Voucher" EntitySet="Vouchers" />
+            <End Role="UserVoucher" EntitySet="UserVouchers" />
+          </AssociationSet>
+          <EntitySet Name="Users" EntityType="ltw_final_projectModel.User" />
+          <AssociationSet Name="FK_Users_Accounts" Association="ltw_final_projectModel.FK_Users_Accounts">
+            <End Role="Account" EntitySet="Accounts" />
+            <End Role="User" EntitySet="Users" />
+          </AssociationSet>
+          <AssociationSet Name="FK_CartItems_Users" Association="ltw_final_projectModel.FK_CartItems_Users">
+            <End Role="User" EntitySet="Users" />
+            <End Role="CartItem" EntitySet="CartItems" />
+          </AssociationSet>
+          <AssociationSet Name="FK_ChatConversations_Users_CustomerId" Association="ltw_final_projectModel.FK_ChatConversations_Users_CustomerId">
+            <End Role="User" EntitySet="Users" />
+            <End Role="ChatConversation" EntitySet="ChatConversations" />
+          </AssociationSet>
+          <AssociationSet Name="FK_ChatMessages_Users_SenderId" Association="ltw_final_projectModel.FK_ChatMessages_Users_SenderId">
+            <End Role="User" EntitySet="Users" />
+            <End Role="ChatMessage" EntitySet="ChatMessages" />
+          </AssociationSet>
+          <AssociationSet Name="FK_UserNotifications_Users_UserId" Association="ltw_final_projectModel.FK_UserNotifications_Users_UserId">
+            <End Role="User" EntitySet="Users" />
+            <End Role="UserNotification" EntitySet="UserNotifications" />
+          </AssociationSet>
           <AssociationSet Name="FK_UserVouchers_Users" Association="ltw_final_projectModel.FK_UserVouchers_Users">
             <End Role="User" EntitySet="Users" />
             <End Role="UserVoucher" EntitySet="UserVouchers" />
           </AssociationSet>
-          <AssociationSet Name="FK_UserVouchers_Vouchers" Association="ltw_final_projectModel.FK_UserVouchers_Vouchers">
-            <End Role="Voucher" EntitySet="Vouchers" />
-            <End Role="UserVoucher" EntitySet="UserVouchers" />
+          <EntitySet Name="Products" EntityType="ltw_final_projectModel.Product" />
+          <AssociationSet Name="FK_CartItems_Products" Association="ltw_final_projectModel.FK_CartItems_Products">
+            <End Role="Product" EntitySet="Products" />
+            <End Role="CartItem" EntitySet="CartItems" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Products_Categories" Association="ltw_final_projectModel.FK_Products_Categories">
+            <End Role="Category" EntitySet="Categories" />
+            <End Role="Product" EntitySet="Products" />
+          </AssociationSet>
+          <AssociationSet Name="FK_OrderDetails_Products" Association="ltw_final_projectModel.FK_OrderDetails_Products">
+            <End Role="Product" EntitySet="Products" />
+            <End Role="OrderDetail" EntitySet="OrderDetails" />
+          </AssociationSet>
+          <AssociationSet Name="FK_ProductImages_Products" Association="ltw_final_projectModel.FK_ProductImages_Products">
+            <End Role="Product" EntitySet="Products" />
+            <End Role="ProductImage" EntitySet="ProductImages" />
+          </AssociationSet>
+          <AssociationSet Name="FK_ProductVariants_Products" Association="ltw_final_projectModel.FK_ProductVariants_Products">
+            <End Role="Product" EntitySet="Products" />
+            <End Role="ProductVariant" EntitySet="ProductVariants" />
           </AssociationSet>
         </EntityContainer>
         <EntityType Name="Category">
@@ -837,32 +805,6 @@
           <Property Name="UpdatedAt" Type="DateTime" Precision="7" />
           <NavigationProperty Name="Product" Relationship="ltw_final_projectModel.FK_ProductImages_Products" FromRole="ProductImage" ToRole="Product" />
         </EntityType>
-        <EntityType Name="Product">
-          <Key>
-            <PropertyRef Name="ProductId" />
-          </Key>
-          <Property Name="ProductId" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="CategoryId" Type="Int64" Nullable="false" />
-          <Property Name="ProductName" Type="String" Nullable="false" MaxLength="200" FixedLength="false" Unicode="true" />
-          <Property Name="Description" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
-          <Property Name="Brand" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
-          <Property Name="Price" Type="Decimal" Nullable="false" Precision="12" Scale="0" />
-          <Property Name="StockQuantity" Type="Int32" Nullable="false" />
-          <Property Name="WeightGram" Type="Int32" />
-          <Property Name="ImageUrl" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
-          <Property Name="SoldCount" Type="Int32" Nullable="false" />
-          <Property Name="RatingAvg" Type="Decimal" Nullable="false" Precision="2" Scale="1" />
-          <Property Name="RatingCount" Type="Int32" Nullable="false" />
-          <Property Name="Status" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="false" />
-          <Property Name="PublishedAt" Type="DateTime" Precision="7" />
-          <Property Name="CreatedAt" Type="DateTime" Precision="7" />
-          <Property Name="UpdatedAt" Type="DateTime" Precision="7" />
-          <NavigationProperty Name="Category" Relationship="ltw_final_projectModel.FK_Products_Categories" FromRole="Product" ToRole="Category" />
-          <NavigationProperty Name="ProductImages" Relationship="ltw_final_projectModel.FK_ProductImages_Products" FromRole="Product" ToRole="ProductImage" />
-          <NavigationProperty Name="ProductVariants" Relationship="ltw_final_projectModel.FK_ProductVariants_Products" FromRole="Product" ToRole="ProductVariant" />
-          <NavigationProperty Name="CartItems" Relationship="ltw_final_projectModel.FK_CartItems_Products" FromRole="Product" ToRole="CartItem" />
-          <NavigationProperty Name="OrderDetails" Relationship="ltw_final_projectModel.FK_OrderDetails_Products" FromRole="Product" ToRole="OrderDetail" />
-        </EntityType>
         <EntityType Name="ProductVariant">
           <Key>
             <PropertyRef Name="VariantId" />
@@ -875,9 +817,9 @@
           <Property Name="ImageUrl" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
           <Property Name="CreatedAt" Type="DateTime" Precision="7" />
           <Property Name="UpdatedAt" Type="DateTime" Precision="7" />
-          <NavigationProperty Name="Product" Relationship="ltw_final_projectModel.FK_ProductVariants_Products" FromRole="ProductVariant" ToRole="Product" />
           <NavigationProperty Name="CartItems" Relationship="ltw_final_projectModel.FK_CartItems_ProductVariants" FromRole="ProductVariant" ToRole="CartItem" />
           <NavigationProperty Name="OrderDetails" Relationship="ltw_final_projectModel.FK_OrderDetails_ProductVariants" FromRole="ProductVariant" ToRole="OrderDetail" />
+          <NavigationProperty Name="Product" Relationship="ltw_final_projectModel.FK_ProductVariants_Products" FromRole="ProductVariant" ToRole="Product" />
         </EntityType>
         <EntityType Name="sysdiagram">
           <Key>
@@ -901,46 +843,6 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK_Products_Categories">
-          <End Type="ltw_final_projectModel.Category" Role="Category" Multiplicity="1" />
-          <End Type="ltw_final_projectModel.Product" Role="Product" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="Category">
-              <PropertyRef Name="CategoryId" />
-            </Principal>
-            <Dependent Role="Product">
-              <PropertyRef Name="CategoryId" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK_ProductImages_Products">
-          <End Type="ltw_final_projectModel.Product" Role="Product" Multiplicity="1">
-            <OnDelete Action="Cascade" />
-          </End>
-          <End Type="ltw_final_projectModel.ProductImage" Role="ProductImage" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="Product">
-              <PropertyRef Name="ProductId" />
-            </Principal>
-            <Dependent Role="ProductImage">
-              <PropertyRef Name="ProductId" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK_ProductVariants_Products">
-          <End Type="ltw_final_projectModel.Product" Role="Product" Multiplicity="1">
-            <OnDelete Action="Cascade" />
-          </End>
-          <End Type="ltw_final_projectModel.ProductVariant" Role="ProductVariant" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="Product">
-              <PropertyRef Name="ProductId" />
-            </Principal>
-            <Dependent Role="ProductVariant">
-              <PropertyRef Name="ProductId" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
         <EntityType Name="CartItem">
           <Key>
             <PropertyRef Name="CartItemId" />
@@ -952,9 +854,9 @@
           <Property Name="Quantity" Type="Int32" Nullable="false" />
           <Property Name="CreatedAt" Type="DateTime" Nullable="false" Precision="7" />
           <Property Name="UpdatedAt" Type="DateTime" Nullable="false" Precision="7" />
-          <NavigationProperty Name="Product" Relationship="ltw_final_projectModel.FK_CartItems_Products" FromRole="CartItem" ToRole="Product" />
           <NavigationProperty Name="ProductVariant" Relationship="ltw_final_projectModel.FK_CartItems_ProductVariants" FromRole="CartItem" ToRole="ProductVariant" />
           <NavigationProperty Name="User" Relationship="ltw_final_projectModel.FK_CartItems_Users" FromRole="CartItem" ToRole="User" />
+          <NavigationProperty Name="Product" Relationship="ltw_final_projectModel.FK_CartItems_Products" FromRole="CartItem" ToRole="Product" />
         </EntityType>
         <EntityType Name="OrderDetail">
           <Key>
@@ -972,8 +874,8 @@
           <Property Name="LineTotal" Type="Decimal" Nullable="false" Precision="18" Scale="0" />
           <Property Name="CreatedAt" Type="DateTime" Nullable="false" Precision="0" />
           <NavigationProperty Name="Order" Relationship="ltw_final_projectModel.FK_OrderDetails_Orders" FromRole="OrderDetail" ToRole="Order" />
-          <NavigationProperty Name="Product" Relationship="ltw_final_projectModel.FK_OrderDetails_Products" FromRole="OrderDetail" ToRole="Product" />
           <NavigationProperty Name="ProductVariant" Relationship="ltw_final_projectModel.FK_OrderDetails_ProductVariants" FromRole="OrderDetail" ToRole="ProductVariant" />
+          <NavigationProperty Name="Product" Relationship="ltw_final_projectModel.FK_OrderDetails_Products" FromRole="OrderDetail" ToRole="Product" />
         </EntityType>
         <EntityType Name="Order">
           <Key>
@@ -1017,18 +919,6 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK_CartItems_Products">
-          <End Type="ltw_final_projectModel.Product" Role="Product" Multiplicity="1" />
-          <End Type="ltw_final_projectModel.CartItem" Role="CartItem" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="Product">
-              <PropertyRef Name="ProductId" />
-            </Principal>
-            <Dependent Role="CartItem">
-              <PropertyRef Name="ProductId" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
         <Association Name="FK_CartItems_ProductVariants">
           <End Type="ltw_final_projectModel.ProductVariant" Role="ProductVariant" Multiplicity="0..1" />
           <End Type="ltw_final_projectModel.CartItem" Role="CartItem" Multiplicity="*" />
@@ -1041,18 +931,6 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK_CartItems_Users">
-          <End Type="ltw_final_projectModel.User" Role="User" Multiplicity="1" />
-          <End Type="ltw_final_projectModel.CartItem" Role="CartItem" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="User">
-              <PropertyRef Name="UserId" />
-            </Principal>
-            <Dependent Role="CartItem">
-              <PropertyRef Name="UserId" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
         <Association Name="FK_OrderDetails_Orders">
           <End Type="ltw_final_projectModel.Order" Role="Order" Multiplicity="1" />
           <End Type="ltw_final_projectModel.OrderDetail" Role="OrderDetail" Multiplicity="*" />
@@ -1062,18 +940,6 @@
             </Principal>
             <Dependent Role="OrderDetail">
               <PropertyRef Name="OrderId" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK_OrderDetails_Products">
-          <End Type="ltw_final_projectModel.Product" Role="Product" Multiplicity="1" />
-          <End Type="ltw_final_projectModel.OrderDetail" Role="OrderDetail" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="Product">
-              <PropertyRef Name="ProductId" />
-            </Principal>
-            <Dependent Role="OrderDetail">
-              <PropertyRef Name="ProductId" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -1131,8 +997,8 @@
           <Property Name="UnreadAdminCount" Type="Int32" Nullable="false" />
           <Property Name="UnreadCustomerCount" Type="Int32" Nullable="false" />
           <Property Name="CreatedAt" Type="DateTime" Nullable="false" Precision="3" />
-          <NavigationProperty Name="User" Relationship="ltw_final_projectModel.FK_ChatConversations_Users_CustomerId" FromRole="ChatConversation" ToRole="User" />
           <NavigationProperty Name="ChatMessages" Relationship="ltw_final_projectModel.FK_ChatMessages_ChatConversations" FromRole="ChatConversation" ToRole="ChatMessage" />
+          <NavigationProperty Name="User" Relationship="ltw_final_projectModel.FK_ChatConversations_Users_CustomerId" FromRole="ChatConversation" ToRole="User" />
         </EntityType>
         <EntityType Name="ChatMessage">
           <Key>
@@ -1148,18 +1014,6 @@
           <NavigationProperty Name="ChatConversation" Relationship="ltw_final_projectModel.FK_ChatMessages_ChatConversations" FromRole="ChatMessage" ToRole="ChatConversation" />
           <NavigationProperty Name="User" Relationship="ltw_final_projectModel.FK_ChatMessages_Users_SenderId" FromRole="ChatMessage" ToRole="User" />
         </EntityType>
-        <Association Name="FK_ChatConversations_Users_CustomerId">
-          <End Type="ltw_final_projectModel.User" Role="User" Multiplicity="1" />
-          <End Type="ltw_final_projectModel.ChatConversation" Role="ChatConversation" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="User">
-              <PropertyRef Name="UserId" />
-            </Principal>
-            <Dependent Role="ChatConversation">
-              <PropertyRef Name="CustomerId" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
         <Association Name="FK_ChatMessages_ChatConversations">
           <End Type="ltw_final_projectModel.ChatConversation" Role="ChatConversation" Multiplicity="1">
             <OnDelete Action="Cascade" />
@@ -1171,18 +1025,6 @@
             </Principal>
             <Dependent Role="ChatMessage">
               <PropertyRef Name="ConversationId" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK_ChatMessages_Users_SenderId">
-          <End Type="ltw_final_projectModel.User" Role="User" Multiplicity="1" />
-          <End Type="ltw_final_projectModel.ChatMessage" Role="ChatMessage" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="User">
-              <PropertyRef Name="UserId" />
-            </Principal>
-            <Dependent Role="ChatMessage">
-              <PropertyRef Name="SenderId" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -1200,20 +1042,6 @@
           <Property Name="CreatedAt" Type="DateTime" Nullable="false" Precision="3" />
           <NavigationProperty Name="User" Relationship="ltw_final_projectModel.FK_UserNotifications_Users_UserId" FromRole="UserNotification" ToRole="User" />
         </EntityType>
-        <Association Name="FK_UserNotifications_Users_UserId">
-          <End Type="ltw_final_projectModel.User" Role="User" Multiplicity="1">
-            <OnDelete Action="Cascade" />
-          </End>
-          <End Type="ltw_final_projectModel.UserNotification" Role="UserNotification" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="User">
-              <PropertyRef Name="UserId" />
-            </Principal>
-            <Dependent Role="UserNotification">
-              <PropertyRef Name="UserId" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
         <EntityType Name="UserVoucher">
           <Key>
             <PropertyRef Name="UserVoucherId" />
@@ -1224,8 +1052,8 @@
           <Property Name="IsUsed" Type="Boolean" Nullable="false" />
           <Property Name="SavedAt" Type="DateTime" Nullable="false" Precision="3" />
           <Property Name="UsedAt" Type="DateTime" Precision="3" />
-          <NavigationProperty Name="User" Relationship="ltw_final_projectModel.FK_UserVouchers_Users" FromRole="UserVoucher" ToRole="User" />
           <NavigationProperty Name="Voucher" Relationship="ltw_final_projectModel.FK_UserVouchers_Vouchers" FromRole="UserVoucher" ToRole="Voucher" />
+          <NavigationProperty Name="User" Relationship="ltw_final_projectModel.FK_UserVouchers_Users" FromRole="UserVoucher" ToRole="User" />
         </EntityType>
         <EntityType Name="Voucher">
           <Key>
@@ -1259,6 +1087,103 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="FK_UserVouchers_Vouchers">
+          <End Type="ltw_final_projectModel.Voucher" Role="Voucher" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Type="ltw_final_projectModel.UserVoucher" Role="UserVoucher" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Voucher">
+              <PropertyRef Name="VoucherId" />
+            </Principal>
+            <Dependent Role="UserVoucher">
+              <PropertyRef Name="VoucherId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityType Name="User">
+          <Key>
+            <PropertyRef Name="UserId" />
+          </Key>
+          <Property Name="UserId" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="AccountId" Type="Int64" Nullable="false" />
+          <Property Name="FullName" Type="String" Nullable="false" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="Phone" Type="String" MaxLength="15" FixedLength="false" Unicode="false" />
+          <Property Name="BirthDate" Type="DateTime" Precision="0" />
+          <Property Name="Gender" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="CreatedAt" Type="DateTime" Nullable="false" Precision="0" />
+          <Property Name="UpdatedAt" Type="DateTime" Precision="0" />
+          <NavigationProperty Name="Account" Relationship="ltw_final_projectModel.FK_Users_Accounts" FromRole="User" ToRole="Account" />
+          <NavigationProperty Name="CartItems" Relationship="ltw_final_projectModel.FK_CartItems_Users" FromRole="User" ToRole="CartItem" />
+          <NavigationProperty Name="ChatConversations" Relationship="ltw_final_projectModel.FK_ChatConversations_Users_CustomerId" FromRole="User" ToRole="ChatConversation" />
+          <NavigationProperty Name="ChatMessages" Relationship="ltw_final_projectModel.FK_ChatMessages_Users_SenderId" FromRole="User" ToRole="ChatMessage" />
+          <NavigationProperty Name="UserNotifications" Relationship="ltw_final_projectModel.FK_UserNotifications_Users_UserId" FromRole="User" ToRole="UserNotification" />
+          <NavigationProperty Name="UserVouchers" Relationship="ltw_final_projectModel.FK_UserVouchers_Users" FromRole="User" ToRole="UserVoucher" />
+        </EntityType>
+        <Association Name="FK_Users_Accounts">
+          <End Type="ltw_final_projectModel.Account" Role="Account" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Type="ltw_final_projectModel.User" Role="User" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Account">
+              <PropertyRef Name="AccountId" />
+            </Principal>
+            <Dependent Role="User">
+              <PropertyRef Name="AccountId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_CartItems_Users">
+          <End Type="ltw_final_projectModel.User" Role="User" Multiplicity="1" />
+          <End Type="ltw_final_projectModel.CartItem" Role="CartItem" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="User">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="CartItem">
+              <PropertyRef Name="UserId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_ChatConversations_Users_CustomerId">
+          <End Type="ltw_final_projectModel.User" Role="User" Multiplicity="1" />
+          <End Type="ltw_final_projectModel.ChatConversation" Role="ChatConversation" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="User">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="ChatConversation">
+              <PropertyRef Name="CustomerId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_ChatMessages_Users_SenderId">
+          <End Type="ltw_final_projectModel.User" Role="User" Multiplicity="1" />
+          <End Type="ltw_final_projectModel.ChatMessage" Role="ChatMessage" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="User">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="ChatMessage">
+              <PropertyRef Name="SenderId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_UserNotifications_Users_UserId">
+          <End Type="ltw_final_projectModel.User" Role="User" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Type="ltw_final_projectModel.UserNotification" Role="UserNotification" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="User">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="UserNotification">
+              <PropertyRef Name="UserId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="FK_UserVouchers_Users">
           <End Type="ltw_final_projectModel.User" Role="User" Multiplicity="1">
             <OnDelete Action="Cascade" />
@@ -1273,17 +1198,96 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK_UserVouchers_Vouchers">
-          <End Type="ltw_final_projectModel.Voucher" Role="Voucher" Multiplicity="1">
+        <EntityType Name="Product">
+          <Key>
+            <PropertyRef Name="ProductId" />
+          </Key>
+          <Property Name="ProductId" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="CategoryId" Type="Int64" Nullable="false" />
+          <Property Name="ProductName" Type="String" Nullable="false" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="Description" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="Brand" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="Price" Type="Decimal" Nullable="false" Precision="12" Scale="0" />
+          <Property Name="StockQuantity" Type="Int32" Nullable="false" />
+          <Property Name="WeightGram" Type="Int32" />
+          <Property Name="ImageUrl" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="SoldCount" Type="Int32" Nullable="false" />
+          <Property Name="RatingAvg" Type="Decimal" Nullable="false" Precision="2" Scale="1" />
+          <Property Name="RatingCount" Type="Int32" Nullable="false" />
+          <Property Name="Status" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="false" />
+          <Property Name="PublishedAt" Type="DateTime" Precision="7" />
+          <Property Name="CreatedAt" Type="DateTime" Precision="7" />
+          <Property Name="UpdatedAt" Type="DateTime" Precision="7" />
+          <Property Name="DiscountPercent" Type="Int32" Nullable="false" />
+          <Property Name="DiscountStartDate" Type="DateTime" Precision="3" />
+          <Property Name="DiscountEndDate" Type="DateTime" Precision="3" />
+          <NavigationProperty Name="CartItems" Relationship="ltw_final_projectModel.FK_CartItems_Products" FromRole="Product" ToRole="CartItem" />
+          <NavigationProperty Name="Category" Relationship="ltw_final_projectModel.FK_Products_Categories" FromRole="Product" ToRole="Category" />
+          <NavigationProperty Name="OrderDetails" Relationship="ltw_final_projectModel.FK_OrderDetails_Products" FromRole="Product" ToRole="OrderDetail" />
+          <NavigationProperty Name="ProductImages" Relationship="ltw_final_projectModel.FK_ProductImages_Products" FromRole="Product" ToRole="ProductImage" />
+          <NavigationProperty Name="ProductVariants" Relationship="ltw_final_projectModel.FK_ProductVariants_Products" FromRole="Product" ToRole="ProductVariant" />
+        </EntityType>
+        <Association Name="FK_CartItems_Products">
+          <End Type="ltw_final_projectModel.Product" Role="Product" Multiplicity="1" />
+          <End Type="ltw_final_projectModel.CartItem" Role="CartItem" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Product">
+              <PropertyRef Name="ProductId" />
+            </Principal>
+            <Dependent Role="CartItem">
+              <PropertyRef Name="ProductId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Products_Categories">
+          <End Type="ltw_final_projectModel.Category" Role="Category" Multiplicity="1" />
+          <End Type="ltw_final_projectModel.Product" Role="Product" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Category">
+              <PropertyRef Name="CategoryId" />
+            </Principal>
+            <Dependent Role="Product">
+              <PropertyRef Name="CategoryId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_OrderDetails_Products">
+          <End Type="ltw_final_projectModel.Product" Role="Product" Multiplicity="1" />
+          <End Type="ltw_final_projectModel.OrderDetail" Role="OrderDetail" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Product">
+              <PropertyRef Name="ProductId" />
+            </Principal>
+            <Dependent Role="OrderDetail">
+              <PropertyRef Name="ProductId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_ProductImages_Products">
+          <End Type="ltw_final_projectModel.Product" Role="Product" Multiplicity="1">
             <OnDelete Action="Cascade" />
           </End>
-          <End Type="ltw_final_projectModel.UserVoucher" Role="UserVoucher" Multiplicity="*" />
+          <End Type="ltw_final_projectModel.ProductImage" Role="ProductImage" Multiplicity="*" />
           <ReferentialConstraint>
-            <Principal Role="Voucher">
-              <PropertyRef Name="VoucherId" />
+            <Principal Role="Product">
+              <PropertyRef Name="ProductId" />
             </Principal>
-            <Dependent Role="UserVoucher">
-              <PropertyRef Name="VoucherId" />
+            <Dependent Role="ProductImage">
+              <PropertyRef Name="ProductId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_ProductVariants_Products">
+          <End Type="ltw_final_projectModel.Product" Role="Product" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Type="ltw_final_projectModel.ProductVariant" Role="ProductVariant" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Product">
+              <PropertyRef Name="ProductId" />
+            </Principal>
+            <Dependent Role="ProductVariant">
+              <PropertyRef Name="ProductId" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -1324,21 +1328,6 @@
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
-          <EntitySetMapping Name="Users">
-            <EntityTypeMapping TypeName="ltw_final_projectModel.User">
-              <MappingFragment StoreEntitySet="Users">
-                <ScalarProperty Name="UserId" ColumnName="UserId" />
-                <ScalarProperty Name="AccountId" ColumnName="AccountId" />
-                <ScalarProperty Name="FullName" ColumnName="FullName" />
-                <ScalarProperty Name="Phone" ColumnName="Phone" />
-                <ScalarProperty Name="Address" ColumnName="Address" />
-                <ScalarProperty Name="BirthDate" ColumnName="BirthDate" />
-                <ScalarProperty Name="Gender" ColumnName="Gender" />
-                <ScalarProperty Name="CreatedAt" ColumnName="CreatedAt" />
-                <ScalarProperty Name="UpdatedAt" ColumnName="UpdatedAt" />
-              </MappingFragment>
-            </EntityTypeMapping>
-          </EntitySetMapping>
           <EntitySetMapping Name="Categories">
             <EntityTypeMapping TypeName="ltw_final_projectModel.Category">
               <MappingFragment StoreEntitySet="Categories">
@@ -1359,28 +1348,6 @@
                 <ScalarProperty Name="ImageUrl" ColumnName="ImageUrl" />
                 <ScalarProperty Name="ProductId" ColumnName="ProductId" />
                 <ScalarProperty Name="ImageId" ColumnName="ImageId" />
-              </MappingFragment>
-            </EntityTypeMapping>
-          </EntitySetMapping>
-          <EntitySetMapping Name="Products">
-            <EntityTypeMapping TypeName="ltw_final_projectModel.Product">
-              <MappingFragment StoreEntitySet="Products">
-                <ScalarProperty Name="UpdatedAt" ColumnName="UpdatedAt" />
-                <ScalarProperty Name="CreatedAt" ColumnName="CreatedAt" />
-                <ScalarProperty Name="PublishedAt" ColumnName="PublishedAt" />
-                <ScalarProperty Name="Status" ColumnName="Status" />
-                <ScalarProperty Name="RatingCount" ColumnName="RatingCount" />
-                <ScalarProperty Name="RatingAvg" ColumnName="RatingAvg" />
-                <ScalarProperty Name="SoldCount" ColumnName="SoldCount" />
-                <ScalarProperty Name="ImageUrl" ColumnName="ImageUrl" />
-                <ScalarProperty Name="WeightGram" ColumnName="WeightGram" />
-                <ScalarProperty Name="StockQuantity" ColumnName="StockQuantity" />
-                <ScalarProperty Name="Price" ColumnName="Price" />
-                <ScalarProperty Name="Brand" ColumnName="Brand" />
-                <ScalarProperty Name="Description" ColumnName="Description" />
-                <ScalarProperty Name="ProductName" ColumnName="ProductName" />
-                <ScalarProperty Name="CategoryId" ColumnName="CategoryId" />
-                <ScalarProperty Name="ProductId" ColumnName="ProductId" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
@@ -1552,6 +1519,45 @@
                 <ScalarProperty Name="Title" ColumnName="Title" />
                 <ScalarProperty Name="Code" ColumnName="Code" />
                 <ScalarProperty Name="VoucherId" ColumnName="VoucherId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Users">
+            <EntityTypeMapping TypeName="ltw_final_projectModel.User">
+              <MappingFragment StoreEntitySet="Users">
+                <ScalarProperty Name="UpdatedAt" ColumnName="UpdatedAt" />
+                <ScalarProperty Name="CreatedAt" ColumnName="CreatedAt" />
+                <ScalarProperty Name="Gender" ColumnName="Gender" />
+                <ScalarProperty Name="BirthDate" ColumnName="BirthDate" />
+                <ScalarProperty Name="Phone" ColumnName="Phone" />
+                <ScalarProperty Name="FullName" ColumnName="FullName" />
+                <ScalarProperty Name="AccountId" ColumnName="AccountId" />
+                <ScalarProperty Name="UserId" ColumnName="UserId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Products">
+            <EntityTypeMapping TypeName="ltw_final_projectModel.Product">
+              <MappingFragment StoreEntitySet="Products">
+                <ScalarProperty Name="DiscountEndDate" ColumnName="DiscountEndDate" />
+                <ScalarProperty Name="DiscountStartDate" ColumnName="DiscountStartDate" />
+                <ScalarProperty Name="DiscountPercent" ColumnName="DiscountPercent" />
+                <ScalarProperty Name="UpdatedAt" ColumnName="UpdatedAt" />
+                <ScalarProperty Name="CreatedAt" ColumnName="CreatedAt" />
+                <ScalarProperty Name="PublishedAt" ColumnName="PublishedAt" />
+                <ScalarProperty Name="Status" ColumnName="Status" />
+                <ScalarProperty Name="RatingCount" ColumnName="RatingCount" />
+                <ScalarProperty Name="RatingAvg" ColumnName="RatingAvg" />
+                <ScalarProperty Name="SoldCount" ColumnName="SoldCount" />
+                <ScalarProperty Name="ImageUrl" ColumnName="ImageUrl" />
+                <ScalarProperty Name="WeightGram" ColumnName="WeightGram" />
+                <ScalarProperty Name="StockQuantity" ColumnName="StockQuantity" />
+                <ScalarProperty Name="Price" ColumnName="Price" />
+                <ScalarProperty Name="Brand" ColumnName="Brand" />
+                <ScalarProperty Name="Description" ColumnName="Description" />
+                <ScalarProperty Name="ProductName" ColumnName="ProductName" />
+                <ScalarProperty Name="CategoryId" ColumnName="CategoryId" />
+                <ScalarProperty Name="ProductId" ColumnName="ProductId" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

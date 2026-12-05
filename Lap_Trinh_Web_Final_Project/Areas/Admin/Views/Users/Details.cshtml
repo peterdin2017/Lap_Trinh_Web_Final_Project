@@ -2,7 +2,7 @@
 @model Lap_Trinh_Web_Final_Project.Areas.Admin.ViewModels.AdminUserDetailsViewModel
 @{ var vi = CultureInfo.GetCultureInfo("vi-VN"); var displayName = string.IsNullOrWhiteSpace(Model.FullName) ? "Chưa cập nhật họ tên" : Model.FullName; }
 @section styles {
-    <link rel="stylesheet" href="@Url.Content("~/Content/admin/account-management.css")?v=1" /> }
+    <link rel="stylesheet" href="@Url.Content("~/Content/admin/account/account-management.css")?v=1" /> }
 <div class="am-page">
     <div class="am-back-row"><a class="am-btn am-btn-outline" href="@Url.Action("Index")"><i class="bi bi-arrow-left"></i> Danh sách người dùng</a></div>
     <section class="am-card am-profile-card">
@@ -15,8 +15,12 @@
             @if (Model.Addresses.Count == 0)
             {<p class="am-muted">Người dùng chưa lưu địa chỉ.</p>}
             @foreach (var address in Model.Addresses)
-            {<div class="am-address"><div><strong>@address.RecipientName</strong> <span>@address.Phone</span>@if (address.IsDefault)
-            {<span class="am-status is-active">Mặc định</span>}</div><p>@address.StreetAddress, @address.Ward, @address.District, @address.Province</p></div>}
+            {<div class="am-address">
+                    <div>
+                        <strong>@address.RecipientName</strong> <span>@address.Phone</span>@if (address.IsDefault)
+                        {<span class="am-status is-active">Mặc định</span>}
+                    </div><p>@address.StreetAddress, @address.Ward, @address.District, @address.Province</p>
+                </div>}
         </section>
         <section class="am-card">
             <div class="am-card-heading"><div><h2>Đơn hàng gần đây</h2><p>Tối đa 10 đơn mới nhất.</p></div></div>

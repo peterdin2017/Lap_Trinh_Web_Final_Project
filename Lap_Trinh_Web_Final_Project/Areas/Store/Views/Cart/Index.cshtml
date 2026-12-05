@@ -21,11 +21,9 @@
 
 @section styles {
     <link rel="stylesheet"
-          href="@Url.Content("~/Content/store/home.css?v=6")" />
+          href="@Url.Content("~/Content/store/cart/cart.css?v=5")" />
     <link rel="stylesheet"
-          href="@Url.Content("~/Content/store/cart/cart.css?v=4")" />
-    <link rel="stylesheet"
-          href="@Url.Content("~/Content/store/checkout/checkout.css")?v=5" />
+          href="@Url.Content("~/Content/store/checkout/checkout.css")?v=8" />
 }
 
 <section class="store-cart"
@@ -198,6 +196,11 @@
                                     @string.Format(vi, "{0:N0} ₫", item.UnitPrice)
                                     <span>/ sản phẩm</span>
                                 </div>
+                                @if (item.IsDiscountActive)
+                                {
+                                    <del class="store-cart__original-price">@string.Format(vi, "{0:N0} ₫", item.OriginalUnitPrice)</del>
+                                    <span class="store-cart__discount-pill">-@item.DiscountPercent%</span>
+                                }
 
                                 @if (!item.IsUnavailable)
                                 {

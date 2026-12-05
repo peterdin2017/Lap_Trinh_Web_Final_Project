@@ -256,6 +256,9 @@ namespace Lap_Trinh_Web_Final_Project.Services
                         VariantName = product.VariantName,
                         ImageUrl = product.ImageUrl,
                         UnitPrice = product.Price,
+                        OriginalUnitPrice = product.OriginalPrice,
+                        DiscountPercent = product.DiscountPercent,
+                        IsDiscountActive = product.IsDiscountActive,
                         Quantity = item.Quantity,
                         AvailableStock = product.StockQuantity,
                         IsUnavailable = !product.IsActive ||

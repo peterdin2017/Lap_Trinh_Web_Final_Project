@@ -28,8 +28,8 @@ namespace Lap_Trinh_Web_Final_Project.Models
         public int UnreadCustomerCount { get; set; }
         public System.DateTime CreatedAt { get; set; }
     
-        public virtual User User { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<ChatMessage> ChatMessages { get; set; }
+        public virtual User User { get; set; }
     }
 }

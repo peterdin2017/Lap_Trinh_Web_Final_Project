@@ -36,6 +36,18 @@
         {
             get; set;
         }
+        public decimal OriginalPrice
+        {
+            get; set;
+        }
+        public int DiscountPercent
+        {
+            get; set;
+        }
+        public bool IsDiscountActive
+        {
+            get; set;
+        }
 
         public int StockQuantity
         {

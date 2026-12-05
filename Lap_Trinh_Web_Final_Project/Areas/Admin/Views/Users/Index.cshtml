@@ -2,7 +2,7 @@
 @model Lap_Trinh_Web_Final_Project.Areas.Admin.ViewModels.AdminUserListViewModel
 @{ var vi = CultureInfo.GetCultureInfo("vi-VN"); }
 @section styles {
-    <link rel="stylesheet" href="@Url.Content("~/Content/admin/account-management.css")?v=1" /> }
+    <link rel="stylesheet" href="@Url.Content("~/Content/admin/account/account-management.css")?v=1" /> }
 <div class="am-page">
     <div class="am-kpis">
         <div class="am-kpi"><span>Tổng số người dùng</span><strong>@Model.TotalUsers</strong></div>
@@ -28,7 +28,7 @@
                     @if (Model.Users.Count == 0)
                     {
                         <tr><td colspan="6" class="am-empty">Không tìm thấy người dùng phù hợp.</td></tr>
-}
+                    }
                     @foreach (var user in Model.Users)
                     {
                         var displayName = string.IsNullOrWhiteSpace(user.FullName) ? "Chưa cập nhật họ tên" : user.FullName;

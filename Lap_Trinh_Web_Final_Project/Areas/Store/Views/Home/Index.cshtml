@@ -12,7 +12,7 @@
 }
 
 @section styles {
-    <link rel="stylesheet" href="@Url.Content("~/Content/store/home.css?v=8")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/store/home/home.css?v=10")" />
 }
 
 <section class="store-home">
@@ -200,9 +200,13 @@
                                     </span>
                                 }
 
-                                <span class="store-home__product-badge @badgeClass">
+                                <span class="store-home__product-badge @badgeClass @(p.IsDiscountActive ? "has-discount" : "")">
                                     @badgeText
                                 </span>
+                                @if (p.IsDiscountActive)
+                                {
+                                    <span class="store-home__discount-badge">-@p.DiscountPercent%</span>
+                                }
                             </div>
                         </a>
 
@@ -264,9 +268,15 @@
                             </div>
 
                             <div class="store-home__product-price-row">
-                                <div class="store-home__product-price">
-                                    @string.Format(vi, "{0:N0} ₫", p.Price)
-                                </div>
+                                @if (p.IsDiscountActive)
+                                {
+                                    <div class="store-home__product-price is-discounted">@string.Format(vi, "{0:N0} ₫", p.FinalPrice)</div>
+                                    <del class="store-home__product-original-price">@string.Format(vi, "{0:N0} ₫", p.Price)</del>
+                                }
+                                else
+                                {
+                                    <div class="store-home__product-price">@string.Format(vi, "{0:N0} ₫", p.Price)</div>
+                                }
                                 <span class="store-home__product-sold">
                                     Đã bán @p.SoldCount.ToString("N0", vi)
                                 </span>

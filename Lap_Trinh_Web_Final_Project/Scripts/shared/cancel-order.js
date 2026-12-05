@@ -12,7 +12,6 @@
     var detailWrap = modalElement.querySelector("[data-cancel-detail-wrap]");
     var detailInput = modalElement.querySelector("[data-cancel-detail]");
     var submitButton = modalElement.querySelector("[data-cancel-submit]");
-    var toast = document.querySelector("[data-cancel-toast]");
     var modal = bootstrap.Modal.getOrCreateInstance(modalElement, { backdrop: true, keyboard: true });
 
     modalElement.addEventListener("show.bs.modal", function () {
@@ -23,13 +22,12 @@
     });
 
     function showToast(message, isError) {
-        if (!toast) return;
-        toast.textContent = message;
-        toast.className = "cancel-order-toast is-visible" + (isError ? " is-error" : "");
-        window.clearTimeout(showToast.timer);
-        showToast.timer = window.setTimeout(function () {
-            toast.classList.remove("is-visible");
-        }, 4500);
+        var type = isError ? "error" : "success";
+        if (typeof window.showFlash === "function") {
+            window.showFlash(type, message);
+        } else if (window.AdminToast && typeof window.AdminToast.show === "function") {
+            window.AdminToast.show(type, message);
+        }
     }
 
     function selectedChoice() {
@@ -92,7 +90,6 @@
 
         reasonInput.value = reason;
         submitButton.disabled = true;
-
         fetch(form.action, {
             method: "POST",
             body: new FormData(form),
@@ -115,7 +112,7 @@
             var message = data.message || "Đã hủy đơn hàng.";
             if (data.notificationWarning) message += " " + data.notificationWarning;
             showToast(message, !!data.notificationWarning);
-            window.setTimeout(function () { window.location.reload(); }, data.notificationWarning ? 2200 : 700);
+            window.setTimeout(function () { window.location.reload(); }, 4200);
         }).catch(function (error) {
             showToast(error.message || "Không thể hủy đơn hàng.", true);
         }).finally(function () {

@@ -99,7 +99,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
           rel="stylesheet" />
     @RenderSection("styles", required: false)
-    <link href="@Url.Content("~/Content/admin/admin.css")?v=6" rel="stylesheet" />
+    <link href="@Url.Content("~/Content/admin/layout/admin.css")?v=6" rel="stylesheet" />
 </head>
 <body class="ad-body">
 
@@ -180,6 +180,13 @@
                     </a>
                 </li>
             </ul>
+
+            <a href="@Url.Action("Index", "ProductDiscounts", new { area = "Admin" })"
+               class="ad-link @(activeMenu == "product-discounts" ? "active" : "")"
+               data-tip="Giảm giá sản phẩm">
+                <i class="bi bi-percent ad-ico"></i>
+                <span class="ad-label">Giảm giá sản phẩm</span>
+            </a>
 
             <a href="@Url.Action("Index", "Vouchers", new { area = "Admin" })"
                class="ad-link @(activeMenu == "vouchers" ? "active" : "")"

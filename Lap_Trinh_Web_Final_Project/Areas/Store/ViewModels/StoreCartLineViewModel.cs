@@ -31,6 +31,18 @@
         {
             get; set;
         }
+        public decimal OriginalUnitPrice
+        {
+            get; set;
+        }
+        public int DiscountPercent
+        {
+            get; set;
+        }
+        public bool IsDiscountActive
+        {
+            get; set;
+        }
 
         public int Quantity
         {

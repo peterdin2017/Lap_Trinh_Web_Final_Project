@@ -1,6 +1,6 @@
 ﻿@model Lap_Trinh_Web_Final_Project.Areas.Admin.ViewModels.CreateAdminViewModel
 @section styles {
-    <link rel="stylesheet" href="@Url.Content("~/Content/admin/account-management.css")?v=1" /> }
+    <link rel="stylesheet" href="@Url.Content("~/Content/admin/account/account-management.css")?v=1" /> }
 <div class="am-page">
     <section class="am-card am-form-card">
         <div class="am-card-heading"><div><h2>Cấp tài khoản quản trị mới</h2><p>Tài khoản được cấp sẽ có quyền truy cập Admin Panel.</p></div></div>
@@ -25,4 +25,4 @@
     </section>
 </div>
 @section scripts {
-    <script>(function(){document.querySelectorAll('[data-toggle-password]').forEach(function(btn){btn.addEventListener('click',function(){var input=document.getElementById(btn.getAttribute('data-toggle-password'));if(!input)return;input.type=input.type==='password'?'text':'password';var icon=btn.querySelector('i');if(icon)icon.className=input.type==='password'?'bi bi-eye':'bi bi-eye-slash';});});})();</script> }
+    <script>(function () { document.querySelectorAll('[data-toggle-password]').forEach(function (btn) { btn.addEventListener('click', function () { var input = document.getElementById(btn.getAttribute('data-toggle-password')); if (!input) return; input.type = input.type === 'password' ? 'text' : 'password'; var icon = btn.querySelector('i'); if (icon) icon.className = input.type === 'password' ? 'bi bi-eye' : 'bi bi-eye-slash'; }); }); })();</script> }

@@ -27,7 +27,7 @@ namespace Lap_Trinh_Web_Final_Project.Models
         public System.DateTime CreatedAt { get; set; }
     
         public virtual Order Order { get; set; }
-        public virtual Product Product { get; set; }
         public virtual ProductVariant ProductVariant { get; set; }
+        public virtual Product Product { get; set; }
     }
 }

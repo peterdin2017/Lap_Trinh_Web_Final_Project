@@ -21,8 +21,8 @@
 }
 
 @section styles {
-    <link rel="stylesheet" href="@Url.Content("~/Content/admin/orders.css")?v=2" />
-    <link rel="stylesheet" href="@Url.Content("~/Content/shared/cancel-order.css")?v=1" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/admin/order/orders.css")?v=2" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/shared/cancel-order.css")?v=4" />
 }
 
 <div class="orders-page">
@@ -284,7 +284,6 @@
     }
 </div>
 
-<div class="orders-toast" id="ordersToast" role="status" aria-live="polite"></div>
 @Html.Partial(
     "~/Areas/Store/Views/Shared/_CancelOrderModal.cshtml",
     new Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels.Account.CancelOrderModalViewModel
@@ -294,16 +293,15 @@
     })
 
 @section scripts {
-    <script src="@Url.Content("~/Scripts/shared/cancel-order.js")?v=1"></script>
+    <script src="@Url.Content("~/Scripts/shared/cancel-order.js")?v=4"></script>
     <script>
         (function () {
             var forms = document.querySelectorAll(".js-order-status-form");
-            var toast = document.getElementById("ordersToast");
 
             function showToast(message, isError) {
-                if (!toast) return;
-                toast.textContent = message;
-                toast.className = "orders-toast is-visible" + (isError ? " is-error" : "");
+                if (window.AdminToast && typeof window.AdminToast.show === "function") {
+                    window.AdminToast.show(isError ? "error" : "success", message);
+                }
             }
 
             forms.forEach(function (form) {
@@ -335,7 +333,7 @@
                         var pendingBadge = document.querySelector("[data-pending-orders]");
                         if (pendingBadge && data.counts) pendingBadge.textContent = data.counts.Pending || 0;
                         showToast(data.message + (data.notificationWarning ? " " + data.notificationWarning : ""), !!data.notificationWarning);
-                        window.setTimeout(function () { window.location.reload(); }, data.notificationWarning ? 2200 : 700);
+                        window.setTimeout(function () { window.location.reload(); }, 4200);
                     }).catch(function (error) {
                         showToast(error.message, true);
                         if (submit) {

@@ -708,3 +708,14 @@
         padding: 17px;
     }
 }
+
+.store-cart__original-price {
+    display: block;
+    margin-top: 3px;
+    color: #94A3B8;
+    font-size: 12px;
+}
+
+.store-cart__discount-pill {
+    margin-top: 5px;
+}

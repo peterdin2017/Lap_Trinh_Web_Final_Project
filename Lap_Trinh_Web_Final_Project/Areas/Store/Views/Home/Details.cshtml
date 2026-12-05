@@ -18,8 +18,14 @@
         : Model.StockQuantity;
 
     decimal giaBanDau = coBienThe
+        ? (bienTheMacDinh == null ? Model.Variants.Min(v => v.FinalPrice) : bienTheMacDinh.FinalPrice)
+        : Model.FinalPrice;
+    decimal giaGocBanDau = coBienThe
         ? (bienTheMacDinh == null ? Model.Variants.Min(v => v.Price) : bienTheMacDinh.Price)
         : Model.Price;
+    bool dangGiamBanDau = coBienThe
+        ? (bienTheMacDinh == null ? Model.IsDiscountActive : bienTheMacDinh.IsDiscountActive)
+        : Model.IsDiscountActive;
 
     string anhDau = bienTheMacDinh != null
         && !string.IsNullOrWhiteSpace(bienTheMacDinh.ImageUrl)
@@ -38,7 +44,7 @@
 }
 
 @section styles {
-    <link rel="stylesheet" href="@Url.Content("~/Content/store/home.css?v=9")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/store/home/home.css?v=10")" />
     <link rel="stylesheet" href="@Url.Content("~/Content/store/product/product-detail.css?v=1")" />
 }
 
@@ -149,7 +155,7 @@
 
             <div class="store-detail__price-panel">
                 <span class="store-detail__price-caption">Giá bán</span>
-                <strong data-product-price>
+                <strong data-product-price class="@(dangGiamBanDau ? "is-discounted" : "")">
                     @string.Format(
                                   vi,
                                   coBienThe && bienTheMacDinh == null
@@ -157,6 +163,8 @@
                                       : "{0:N0} ₫",
                                   giaBanDau)
                 </strong>
+                <del data-product-original-price style="@(dangGiamBanDau ? "" : "display:none")">@string.Format(vi, "{0:N0} ₫", giaGocBanDau)</del>
+                <span class="store-detail__discount-pill" data-product-discount style="@(dangGiamBanDau ? "" : "display:none")">Giảm @(coBienThe && bienTheMacDinh != null ? bienTheMacDinh.DiscountPercent : Model.DiscountPercent)%</span>
             </div>
 
             @using (Html.BeginForm(
@@ -204,7 +212,9 @@
                                         class="store-detail__variant @(variantActive ? "is-selected" : "")"
                                         data-variant-choice
                                         data-variant-id="@variant.VariantId"
-                                        data-variant-price="@variant.Price.ToString(CultureInfo.InvariantCulture)"
+                                        data-variant-price="@variant.FinalPrice.ToString(CultureInfo.InvariantCulture)"
+                                        data-variant-original-price="@variant.Price.ToString(CultureInfo.InvariantCulture)"
+                                        data-variant-discount="@(variant.IsDiscountActive ? variant.DiscountPercent : 0)"
                                         data-variant-stock="@variant.StockQuantity"
                                         data-variant-name="@variant.VariantName"
                                         data-variant-image="@(string.IsNullOrWhiteSpace(variant.ImageUrl) ? "" : ResolveImage(variant.ImageUrl))"
@@ -214,7 +224,7 @@
                                     <small>
                                         @(variantOut
                                             ? "Hết hàng"
-                                            : string.Format(vi, "{0:N0} ₫", variant.Price))
+                                            : string.Format(vi, "{0:N0} ₫", variant.FinalPrice))
                                     </small>
 
                                     @if (variantActive)
@@ -373,11 +383,15 @@
                                     <span class="store-home__product-noimage">Chưa có ảnh</span>
                                 }
 
-                                <span class="store-home__product-badge">
+                                <span class="store-home__product-badge @(related.IsDiscountActive ? "has-discount" : "")">
                                     @(related.SoldCount >= 10
                                         ? "Bán chạy"
                                         : (related.HetHang ? "Hết hàng" : "Còn hàng"))
                                 </span>
+                                @if (related.IsDiscountActive)
+                                {
+                                    <span class="store-home__discount-badge">-@related.DiscountPercent%</span>
+                                }
                             </div>
                         </a>
 
@@ -418,9 +432,15 @@
                             </div>
 
                             <div class="store-home__product-price-row">
-                                <div class="store-home__product-price">
-                                    @string.Format(vi, "{0:N0} ₫", related.Price)
-                                </div>
+                                @if (related.IsDiscountActive)
+                                {
+                                    <div class="store-home__product-price is-discounted">@string.Format(vi, "{0:N0} ₫", related.FinalPrice)</div>
+                                    <del class="store-home__product-original-price">@string.Format(vi, "{0:N0} ₫", related.Price)</del>
+                                }
+                                else
+                                {
+                                    <div class="store-home__product-price">@string.Format(vi, "{0:N0} ₫", related.Price)</div>
+                                }
                                 <span class="store-home__product-sold">
                                     Đã bán @related.SoldCount.ToString("N0", vi)
                                 </span>
@@ -442,7 +462,7 @@
 </main>
 
 @section scripts {
-    <script src="@Url.Content("~/Scripts/store/product/product-detail.js?v=1")"></script>
+    <script src="@Url.Content("~/Scripts/store/product/product-detail.js?v=2")"></script>
 }
 
 @functions {

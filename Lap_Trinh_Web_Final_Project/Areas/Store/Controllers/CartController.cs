@@ -486,6 +486,9 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
                     VariantName = product.VariantName,
                     ImageUrl = product.ImageUrl,
                     UnitPrice = product.Price,
+                    OriginalUnitPrice = product.OriginalPrice,
+                    DiscountPercent = product.DiscountPercent,
+                    IsDiscountActive = product.IsDiscountActive,
                     Quantity = guestItem.Quantity,
                     AvailableStock = product.StockQuantity,
                     IsUnavailable = !product.IsActive ||

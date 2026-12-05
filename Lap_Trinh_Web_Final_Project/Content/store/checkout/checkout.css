@@ -1360,3 +1360,8 @@
         right: 12px
     }
 }
+
+.checkout-original-price {
+    color: #94A3B8;
+    font-size: 11px;
+}
