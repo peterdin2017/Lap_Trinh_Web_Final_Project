@@ -1,0 +1,321 @@
+﻿.an-page {
+    color: var(--admin-text-primary,#0f172a);
+    font-family: inherit;
+    display: grid;
+    gap: 18px
+}
+
+.an-heading h1 {
+    margin: 0;
+    font-family: inherit;
+    font-size: 25px;
+    line-height: 1.25;
+    font-weight: 700;
+    color: var(--admin-text-primary,#0f172a)
+}
+
+.an-heading p, .an-table-heading p {
+    margin: 5px 0 0;
+    color: var(--admin-text-muted,#94a3b8);
+    font-size: 14px
+}
+
+.an-tabs {
+    display: flex;
+    gap: 8px;
+    border-bottom: 1px solid var(--admin-border,#e5e7eb)
+}
+
+.an-tab {
+    padding: 12px 15px;
+    margin-bottom: -1px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--admin-text-secondary,#475569);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer
+}
+
+    .an-tab.is-active {
+        border-color: var(--admin-primary,#1a94ff);
+        color: var(--admin-primary,#1a94ff)
+    }
+
+.an-panel {
+    display: grid;
+    gap: 18px
+}
+
+    .an-panel[hidden] {
+        display: none
+    }
+
+.an-model-card, .an-table-card, .an-excel-placeholder {
+    background: var(--admin-bg-surface,#fff);
+    border: 1px solid var(--admin-border,#e5e7eb);
+    border-radius: 12px;
+    box-shadow: var(--admin-shadow,0 2px 8px rgba(15,23,42,.04))
+}
+
+.an-model-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px
+}
+
+.an-model-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: var(--admin-primary-soft,#eff6ff);
+    color: var(--admin-primary,#1a94ff);
+    font-size: 21px
+}
+
+.an-model-copy {
+    display: grid;
+    gap: 4px;
+    flex: 1;
+    min-width: 150px
+}
+
+    .an-model-copy strong, .an-table-heading h2 {
+        color: var(--admin-text-primary,#0f172a)
+    }
+
+    .an-model-copy span {
+        font-size: 13px;
+        color: var(--admin-text-muted,#94a3b8)
+    }
+
+.an-model-stat {
+    display: grid;
+    gap: 5px;
+    min-width: 120px
+}
+
+    .an-model-stat small {
+        font-size: 12px;
+        color: var(--admin-text-muted,#94a3b8)
+    }
+
+    .an-model-stat strong {
+        font-size: 14px;
+        color: var(--admin-text-primary,#0f172a)
+    }
+
+.an-button {
+    border: 1px solid var(--admin-border-strong,#cbd5e1);
+    border-radius: 8px;
+    padding: 9px 13px;
+    background: var(--admin-bg-subtle,#f8fafc);
+    color: var(--admin-text-primary,#0f172a);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap
+}
+
+    .an-button:disabled {
+        opacity: .65;
+        cursor: wait
+    }
+
+.an-button--primary {
+    border-color: var(--admin-primary,#1a94ff);
+    background: var(--admin-primary,#1a94ff);
+    color: #fff
+}
+
+.an-button--small {
+    padding: 7px 10px
+}
+
+.an-table-card {
+    overflow: hidden
+}
+
+.an-table-heading {
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px
+}
+
+    .an-table-heading h2 {
+        margin: 0;
+        font-size: 17px
+    }
+
+.an-count {
+    padding: 5px 10px;
+    border-radius: 99px;
+    background: var(--admin-primary-soft,#eff6ff);
+    color: var(--admin-primary,#1a94ff);
+    font-size: 12px;
+    font-weight: 700
+}
+
+.an-table-scroll {
+    overflow: auto
+}
+
+.an-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 900px
+}
+
+    .an-table th {
+        padding: 12px 14px;
+        text-align: left;
+        background: var(--admin-bg-subtle,#f8fafc);
+        border-top: 1px solid var(--admin-border,#e5e7eb);
+        border-bottom: 1px solid var(--admin-border,#e5e7eb);
+        color: var(--admin-text-secondary,#475569);
+        font-size: 12px;
+        white-space: nowrap
+    }
+
+    .an-table td {
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--admin-border,#e5e7eb);
+        color: var(--admin-text-primary,#0f172a);
+        font-size: 13px;
+        white-space: nowrap
+    }
+
+    .an-table tr:last-child td {
+        border-bottom: 0
+    }
+
+.an-product {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 220px
+}
+
+    .an-product img {
+        width: 42px;
+        height: 42px;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 1px solid var(--admin-border,#e5e7eb);
+        background: var(--admin-bg-subtle,#f8fafc)
+    }
+
+    .an-product strong {
+        max-width: 240px;
+        overflow: hidden;
+        text-overflow: ellipsis
+    }
+
+.an-score {
+    display: inline-flex;
+    padding: 5px 9px;
+    border-radius: 99px;
+    background: rgba(245,158,11,.14);
+    color: #d97706;
+    font-weight: 700
+}
+
+.an-percent {
+    width: 68px;
+    padding: 7px 8px;
+    border: 1px solid var(--admin-border-strong,#cbd5e1);
+    border-radius: 7px;
+    background: var(--admin-input-bg,#fff);
+    color: var(--admin-text-primary,#0f172a)
+}
+
+.an-empty {
+    text-align: center !important;
+    padding: 35px !important;
+    color: var(--admin-text-muted,#94a3b8) !important
+}
+
+.an-excel-placeholder {
+    min-height: 270px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 30px
+}
+
+    .an-excel-placeholder i {
+        font-size: 42px;
+        color: var(--admin-primary,#1a94ff)
+    }
+
+    .an-excel-placeholder h2 {
+        margin: 12px 0 5px
+    }
+
+    .an-excel-placeholder p {
+        max-width: 460px;
+        color: var(--admin-text-muted,#94a3b8)
+    }
+
+@media(max-width:900px) {
+    .an-model-card {
+        align-items: flex-start;
+        flex-wrap: wrap
+    }
+
+    .an-model-copy {
+        flex-basis: calc(100% - 65px)
+    }
+
+    .an-model-stat {
+        padding-left: 60px
+    }
+
+    .an-model-card > .an-button {
+        margin-left: 60px
+    }
+}
+
+@media(max-width:560px) {
+    .an-tabs {
+        overflow: auto
+    }
+
+    .an-tab {
+        white-space: nowrap
+    }
+
+    .an-model-card {
+        gap: 12px
+    }
+
+    .an-model-stat {
+        padding-left: 0;
+        min-width: calc(50% - 10px)
+    }
+
+    .an-model-card > .an-button {
+        margin-left: 0;
+        width: 100%
+    }
+
+    .an-table-heading {
+        align-items: flex-start;
+        flex-direction: column
+    }
+}
+
+[data-theme="dark"] .an-score {
+    background: rgba(245,158,11,.18);
+    color: #fbbf24
+}

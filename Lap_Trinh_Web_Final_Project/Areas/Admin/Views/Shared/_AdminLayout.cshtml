@@ -188,6 +188,13 @@
                 <span class="ad-label">Giảm giá sản phẩm</span>
             </a>
 
+            <a href="@Url.Action("Index", "Analytics", new { area = "Admin" })"
+               class="ad-link @(activeMenu == "analytics" ? "active" : "")"
+               data-tip="Phân tích &amp; Báo cáo">
+                <i class="bi bi-graph-up-arrow ad-ico"></i>
+                <span class="ad-label">Phân tích &amp; Báo cáo</span>
+            </a>
+
             <a href="@Url.Action("Index", "Vouchers", new { area = "Admin" })"
                class="ad-link @(activeMenu == "vouchers" ? "active" : "")"
                data-tip="Quản lý khuyến mãi">
