@@ -6,13 +6,7 @@
     var toastTimer;
 
     function showToast(message, isError) {
-        if (!toast) return;
-        toast.textContent = message || "Đã xảy ra lỗi. Vui lòng thử lại.";
-        toast.classList.toggle("is-error", !!isError);
-        toast.classList.toggle("is-success", !isError);
-        toast.classList.add("show");
-        window.clearTimeout(toastTimer);
-        toastTimer = window.setTimeout(function () { toast.classList.remove("show"); }, 3200);
+        window.showFlash(isError ? "error" : "success", message || "Đã có lỗi xảy ra.");
     }
 
     function markAsSaved(button) {

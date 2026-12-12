@@ -32,6 +32,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@ViewBag.Title - Admin Center</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
     <script>
         (function () {
             var theme = null;
@@ -99,7 +103,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
           rel="stylesheet" />
     @RenderSection("styles", required: false)
-    <link href="@Url.Content("~/Content/admin/layout/admin.css")?v=6" rel="stylesheet" />
+    <link href="@Url.Content("~/Content/admin/layout/admin.css")?v=8" rel="stylesheet" />
 </head>
 <body class="ad-body">
 
@@ -193,6 +197,13 @@
                data-tip="Phân tích &amp; Báo cáo">
                 <i class="bi bi-graph-up-arrow ad-ico"></i>
                 <span class="ad-label">Phân tích &amp; Báo cáo</span>
+            </a>
+
+            <a href="@Url.Action("Index", "Reviews", new { area = "Admin" })"
+               class="ad-link @(activeMenu == "reviews" ? "active" : "")"
+               data-tip="Đánh giá sản phẩm">
+                <i class="bi bi-star ad-ico"></i>
+                <span class="ad-label">Đánh giá sản phẩm</span>
             </a>
 
             <a href="@Url.Action("Index", "Vouchers", new { area = "Admin" })"
@@ -335,8 +346,6 @@
                     <span class="ad-label">Đăng xuất</span>
                 </button>
             }
-
-            <div class="ad-version">Khu vực quản trị · v1.0</div>
         </div>
     </aside>
 

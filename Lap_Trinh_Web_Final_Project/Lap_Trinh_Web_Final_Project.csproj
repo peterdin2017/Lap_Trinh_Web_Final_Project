@@ -51,6 +51,9 @@
     <Reference Include="BCrypt-Net-Next, Version=4.2.0.0, Culture=neutral, PublicKeyToken=1e11be04b6288443, processorArchitecture=MSIL">
       <HintPath>..\packages\BCrypt.Net-Next.4.2.0\lib\net472\BCrypt-Net-Next.dll</HintPath>
     </Reference>
+    <Reference Include="DnsClient, Version=1.6.1.0, Culture=neutral, PublicKeyToken=4574bb5573c51424, processorArchitecture=MSIL">
+      <HintPath>..\packages\DnsClient.1.6.1\lib\net471\DnsClient.dll</HintPath>
+    </Reference>
     <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
       <HintPath>..\packages\EntityFramework.6.5.2\lib\net45\EntityFramework.dll</HintPath>
     </Reference>
@@ -85,6 +88,9 @@
       <HintPath>..\packages\Microsoft.Bcl.Numerics.9.0.4\lib\net462\Microsoft.Bcl.Numerics.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.CSharp" />
+    <Reference Include="Microsoft.Extensions.Logging.Abstractions, Version=2.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.Logging.Abstractions.2.0.0\lib\netstandard2.0\Microsoft.Extensions.Logging.Abstractions.dll</HintPath>
+    </Reference>
     <Reference Include="Microsoft.ML.Core, Version=1.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.ML.6.0.0\lib\netstandard2.0\Microsoft.ML.Core.dll</HintPath>
     </Reference>
@@ -118,11 +124,26 @@
     <Reference Include="Microsoft.Owin.Security, Version=4.2.3.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Owin.Security.4.2.3\lib\net45\Microsoft.Owin.Security.dll</HintPath>
     </Reference>
+    <Reference Include="Microsoft.Win32.Registry, Version=5.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Win32.Registry.5.0.0\lib\net461\Microsoft.Win32.Registry.dll</HintPath>
+    </Reference>
+    <Reference Include="MongoDB.Bson, Version=3.14.1.0, Culture=neutral, PublicKeyToken=94992a530f44e321, processorArchitecture=MSIL">
+      <HintPath>..\packages\MongoDB.Bson.3.14.1\lib\net472\MongoDB.Bson.dll</HintPath>
+    </Reference>
+    <Reference Include="MongoDB.Driver, Version=3.14.1.0, Culture=neutral, PublicKeyToken=94992a530f44e321, processorArchitecture=MSIL">
+      <HintPath>..\packages\MongoDB.Driver.3.14.1\lib\net472\MongoDB.Driver.dll</HintPath>
+    </Reference>
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>..\packages\Newtonsoft.Json.13.0.4\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
     <Reference Include="Owin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=f0ebd12fd5e55cc5, processorArchitecture=MSIL">
       <HintPath>..\packages\Owin.1.0\lib\net40\Owin.dll</HintPath>
+    </Reference>
+    <Reference Include="SharpCompress, Version=0.48.1.0, Culture=neutral, PublicKeyToken=afb0a02973931d96, processorArchitecture=MSIL">
+      <HintPath>..\packages\SharpCompress.0.48.1\lib\netstandard2.0\SharpCompress.dll</HintPath>
+    </Reference>
+    <Reference Include="Snappier, Version=1.3.1.0, Culture=neutral, PublicKeyToken=a1b25124e6e13a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\Snappier.1.3.1\lib\net472\Snappier.dll</HintPath>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Buffers, Version=4.0.5.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
@@ -134,11 +155,25 @@
     <Reference Include="System.Collections.Immutable, Version=9.0.0.4, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Collections.Immutable.9.0.4\lib\net462\System.Collections.Immutable.dll</HintPath>
     </Reference>
+    <Reference Include="System.ComponentModel.Composition" />
     <Reference Include="System.Data" />
+    <Reference Include="System.Diagnostics.DiagnosticSource, Version=6.0.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Diagnostics.DiagnosticSource.6.0.1\lib\net461\System.Diagnostics.DiagnosticSource.dll</HintPath>
+    </Reference>
     <Reference Include="System.Drawing" />
+    <Reference Include="System.IO, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.IO.4.3.0\lib\net462\System.IO.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
     <Reference Include="System.Management" />
     <Reference Include="System.Memory, Version=4.0.5.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Memory.4.6.3\lib\net462\System.Memory.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Net.Http, Version=4.1.1.3, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Net.Http.4.3.4\lib\net46\System.Net.Http.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
     </Reference>
     <Reference Include="System.Numerics" />
     <Reference Include="System.Numerics.Tensors, Version=9.0.0.4, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
@@ -147,11 +182,50 @@
     <Reference Include="System.Numerics.Vectors, Version=4.1.6.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Numerics.Vectors.4.6.1\lib\net462\System.Numerics.Vectors.dll</HintPath>
     </Reference>
+    <Reference Include="System.Runtime, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Runtime.4.3.0\lib\net462\System.Runtime.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
     <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=6.0.3.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Runtime.CompilerServices.Unsafe.6.1.2\lib\net462\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
     </Reference>
+    <Reference Include="System.Runtime.InteropServices.RuntimeInformation, Version=4.0.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Runtime.InteropServices.RuntimeInformation.4.3.0\lib\net45\System.Runtime.InteropServices.RuntimeInformation.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
     <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.Security" />
+    <Reference Include="System.Security.AccessControl, Version=5.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Security.AccessControl.5.0.0\lib\net461\System.Security.AccessControl.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Security.Cryptography.Algorithms, Version=4.2.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Security.Cryptography.Algorithms.4.3.0\lib\net463\System.Security.Cryptography.Algorithms.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Security.Cryptography.Encoding, Version=4.0.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Security.Cryptography.Encoding.4.3.0\lib\net46\System.Security.Cryptography.Encoding.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Security.Cryptography.Primitives, Version=4.0.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Security.Cryptography.Primitives.4.3.0\lib\net46\System.Security.Cryptography.Primitives.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Security.Cryptography.X509Certificates, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Security.Cryptography.X509Certificates.4.3.0\lib\net461\System.Security.Cryptography.X509Certificates.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Security.Principal.Windows, Version=5.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Security.Principal.Windows.5.0.0\lib\net461\System.Security.Principal.Windows.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Text.Encoding.CodePages, Version=8.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Text.Encoding.CodePages.8.0.0\lib\net462\System.Text.Encoding.CodePages.dll</HintPath>
+    </Reference>
     <Reference Include="System.Threading.Channels, Version=9.0.0.4, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Threading.Channels.9.0.4\lib\net462\System.Threading.Channels.dll</HintPath>
     </Reference>
@@ -176,8 +250,6 @@
     <Reference Include="Microsoft.Web.Infrastructure, Version=2.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <Private>True</Private>
       <HintPath>..\packages\Microsoft.Web.Infrastructure.2.0.0\lib\net40\Microsoft.Web.Infrastructure.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Net.Http">
     </Reference>
     <Reference Include="System.Net.Http.WebRequest">
     </Reference>
@@ -216,6 +288,9 @@
       <Private>True</Private>
       <HintPath>..\packages\Antlr.3.5.0.2\lib\Antlr3.Runtime.dll</HintPath>
     </Reference>
+    <Reference Include="ZstdSharp, Version=0.7.3.0, Culture=neutral, PublicKeyToken=8d151af33a4ad5cf, processorArchitecture=MSIL">
+      <HintPath>..\packages\ZstdSharp.Port.0.7.3\lib\net461\ZstdSharp.dll</HintPath>
+    </Reference>
   </ItemGroup>
   <ItemGroup>
     <Reference Include="Microsoft.CodeDom.Providers.DotNetCompilerPlatform">
@@ -232,6 +307,7 @@
     <Compile Include="Areas\Admin\Controllers\AdminLoginController.cs" />
     <Compile Include="Areas\Admin\Controllers\AdminsController.cs" />
     <Compile Include="Areas\Admin\Controllers\AnalyticsController.cs" />
+    <Compile Include="Areas\Admin\Controllers\ReviewsController.cs" />
     <Compile Include="Areas\Admin\ViewModels\AnalyticsViewModels.cs" />
     <Compile Include="Areas\Admin\Controllers\CategoriesController.cs" />
     <Compile Include="Areas\Admin\Controllers\HomeController.cs" />
@@ -251,6 +327,7 @@
     <Compile Include="Areas\Admin\ViewModels\ProductListItem.cs" />
     <Compile Include="Areas\Admin\ViewModels\ProductVariantEditInput.cs" />
     <Compile Include="Areas\Admin\ViewModels\ProductViewModels.cs" />
+    <Compile Include="Areas\Admin\ViewModels\ReviewAdminViewModels.cs" />
     <Compile Include="Areas\Auth\AuthAreaRegistration.cs" />
     <Compile Include="Areas\Auth\Controllers\ForgotPasswordController.cs" />
     <Compile Include="Areas\Auth\Controllers\OtpController.cs" />
@@ -261,14 +338,20 @@
     <Compile Include="Areas\Store\Controllers\Auth\LoginController.cs" />
     <Compile Include="Areas\Store\Controllers\Auth\RegisterController.cs" />
     <Compile Include="Areas\Store\Controllers\NotificationsController.cs" />
+    <Compile Include="Areas\Store\Controllers\ProductsController.cs" />
+    <Compile Include="Areas\Store\Controllers\ProductTrackingRequest.cs" />
     <Compile Include="Areas\Store\Controllers\PromotionsController.cs" />
+    <Compile Include="Areas\Store\Controllers\ReviewsController.cs" />
     <Compile Include="Areas\Store\Controllers\SupportChatController.cs" />
+    <Compile Include="Areas\Store\Controllers\TrackingController.cs" />
     <Compile Include="Areas\Store\StoreAreaRegistration.cs" />
     <Compile Include="Areas\Store\ViewModels\Account\AccountAddressViewModels.cs" />
     <Compile Include="Areas\Store\ViewModels\Account\AccountOrdersViewModel.cs" />
     <Compile Include="Areas\Store\ViewModels\CheckoutViewModels.cs" />
     <Compile Include="Areas\Store\ViewModels\GuestCartItem.cs" />
     <Compile Include="Areas\Store\ViewModels\ProductDetailViewModel.cs" />
+    <Compile Include="Areas\Store\ViewModels\ProductsIndexViewModel.cs" />
+    <Compile Include="Areas\Store\ViewModels\ReviewViewModels.cs" />
     <Compile Include="Areas\Store\ViewModels\StoreCartLineViewModel.cs" />
     <Compile Include="Areas\Store\ViewModels\StoreCartViewModels.cs" />
     <Compile Include="Areas\Store\ViewModels\StoreHomeViewModel.cs" />
@@ -322,6 +405,9 @@
     <Compile Include="Models\ProductImage.cs">
       <DependentUpon>Lap_Trinh_Web_Final_Project.tt</DependentUpon>
     </Compile>
+    <Compile Include="Models\ProductReview.cs">
+      <DependentUpon>Lap_Trinh_Web_Final_Project.tt</DependentUpon>
+    </Compile>
     <Compile Include="Models\ProductVariant.cs">
       <DependentUpon>Lap_Trinh_Web_Final_Project.tt</DependentUpon>
     </Compile>
@@ -347,14 +433,17 @@
     <Compile Include="Services\AccountService.cs" />
     <Compile Include="Services\CartService.cs" />
     <Compile Include="Services\CategoryService.cs" />
-    <Compile Include="Services\DiscountLinearMLService.cs" />
     <Compile Include="Services\EmailService.cs" />
     <Compile Include="Services\GoogleAccountService.cs" />
     <Compile Include="Services\ImageService.cs" />
     <Compile Include="Services\KiemTra.cs" />
+    <Compile Include="Services\KMeansRecommendationResult.cs" />
+    <Compile Include="Services\KMeansRecommendationService.cs" />
+    <Compile Include="Services\Mongo\ProductClickLog.cs" />
     <Compile Include="Services\NotificationService.cs" />
     <Compile Include="Services\OtpService.cs" />
     <Compile Include="Services\ProductPricing.cs" />
+    <Compile Include="Services\ProductRecommendationService.cs" />
     <Compile Include="Services\ProductService.cs" />
     <Compile Include="Services\StoreCartProductInfo.cs" />
     <Compile Include="Services\StoreProductService.cs" />
@@ -367,6 +456,7 @@
     <Content Include="Content\admin\analytics\analytics.css" />
     <Content Include="Content\admin\order\orders.css" />
     <Content Include="Content\admin\product-discounts\product-discounts.css" />
+    <Content Include="Content\admin\reviews\reviews.css" />
     <Content Include="Content\admin\support-chat\support-chat.css" />
     <Content Include="Content\admin\voucher\vouchers.css" />
     <Content Include="Content\shared\cancel-order.css" />
@@ -402,7 +492,9 @@
     <Content Include="Content\store\checkout\checkout.css" />
     <Content Include="Content\shared\flash.css" />
     <Content Include="Content\store\notification\notifications.css" />
-    <Content Include="Content\store\product\product-detail.css" />
+    <Content Include="Content\store\products\product-detail.css" />
+    <Content Include="Content\store\products\products.css" />
+    <Content Include="Content\store\products\reviews\reviews.css" />
     <Content Include="Content\store\support-chat\support-chat.css" />
     <Content Include="Content\store\voucher\checkout-voucher.css" />
     <Content Include="Content\store\voucher\promotions.css" />
@@ -427,6 +519,7 @@
     <Content Include="Scripts\admin\dashboard.js" />
     <Content Include="Scripts\admin\product-discounts\product-discounts.js" />
     <Content Include="Scripts\admin\products\product-create.js" />
+    <Content Include="Scripts\admin\reviews\reviews.js" />
     <Content Include="Scripts\admin\support-chat-badge.js" />
     <Content Include="Scripts\admin\support-chat.js" />
     <Content Include="Scripts\admin\voucher\voucher-form.js" />
@@ -506,6 +599,13 @@
     <Content Include="Areas\Admin\Views\Vouchers\Form.cshtml" />
     <Content Include="Areas\Admin\Views\ProductDiscounts\Index.cshtml" />
     <Content Include="Areas\Admin\Views\Analytics\Index.cshtml" />
+    <Content Include="Areas\Store\Views\Reviews\_Section.cshtml" />
+    <Content Include="Areas\Store\Views\Reviews\_QuickLink.cshtml" />
+    <Content Include="Areas\Admin\Views\Reviews\Index.cshtml" />
+    <Content Include="Areas\Store\Views\Home\_RecommendationProductGrid.cshtml" />
+    <Content Include="Areas\Store\Views\Products\Index.cshtml" />
+    <Content Include="Areas\Store\Views\Shared\_ProductCardPartial.cshtml" />
+    <Content Include="Areas\Store\Views\Products\_ProductGridPartial.cshtml" />
     <None Include="Scripts\jquery-3.7.0.intellisense.js" />
     <Content Include="Scripts\jquery-3.7.0.js" />
     <Content Include="Scripts\jquery-3.7.0.min.js" />
@@ -522,8 +622,12 @@
     <Content Include="Scripts\shared\cancel-order.js" />
     <Content Include="Scripts\store\cart\cart.js" />
     <Content Include="Scripts\store\flash.js" />
+    <Content Include="Scripts\store\live-search.js" />
     <Content Include="Scripts\store\notifications.js" />
+    <Content Include="Scripts\store\product-tracking.js" />
+    <Content Include="Scripts\store\products-index.js" />
     <Content Include="Scripts\store\product\product-detail.js" />
+    <Content Include="Scripts\store\product\reviews\reviews.js" />
     <Content Include="Scripts\store\support-chat.js" />
     <Content Include="Scripts\store\voucher\checkout-form.js" />
     <Content Include="Scripts\store\voucher\checkout-voucher.js" />
@@ -543,7 +647,9 @@
   <ItemGroup>
     <Folder Include="App_Data\" />
     <Folder Include="Areas\Store\Views\Notifications\" />
+    <Folder Include="Areas\Store\Views\ProductTrackingRequest\" />
     <Folder Include="Areas\Store\Views\SupportChat\" />
+    <Folder Include="Areas\Store\Views\Tracking\" />
     <Folder Include="Controllers\" />
   </ItemGroup>
   <ItemGroup>

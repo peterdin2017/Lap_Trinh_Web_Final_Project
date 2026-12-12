@@ -9,6 +9,10 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels
         {
             get; set;
         }
+        public long CategoryId
+        {
+            get; set;
+        }
         public string ProductName
         {
             get; set;
@@ -104,7 +108,12 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels
         {
             get; set;
         }
+        public List<ProductCardViewModel> RecommendedProducts { get; set; } = new List<ProductCardViewModel>();
         public List<ProductCardViewModel> Products
+        {
+            get; set;
+        }
+        public List<ProductCardViewModel> BestSellingProducts
         {
             get; set;
         }
@@ -119,6 +128,14 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels
         public string Keyword
         {
             get; set;
+        }
+
+        public StoreHomeViewModel()
+        {
+            Categories = new List<CategoryItemViewModel>();
+            RecommendedProducts = new List<ProductCardViewModel>();
+            Products = new List<ProductCardViewModel>();
+            BestSellingProducts = new List<ProductCardViewModel>();
         }
     }
 }

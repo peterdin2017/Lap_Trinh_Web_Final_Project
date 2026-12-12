@@ -134,6 +134,23 @@
           <Property Name="CreatedAt" Type="datetime2" Precision="7" />
           <Property Name="UpdatedAt" Type="datetime2" Precision="7" />
         </EntityType>
+        <EntityType Name="ProductReviews">
+          <Key>
+            <PropertyRef Name="ReviewId" />
+          </Key>
+          <Property Name="ReviewId" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="ProductId" Type="bigint" Nullable="false" />
+          <Property Name="UserId" Type="bigint" Nullable="false" />
+          <Property Name="OrderId" Type="bigint" Nullable="false" />
+          <Property Name="Rating" Type="int" Nullable="false" />
+          <Property Name="VariantName" Type="nvarchar" MaxLength="150" />
+          <Property Name="Comment" Type="nvarchar" MaxLength="1000" Nullable="false" />
+          <Property Name="Status" Type="varchar" MaxLength="20" Nullable="false" />
+          <Property Name="AdminReply" Type="nvarchar" MaxLength="500" />
+          <Property Name="RepliedAt" Type="datetime" />
+          <Property Name="CreatedAt" Type="datetime" Nullable="false" />
+          <Property Name="ImageUrls" Type="nvarchar" MaxLength="1000" />
+        </EntityType>
         <EntityType Name="Products">
           <Key>
             <PropertyRef Name="ProductId" />
@@ -426,6 +443,44 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="FK_ProductReviews_Orders">
+          <End Role="Orders" Type="Self.Orders" Multiplicity="1" />
+          <End Role="ProductReviews" Type="Self.ProductReviews" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Orders">
+              <PropertyRef Name="OrderId" />
+            </Principal>
+            <Dependent Role="ProductReviews">
+              <PropertyRef Name="OrderId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_ProductReviews_Products">
+          <End Role="Products" Type="Self.Products" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="ProductReviews" Type="Self.ProductReviews" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Products">
+              <PropertyRef Name="ProductId" />
+            </Principal>
+            <Dependent Role="ProductReviews">
+              <PropertyRef Name="ProductId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_ProductReviews_Users">
+          <End Role="Users" Type="Self.Users" Multiplicity="1" />
+          <End Role="ProductReviews" Type="Self.ProductReviews" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Users">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="ProductReviews">
+              <PropertyRef Name="UserId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="FK_Products_Categories">
           <End Role="Categories" Type="Self.Categories" Multiplicity="1" />
           <End Role="Products" Type="Self.Products" Multiplicity="*" />
@@ -532,6 +587,7 @@
           <EntitySet Name="Orders" EntityType="Self.Orders" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Otps" EntityType="Self.Otps" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="ProductImages" EntityType="Self.ProductImages" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="ProductReviews" EntityType="Self.ProductReviews" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Products" EntityType="Self.Products" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="ProductVariants" EntityType="Self.ProductVariants" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="sysdiagrams" EntityType="Self.sysdiagrams" Schema="dbo" store:Type="Tables" />
@@ -595,6 +651,18 @@
           <AssociationSet Name="FK_ProductImages_Products" Association="Self.FK_ProductImages_Products">
             <End Role="Products" EntitySet="Products" />
             <End Role="ProductImages" EntitySet="ProductImages" />
+          </AssociationSet>
+          <AssociationSet Name="FK_ProductReviews_Orders" Association="Self.FK_ProductReviews_Orders">
+            <End Role="Orders" EntitySet="Orders" />
+            <End Role="ProductReviews" EntitySet="ProductReviews" />
+          </AssociationSet>
+          <AssociationSet Name="FK_ProductReviews_Products" Association="Self.FK_ProductReviews_Products">
+            <End Role="Products" EntitySet="Products" />
+            <End Role="ProductReviews" EntitySet="ProductReviews" />
+          </AssociationSet>
+          <AssociationSet Name="FK_ProductReviews_Users" Association="Self.FK_ProductReviews_Users">
+            <End Role="Users" EntitySet="Users" />
+            <End Role="ProductReviews" EntitySet="ProductReviews" />
           </AssociationSet>
           <AssociationSet Name="FK_Products_Categories" Association="Self.FK_Products_Categories">
             <End Role="Categories" EntitySet="Categories" />
@@ -779,6 +847,19 @@
             <End Role="Product" EntitySet="Products" />
             <End Role="ProductVariant" EntitySet="ProductVariants" />
           </AssociationSet>
+          <EntitySet Name="ProductReviews" EntityType="ltw_final_projectModel.ProductReview" />
+          <AssociationSet Name="FK_ProductReviews_Orders" Association="ltw_final_projectModel.FK_ProductReviews_Orders">
+            <End Role="Order" EntitySet="Orders" />
+            <End Role="ProductReview" EntitySet="ProductReviews" />
+          </AssociationSet>
+          <AssociationSet Name="FK_ProductReviews_Products" Association="ltw_final_projectModel.FK_ProductReviews_Products">
+            <End Role="Product" EntitySet="Products" />
+            <End Role="ProductReview" EntitySet="ProductReviews" />
+          </AssociationSet>
+          <AssociationSet Name="FK_ProductReviews_Users" Association="ltw_final_projectModel.FK_ProductReviews_Users">
+            <End Role="User" EntitySet="Users" />
+            <End Role="ProductReview" EntitySet="ProductReviews" />
+          </AssociationSet>
         </EntityContainer>
         <EntityType Name="Category">
           <Key>
@@ -906,6 +987,7 @@
           <Property Name="VoucherId" Type="Int64" />
           <Property Name="VoucherCode" Type="String" MaxLength="30" FixedLength="false" Unicode="false" />
           <NavigationProperty Name="Voucher" Relationship="ltw_final_projectModel.FK_Orders_Vouchers" FromRole="Order" ToRole="Voucher" />
+          <NavigationProperty Name="ProductReviews" Relationship="ltw_final_projectModel.FK_ProductReviews_Orders" FromRole="Order" ToRole="ProductReview" />
         </EntityType>
         <Association Name="FK_Orders_Accounts">
           <End Type="ltw_final_projectModel.Account" Role="Account" Multiplicity="1" />
@@ -1119,6 +1201,7 @@
           <NavigationProperty Name="ChatMessages" Relationship="ltw_final_projectModel.FK_ChatMessages_Users_SenderId" FromRole="User" ToRole="ChatMessage" />
           <NavigationProperty Name="UserNotifications" Relationship="ltw_final_projectModel.FK_UserNotifications_Users_UserId" FromRole="User" ToRole="UserNotification" />
           <NavigationProperty Name="UserVouchers" Relationship="ltw_final_projectModel.FK_UserVouchers_Users" FromRole="User" ToRole="UserVoucher" />
+          <NavigationProperty Name="ProductReviews" Relationship="ltw_final_projectModel.FK_ProductReviews_Users" FromRole="User" ToRole="ProductReview" />
         </EntityType>
         <Association Name="FK_Users_Accounts">
           <End Type="ltw_final_projectModel.Account" Role="Account" Multiplicity="1">
@@ -1226,6 +1309,7 @@
           <NavigationProperty Name="OrderDetails" Relationship="ltw_final_projectModel.FK_OrderDetails_Products" FromRole="Product" ToRole="OrderDetail" />
           <NavigationProperty Name="ProductImages" Relationship="ltw_final_projectModel.FK_ProductImages_Products" FromRole="Product" ToRole="ProductImage" />
           <NavigationProperty Name="ProductVariants" Relationship="ltw_final_projectModel.FK_ProductVariants_Products" FromRole="Product" ToRole="ProductVariant" />
+          <NavigationProperty Name="ProductReviews" Relationship="ltw_final_projectModel.FK_ProductReviews_Products" FromRole="Product" ToRole="ProductReview" />
         </EntityType>
         <Association Name="FK_CartItems_Products">
           <End Type="ltw_final_projectModel.Product" Role="Product" Multiplicity="1" />
@@ -1288,6 +1372,64 @@
             </Principal>
             <Dependent Role="ProductVariant">
               <PropertyRef Name="ProductId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityType Name="ProductReview">
+          <Key>
+            <PropertyRef Name="ReviewId" />
+          </Key>
+          <Property Name="ReviewId" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="ProductId" Type="Int64" Nullable="false" />
+          <Property Name="UserId" Type="Int64" Nullable="false" />
+          <Property Name="OrderId" Type="Int64" Nullable="false" />
+          <Property Name="Rating" Type="Int32" Nullable="false" />
+          <Property Name="VariantName" Type="String" MaxLength="150" FixedLength="false" Unicode="true" />
+          <Property Name="Comment" Type="String" Nullable="false" MaxLength="1000" FixedLength="false" Unicode="true" />
+          <Property Name="Status" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="false" />
+          <Property Name="AdminReply" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="RepliedAt" Type="DateTime" Precision="3" />
+          <Property Name="CreatedAt" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="ImageUrls" Type="String" MaxLength="1000" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="Order" Relationship="ltw_final_projectModel.FK_ProductReviews_Orders" FromRole="ProductReview" ToRole="Order" />
+          <NavigationProperty Name="Product" Relationship="ltw_final_projectModel.FK_ProductReviews_Products" FromRole="ProductReview" ToRole="Product" />
+          <NavigationProperty Name="User" Relationship="ltw_final_projectModel.FK_ProductReviews_Users" FromRole="ProductReview" ToRole="User" />
+        </EntityType>
+        <Association Name="FK_ProductReviews_Orders">
+          <End Type="ltw_final_projectModel.Order" Role="Order" Multiplicity="1" />
+          <End Type="ltw_final_projectModel.ProductReview" Role="ProductReview" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Order">
+              <PropertyRef Name="OrderId" />
+            </Principal>
+            <Dependent Role="ProductReview">
+              <PropertyRef Name="OrderId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_ProductReviews_Products">
+          <End Type="ltw_final_projectModel.Product" Role="Product" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Type="ltw_final_projectModel.ProductReview" Role="ProductReview" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Product">
+              <PropertyRef Name="ProductId" />
+            </Principal>
+            <Dependent Role="ProductReview">
+              <PropertyRef Name="ProductId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_ProductReviews_Users">
+          <End Type="ltw_final_projectModel.User" Role="User" Multiplicity="1" />
+          <End Type="ltw_final_projectModel.ProductReview" Role="ProductReview" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="User">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="ProductReview">
+              <PropertyRef Name="UserId" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -1558,6 +1700,24 @@
                 <ScalarProperty Name="ProductName" ColumnName="ProductName" />
                 <ScalarProperty Name="CategoryId" ColumnName="CategoryId" />
                 <ScalarProperty Name="ProductId" ColumnName="ProductId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ProductReviews">
+            <EntityTypeMapping TypeName="ltw_final_projectModel.ProductReview">
+              <MappingFragment StoreEntitySet="ProductReviews">
+                <ScalarProperty Name="ImageUrls" ColumnName="ImageUrls" />
+                <ScalarProperty Name="CreatedAt" ColumnName="CreatedAt" />
+                <ScalarProperty Name="RepliedAt" ColumnName="RepliedAt" />
+                <ScalarProperty Name="AdminReply" ColumnName="AdminReply" />
+                <ScalarProperty Name="Status" ColumnName="Status" />
+                <ScalarProperty Name="Comment" ColumnName="Comment" />
+                <ScalarProperty Name="VariantName" ColumnName="VariantName" />
+                <ScalarProperty Name="Rating" ColumnName="Rating" />
+                <ScalarProperty Name="OrderId" ColumnName="OrderId" />
+                <ScalarProperty Name="UserId" ColumnName="UserId" />
+                <ScalarProperty Name="ProductId" ColumnName="ProductId" />
+                <ScalarProperty Name="ReviewId" ColumnName="ReviewId" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

@@ -43,6 +43,10 @@
         <AssociationConnector Association="ltw_final_projectModel.FK_OrderDetails_Products" />
         <AssociationConnector Association="ltw_final_projectModel.FK_ProductImages_Products" />
         <AssociationConnector Association="ltw_final_projectModel.FK_ProductVariants_Products" />
+        <EntityTypeShape EntityType="ltw_final_projectModel.ProductReview" Width="1.5" PointX="5.25" PointY="17.875" />
+        <AssociationConnector Association="ltw_final_projectModel.FK_ProductReviews_Orders" />
+        <AssociationConnector Association="ltw_final_projectModel.FK_ProductReviews_Products" />
+        <AssociationConnector Association="ltw_final_projectModel.FK_ProductReviews_Users" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

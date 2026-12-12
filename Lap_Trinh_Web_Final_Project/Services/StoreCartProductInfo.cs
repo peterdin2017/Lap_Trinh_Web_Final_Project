@@ -2,6 +2,15 @@
 {
     public class StoreCartProductInfo
     {
+        public decimal RatingAvg
+        {
+            get; set;
+        }
+        public int RatingCount
+        {
+            get; set;
+        }
+
         public long ProductId
         {
             get; set;

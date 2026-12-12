@@ -1,0 +1,78 @@
+﻿@using System.Globalization
+@using Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels
+@model ProductsIndexViewModel
+@{
+    ViewBag.Title = "Sản phẩm";
+}
+@section styles {
+    <link rel="stylesheet" href="@Url.Content("~/Content/store/home/home.css?v=12")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/store/products/products.css?v=2")" />
+}
+
+<div class="products-page" data-products-index data-index-url="@Url.Action("Index", "Products", new { area = "Store" })">
+    <aside class="products-page__sidebar">
+        <form method="get" action="@Url.Action("Index", "Products", new { area = "Store" })" class="products-filter" id="products-filter" data-products-filter>
+            <h1>Bộ lọc sản phẩm</h1>
+            <input type="hidden" name="categoryId" value="@(Model.CategoryId.HasValue ? Model.CategoryId.Value.ToString(CultureInfo.InvariantCulture) : "")" />
+            <input type="hidden" name="sort" value="@Model.Sort" />
+            <section class="products-filter__section">
+                <h2>Tìm kiếm</h2>
+                <label class="products-filter__keyword-label" for="products-keyword">Tên sản phẩm hoặc thương hiệu</label>
+                <input class="products-filter__keyword" id="products-keyword" type="search" name="keyword" maxlength="100" value="@Model.Keyword" placeholder="VD: iPhone, Samsung..." />
+            </section>
+            <section class="products-filter__section">
+                <h2>Danh mục sản phẩm</h2>
+                <a class="products-filter__category @(Model.CategoryId.HasValue ? "" : "is-selected")" href="@Url.Action("Index", "Products", new { area = "Store", keyword = Model.Keyword, onlyDiscount = Model.OnlyDiscount })" data-products-category data-category-id="">Tất cả sản phẩm</a>
+                @for (int i = 0; Model.Categories != null && i < Model.Categories.Count; i++)
+                {
+                    CategoryItemViewModel category = Model.Categories[i];
+                    <a class="products-filter__category @(Model.CategoryId == category.CategoryId ? "is-selected" : "")"
+                       href="@Url.Action("Index", "Products", new { area = "Store", categoryId = category.CategoryId, keyword = Model.Keyword, onlyDiscount = Model.OnlyDiscount })"
+                       data-products-category data-category-id="@category.CategoryId">@category.CategoryName</a>
+                }
+            </section>
+            <section class="products-filter__section">
+                <h2>Thương hiệu</h2>
+                <div class="products-filter__brands">
+                    <label><input type="radio" name="brand" value="" @(string.IsNullOrWhiteSpace(Model.Brand) ? "checked" : "") /> Tất cả thương hiệu</label>
+                    @for (int i = 0; Model.Brands != null && i < Model.Brands.Count; i++)
+                    {
+                        string brand = Model.Brands[i];
+                        <label><input type="radio" name="brand" value="@brand" @(string.Equals(Model.Brand, brand, System.StringComparison.OrdinalIgnoreCase) ? "checked" : "") /> @brand</label>
+                    }
+                </div>
+            </section>
+            <section class="products-filter__section">
+                <h2>Khoảng giá</h2>
+                <div class="products-filter__quick-prices">
+                    <button type="button" data-min="" data-max="2000000">Dưới 2 triệu</button>
+                    <button type="button" data-min="2000000" data-max="7000000">2 - 7 triệu</button>
+                    <button type="button" data-min="7000000" data-max="15000000">7 - 15 triệu</button>
+                    <button type="button" data-min="15000000" data-max="">Trên 15 triệu</button>
+                </div>
+                <div class="products-filter__price-inputs">
+                    <label>Từ<input type="number" min="0" name="minPrice" value="@(Model.MinPrice.HasValue ? Model.MinPrice.Value.ToString("0", CultureInfo.InvariantCulture) : "")" /></label>
+                    <label>Đến<input type="number" min="0" name="maxPrice" value="@(Model.MaxPrice.HasValue ? Model.MaxPrice.Value.ToString("0", CultureInfo.InvariantCulture) : "")" /></label>
+                </div>
+            </section>
+            <section class="products-filter__section">
+                <label class="products-filter__discount"><input type="checkbox" name="onlyDiscount" value="true" @(Model.OnlyDiscount ? "checked" : "") /> Chỉ xem sản phẩm đang giảm giá</label>
+            </section>
+            <div class="products-filter__actions">
+                <button class="products-filter__apply" type="submit">Áp dụng bộ lọc</button>
+                <a class="products-filter__clear" href="@Url.Action("Index", "Products", new { area = "Store" })" data-products-clear>Xóa lọc</a>
+            </div>
+        </form>
+    </aside>
+
+    <section class="products-page__results" aria-live="polite">
+        <div id="productGridContainer" data-product-grid>
+            @Html.Partial("_ProductGridPartial", Model)
+        </div>
+        <div class="products-page__loading" data-products-loading hidden>Đang cập nhật sản phẩm...</div>
+    </section>
+</div>
+
+@section scripts {
+    <script src="@Url.Content("~/Scripts/store/products-index.js?v=1")"></script>
+}

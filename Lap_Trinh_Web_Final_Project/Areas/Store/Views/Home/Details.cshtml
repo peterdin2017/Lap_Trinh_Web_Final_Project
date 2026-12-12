@@ -45,7 +45,8 @@
 
 @section styles {
     <link rel="stylesheet" href="@Url.Content("~/Content/store/home/home.css?v=10")" />
-    <link rel="stylesheet" href="@Url.Content("~/Content/store/product/product-detail.css?v=1")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/store/products/product-detail.css?v=1")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/store/products/reviews/reviews.css?v=3")" />
 }
 
 <main class="store-detail"
@@ -58,7 +59,7 @@
 
         @if (!string.IsNullOrWhiteSpace(Model.ParentCategoryName))
         {
-            <a href="@Url.Action("Index", "Home", new { area = "Store", categoryId = Model.ParentCategoryId })">
+            <a href="@Url.Action("Index", "Products", new { area = "Store", categoryId = Model.ParentCategoryId })">
                 @Model.ParentCategoryName
             </a>
             <span aria-hidden="true">/</span>
@@ -66,7 +67,7 @@
 
         @if (!string.IsNullOrWhiteSpace(Model.CategoryName))
         {
-            <a href="@Url.Action("Index", "Home", new { area = "Store", categoryId = Model.CategoryId })">
+            <a href="@Url.Action("Index", "Products", new { area = "Store", categoryId = Model.CategoryId })">
                 @Model.CategoryName
             </a>
             <span aria-hidden="true">/</span>
@@ -343,6 +344,21 @@
         </section>
     }
 
+    @Html.Action("Section", "Reviews", new
+    {
+        area = "Store",
+        productId = Model.ProductId,
+        preferredOrderId = ViewBag.PreferredReviewOrderId
+    })
+
+    @if (Model.AlsoViewedProducts != null && Model.AlsoViewedProducts.Count > 0)
+    {
+        <section class="store-detail__related">
+            <div class="store-home__section-heading"><div><span class="store-home__eyebrow store-home__eyebrow--blue">ĐƯỢC QUAN TÂM CÙNG SẢN PHẨM NÀY</span><h2>Khách hàng cũng đã xem</h2></div></div>
+            @Html.Partial("~/Areas/Store/Views/Home/_RecommendationProductGrid.cshtml", Model.AlsoViewedProducts)
+        </section>
+    }
+
     @if (Model.RelatedProducts != null && Model.RelatedProducts.Count > 0)
     {
         <section class="store-detail__related">
@@ -356,105 +372,11 @@
             </div>
 
             <div class="store-home__product-grid">
-                @foreach (var related in Model.RelatedProducts)
+                @for (int i = 0; i < Model.RelatedProducts.Count; i++)
                 {
-                    string relatedImage = ResolveImage(related.ImageUrl);
-                    int relatedStars = Math.Max(
-                        0,
-                        Math.Min(5, (int)Math.Round(related.RatingAvg)));
-
-                    <article class="store-home__product-card">
-                        <a class="store-home__product-image-link"
-                           href="@Url.Action("Details", "Home", new { area = "Store", id = related.ProductId })"
-                           aria-label="Xem chi tiết @related.ProductName">
-                            <div class="store-home__product-image">
-                                @if (!string.IsNullOrWhiteSpace(relatedImage))
-                                {
-                                    <img src="@relatedImage"
-                                         alt="@related.ProductName"
-                                         loading="lazy"
-                                         onerror="this.hidden=true;this.nextElementSibling.hidden=false;" />
-                                    <span class="store-home__product-noimage" hidden>
-                                        Không tải được ảnh
-                                    </span>
-                                }
-                                else
-                                {
-                                    <span class="store-home__product-noimage">Chưa có ảnh</span>
-                                }
-
-                                <span class="store-home__product-badge @(related.IsDiscountActive ? "has-discount" : "")">
-                                    @(related.SoldCount >= 10
-                                        ? "Bán chạy"
-                                        : (related.HetHang ? "Hết hàng" : "Còn hàng"))
-                                </span>
-                                @if (related.IsDiscountActive)
-                                {
-                                    <span class="store-home__discount-badge">-@related.DiscountPercent%</span>
-                                }
-                            </div>
-                        </a>
-
-                        <div class="store-home__product-body">
-                            <span class="store-home__product-brand">
-                                @(string.IsNullOrWhiteSpace(related.Brand)
-                                    ? related.CategoryName
-                                    : related.Brand)
-                            </span>
-
-                            <h3 class="store-home__product-name">
-                                <a href="@Url.Action("Details", "Home", new { area = "Store", id = related.ProductId })">
-                                    @related.ProductName
-                                </a>
-                            </h3>
-
-                            <div class="store-home__product-info-line">
-                                <span class="store-home__product-meta">
-                                    @(related.VariantCount > 1
-                                        ? related.VariantCount + " phiên bản"
-                                        : (related.HetHang ? "Hết hàng" : "Còn hàng"))
-                                </span>
-
-                                @if (related.RatingCount > 0)
-                                {
-                                    <span class="store-home__product-rating">
-                                        <span class="store-home__product-stars" aria-hidden="true">
-                                            @(new string('★', relatedStars) + new string('☆', 5 - relatedStars))
-                                        </span>
-                                        <span class="store-home__product-rating-value">
-                                            @related.RatingAvg.ToString("0.0", vi)
-                                        </span>
-                                        <span class="store-home__product-rating-count">
-                                            (@related.RatingCount)
-                                        </span>
-                                    </span>
-                                }
-                            </div>
-
-                            <div class="store-home__product-price-row">
-                                @if (related.IsDiscountActive)
-                                {
-                                    <div class="store-home__product-price is-discounted">@string.Format(vi, "{0:N0} ₫", related.FinalPrice)</div>
-                                    <del class="store-home__product-original-price">@string.Format(vi, "{0:N0} ₫", related.Price)</del>
-                                }
-                                else
-                                {
-                                    <div class="store-home__product-price">@string.Format(vi, "{0:N0} ₫", related.Price)</div>
-                                }
-                                <span class="store-home__product-sold">
-                                    Đã bán @related.SoldCount.ToString("N0", vi)
-                                </span>
-                            </div>
-                        </div>
-
-                        <div class="store-home__product-actions">
-                            <a class="store-home__product-action-button"
-                               href="@Url.Action("Details", "Home", new { area = "Store", id = related.ProductId })">
-                                @(related.VariantCount > 1 ? "Chọn phân loại" : "Xem chi tiết")
-                                <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                            </a>
-                        </div>
-                    </article>
+                    @Html.Partial(
+                        "~/Areas/Store/Views/Shared/_ProductCardPartial.cshtml",
+                        Model.RelatedProducts[i])
                 }
             </div>
         </section>
@@ -463,6 +385,7 @@
 
 @section scripts {
     <script src="@Url.Content("~/Scripts/store/product/product-detail.js?v=2")"></script>
+    <script src="@Url.Content("~/Scripts/store/product/reviews/reviews.js?v=3")"></script>
 }
 
 @functions {

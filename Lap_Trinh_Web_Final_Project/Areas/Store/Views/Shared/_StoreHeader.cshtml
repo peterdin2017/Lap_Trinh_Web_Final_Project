@@ -9,6 +9,7 @@
     bool homeActive = string.Equals(currentController, "Home", StringComparison.OrdinalIgnoreCase)
         && (string.IsNullOrWhiteSpace(currentAction) || string.Equals(currentAction, "Index", StringComparison.OrdinalIgnoreCase));
     bool promotionsActive = string.Equals(currentController, "Promotions", StringComparison.OrdinalIgnoreCase);
+    bool productsActive = string.Equals(currentController, "Products", StringComparison.OrdinalIgnoreCase);
 
     string ten = ((Session["AccountName"] as string)
         ?? (Session["AccountEmail"] as string)
@@ -190,29 +191,40 @@
                 <span class="store-brand__name">Website Bán hàng Online</span>
             </a>
 
-            <form class="store-search"
-                  action="@Url.Action("Index", "Home", new { area = "Store" })"
-                  method="get"
-                  role="search">
-                <label class="visually-hidden" for="store-search-input">
-                    Tìm kiếm sản phẩm
-                </label>
+            <div class="store-search-wrap"
+                 data-live-search
+                 data-live-search-url="@Url.Action("LiveSearch", "Products", new { area = "Store" })"
+                 data-products-url="@Url.Action("Index", "Products", new { area = "Store" })"
+                 data-details-template="@Url.Action("Details", "Home", new { area = "Store", id = "__productId__" })">
+                <form class="store-search"
+                      action="@Url.Action("Index", "Products", new { area = "Store" })"
+                      method="get"
+                      role="search">
+                    <label class="visually-hidden" for="store-search-input">
+                        Tìm kiếm sản phẩm
+                    </label>
 
-                <input id="store-search-input"
-                       name="q"
-                       type="search"
-                       maxlength="100"
-                       value="@Request.QueryString["q"]"
-                       placeholder="Tìm kiếm sản phẩm..."
-                       autocomplete="off" />
+                    <input id="store-search-input"
+                           name="keyword"
+                           type="search"
+                           maxlength="100"
+                           value="@Request.QueryString["keyword"]"
+                           placeholder="Tìm kiếm sản phẩm..."
+                           autocomplete="off"
+                           aria-autocomplete="list"
+                           aria-controls="store-search-dropdown"
+                           aria-expanded="false" />
 
-                <button type="submit" aria-label="Tìm kiếm">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <circle cx="10.8" cy="10.8" r="6.8" />
-                        <path d="m16 16 5 5" />
-                    </svg>
-                </button>
-            </form>
+                    <button type="button" class="store-search__clear" data-search-clear aria-label="Xóa từ khóa" hidden>×</button>
+                    <button type="submit" aria-label="Tìm kiếm">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="10.8" cy="10.8" r="6.8" />
+                            <path d="m16 16 5 5" />
+                        </svg>
+                    </button>
+                </form>
+                <div class="store-search__dropdown" id="store-search-dropdown" data-search-dropdown role="listbox" hidden></div>
+            </div>
 
             <a class="store-header__cart"
                href="@Url.Action("Index", "Cart", new { area = "Store" })"
@@ -249,9 +261,10 @@
                href="@Url.Action("Index", "Home", new { area = "Store" })">
                 Trang chủ
             </a>
-            <a class="store-nav__link" href="#store-products">Sản phẩm</a>
-            <a class="store-nav__link @(promotionsActive ? "is-active" : "")"
-               href="@Url.Action("Index", "Promotions", new { area = "Store" })">Khuyến mãi</a>
+            <a class="store-nav__link @(productsActive && !string.Equals(Request.QueryString["onlyDiscount"], "true", StringComparison.OrdinalIgnoreCase) ? "is-active" : "")"
+               href="@Url.Action("Index", "Products", new { area = "Store" })">Sản phẩm</a>
+            <a class="store-nav__link @((promotionsActive || (productsActive && string.Equals(Request.QueryString["onlyDiscount"], "true", StringComparison.OrdinalIgnoreCase))) ? "is-active" : "")"
+               href="@Url.Action("Index", "Products", new { area = "Store", onlyDiscount = true })">Khuyến mãi</a>
             <a class="store-nav__link" href="#store-support">Hỗ trợ</a>
         </nav>
     </div>

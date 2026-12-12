@@ -430,3 +430,19 @@
         gap: 15px;
     }
 }
+
+.review-quick-link {
+    display: inline-flex;
+    margin-top: 8px;
+    padding: 5px 10px;
+    border: 1px solid #1a94ff;
+    border-radius: 7px;
+    color: #1a94ff;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700
+}
+
+    .review-quick-link:hover {
+        background: #eff6ff
+    }

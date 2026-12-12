@@ -1,300 +1,103 @@
-﻿@using System
-@using System.Globalization
-@using Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels
+﻿@using Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels
 @model StoreHomeViewModel
 
 @{
     ViewBag.Title = "Trang chủ";
     bool daDangNhap = Session["AccountId"] != null;
-
     string[] mauDanhMuc = { "blue", "mint", "peach", "lavender" };
-    CultureInfo vi = new CultureInfo("vi-VN");
+    string recommendedTitle = Convert.ToString(ViewBag.RecommendedTitle);
+    string recommendedSubtitle = Convert.ToString(ViewBag.RecommendedSubtitle);
+
+    if (string.IsNullOrWhiteSpace(recommendedTitle))
+    {
+        recommendedTitle = "Sản phẩm nổi bật dành cho bạn";
+    }
+
+    if (string.IsNullOrWhiteSpace(recommendedSubtitle))
+    {
+        recommendedSubtitle = "Các sản phẩm đang được quan tâm";
+    }
 }
 
 @section styles {
-    <link rel="stylesheet" href="@Url.Content("~/Content/store/home/home.css?v=10")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/store/home/home.css?v=12")" />
 }
 
-<section class="store-home">
-    <div class="store-home__hero">
+<div class="store-home">
+    <section class="store-home__hero" aria-label="Chào mừng">
         <div class="store-home__hero-copy">
             <span class="store-home__eyebrow">CHÀO MỪNG BẠN ĐẾN VỚI CỬA HÀNG</span>
             <h1>Mua sắm dễ dàng,<br /><span>chọn điều bạn thích.</span></h1>
-            <p>Khám phá không gian mua sắm trực tuyến với nhiều danh mục sản phẩm dành cho bạn.</p>
-
+            <p>Khám phá điện thoại và phụ kiện phù hợp với nhu cầu của bạn.</p>
             <div class="store-home__hero-actions">
-                <a class="store-home__button store-home__button--primary" href="#store-categories">
-                    Khám phá danh mục
-                </a>
-
+                <a class="store-home__button store-home__button--primary" href="@Url.Action("Index", "Products", new { area = "Store" })">Khám phá danh mục</a>
                 @if (!daDangNhap)
                 {
-                    <a class="store-home__button store-home__button--light"
-                       href="@Url.Action("Index", "Register", new { area = "Store" })">
-                        Tạo tài khoản
-                    </a>
+                    <a class="store-home__button store-home__button--light" href="@Url.Action("Index", "Register", new { area = "Store" })">Tạo tài khoản</a>
                 }
             </div>
         </div>
-
         <div class="store-home__hero-art" aria-hidden="true">
             <div class="store-home__art-circle store-home__art-circle--back"></div>
-            <div class="store-home__shopping-bag">
-                <span class="store-home__bag-handle"></span>
-                <span class="store-home__bag-mark">S</span>
-            </div>
+            <div class="store-home__shopping-bag"><span class="store-home__bag-handle"></span><span class="store-home__bag-mark">S</span></div>
             <span class="store-home__art-spark store-home__art-spark--one">✦</span>
             <span class="store-home__art-spark store-home__art-spark--two">✧</span>
             <span class="store-home__art-pill">Chọn món yêu thích</span>
         </div>
-    </div>
+    </section>
 
-    <section class="store-home__benefits" aria-label="Lợi ích mua sắm">
-        <article class="store-home__benefit">
-            <span class="store-home__benefit-icon" aria-hidden="true">01</span>
-            <div>
-                <h2>Mua sắm thuận tiện</h2>
-                <p>Tìm sản phẩm theo danh mục và nhu cầu.</p>
-            </div>
-        </article>
-
-        <article class="store-home__benefit">
-            <span class="store-home__benefit-icon" aria-hidden="true">02</span>
-            <div>
-                <h2>Thông tin rõ ràng</h2>
-                <p>Xem chi tiết trước khi lựa chọn.</p>
-            </div>
-        </article>
-
-        <article class="store-home__benefit">
-            <span class="store-home__benefit-icon" aria-hidden="true">03</span>
-            <div>
-                <h2>Hỗ trợ khách hàng</h2>
-                <p>Chúng tôi sẵn sàng hỗ trợ bạn.</p>
-            </div>
-        </article>
+    <section class="store-home__benefits" aria-label="Cam kết mua sắm">
+        <article class="store-home__benefit"><span class="store-home__benefit-icon">01</span><div><h2>Mua sắm thuận tiện</h2><p>Tìm sản phẩm theo danh mục và nhu cầu.</p></div></article>
+        <article class="store-home__benefit"><span class="store-home__benefit-icon">02</span><div><h2>Thông tin rõ ràng</h2><p>Xem chi tiết trước khi lựa chọn.</p></div></article>
+        <article class="store-home__benefit"><span class="store-home__benefit-icon">03</span><div><h2>Hỗ trợ khách hàng</h2><p>Chúng tôi sẵn sàng hỗ trợ bạn.</p></div></article>
     </section>
 
     <section class="store-home__categories" id="store-categories">
         <div class="store-home__section-heading">
-            <div>
-                <span class="store-home__eyebrow store-home__eyebrow--blue">BẮT ĐẦU KHÁM PHÁ</span>
-                <h2>Mua sắm theo danh mục</h2>
-            </div>
-            <span class="store-home__section-caption">
-                Chọn một danh mục để xem các sản phẩm phù hợp.
-            </span>
+            <div><span class="store-home__eyebrow store-home__eyebrow--blue">BẮT ĐẦU KHÁM PHÁ</span><h2>Mua sắm theo danh mục</h2></div>
+            <a class="store-home__section-caption" href="@Url.Action("Index", "Products", new { area = "Store" })">Tất cả danh mục →</a>
         </div>
-
         <div class="store-home__category-grid">
-            @for (int i = 0; i < Model.Categories.Count; i++)
+            @for (int i = 0; Model.Categories != null && i < Model.Categories.Count; i++)
             {
-                var c = Model.Categories[i];
-
-                <a class="store-home__category-card store-home__category-card--@mauDanhMuc[i % 4]"
-                   href="@Url.Action("Index", "Home", new { area = "Store", categoryId = c.CategoryId })#store-products">
-                    <span class="store-home__category-symbol" aria-hidden="true">
-                        @((i + 1).ToString("00"))
-                    </span>
-                    <span class="store-home__category-name">@c.CategoryName</span>
+                CategoryItemViewModel category = Model.Categories[i];
+                <a class="store-home__category-card store-home__category-card--@mauDanhMuc[i % mauDanhMuc.Length]" href="@Url.Action("Index", "Products", new { area = "Store", categoryId = category.CategoryId })">
+                    <span class="store-home__category-symbol">@((i + 1).ToString("00"))</span>
+                    <span class="store-home__category-name">@category.CategoryName</span>
                     <span class="store-home__category-arrow" aria-hidden="true">→</span>
                 </a>
             }
         </div>
     </section>
 
-    <section class="store-home__products" id="store-products">
+    @if (Model.RecommendedProducts != null && Model.RecommendedProducts.Count > 0)
+    {
+        <section class="store-home__products store-home__recommendations">
+            <div class="store-home__section-heading">
+                <div><span class="store-home__eyebrow store-home__eyebrow--blue">@recommendedSubtitle</span><h2>@recommendedTitle</h2></div>
+            </div>
+            @Html.Partial("~/Areas/Store/Views/Home/_RecommendationProductGrid.cshtml", Model.RecommendedProducts)
+        </section>
+    }
+
+    <section class="store-home__products" id="store-bestsellers">
         <div class="store-home__section-heading">
-            <div>
-                <span class="store-home__eyebrow store-home__eyebrow--blue">DÀNH CHO BẠN</span>
-                <h2>
-                    @if (!string.IsNullOrEmpty(Model.Keyword))
-                    {
-                        @:Kết quả cho "@Model.Keyword"
-                    }
-                    else
-                    {
-                        @(Model.SelectedCategoryId == null
-                            ? "Sản phẩm nổi bật"
-                            : Model.SelectedCategoryName)
-                    }
-                </h2>
-            </div>
-
-            @if (Model.SelectedCategoryId != null
-                || !string.IsNullOrEmpty(Model.Keyword))
-            {
-                <a class="store-home__section-caption"
-                   href="@Url.Action("Index", "Home", new { area = "Store" })#store-products">
-                    ← Xem tất cả sản phẩm
-                </a>
-            }
+            <div><span class="store-home__eyebrow store-home__eyebrow--blue">ĐƯỢC KHÁCH HÀNG LỰA CHỌN</span><h2>Sản phẩm bán chạy</h2></div>
+            <a class="store-home__section-caption" href="@Url.Action("Index", "Products", new { area = "Store", sort = "bestselling" })">Xem tất cả sản phẩm →</a>
         </div>
-
-        @if (Model.Products.Count == 0)
+        @if (Model.BestSellingProducts == null || Model.BestSellingProducts.Count == 0)
         {
-            <div class="store-home__empty-products">
-                <span class="store-home__empty-icon" aria-hidden="true">✧</span>
-                <h3>Chưa có sản phẩm</h3>
-
-                @if (!string.IsNullOrEmpty(Model.Keyword))
-                {
-                    <p>Không tìm thấy sản phẩm phù hợp với từ khóa này.</p>
-                }
-                else
-                {
-                    <p>Hiện chưa có sản phẩm nào đang bán trong mục này.</p>
-                }
-            </div>
+            <div class="store-home__empty-products"><h3>Chưa có sản phẩm</h3><p>Hiện chưa có sản phẩm đang kinh doanh.</p></div>
         }
         else
         {
             <div class="store-home__product-grid">
-                @foreach (var p in Model.Products)
+                @for (int i = 0; i < Model.BestSellingProducts.Count; i++)
                 {
-                    int soSao = Math.Max(
-                        0,
-                        Math.Min(5, (int)Math.Round(p.RatingAvg)));
-
-                    string imageUrl = (p.ImageUrl ?? string.Empty).Trim();
-
-                    if (imageUrl.StartsWith("~/", StringComparison.Ordinal))
-                    {
-                        imageUrl = Url.Content(imageUrl);
-                    }
-                    else if (!imageUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
-                        && !imageUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
-                        && !string.IsNullOrWhiteSpace(imageUrl))
-                    {
-                        imageUrl = Url.Content(
-                            "~/" + imageUrl.TrimStart('/', '\\'));
-                    }
-
-                    string badgeClass = p.SoldCount >= 10
-                        ? "is-bestseller"
-                        : (p.HetHang ? "is-out" : "is-available");
-
-                    string badgeText = p.SoldCount >= 10
-                        ? "Bán chạy"
-                        : (p.HetHang ? "Hết hàng" : "Còn hàng");
-
-                    <article class="store-home__product-card">
-                        <a class="store-home__product-image-link"
-                           href="@Url.Action("Details", "Home", new { area = "Store", id = p.ProductId })"
-                           aria-label="Xem chi tiết @p.ProductName">
-                            <div class="store-home__product-image">
-                                @if (!string.IsNullOrEmpty(imageUrl))
-                                {
-                                    <img src="@imageUrl"
-                                         alt="@p.ProductName"
-                                         loading="lazy"
-                                         onerror="this.hidden=true;this.nextElementSibling.hidden=false;" />
-                                    <span class="store-home__product-noimage" hidden>
-                                        Không tải được ảnh
-                                    </span>
-                                }
-                                else
-                                {
-                                    <span class="store-home__product-noimage">
-                                        Chưa có ảnh
-                                    </span>
-                                }
-
-                                <span class="store-home__product-badge @badgeClass @(p.IsDiscountActive ? "has-discount" : "")">
-                                    @badgeText
-                                </span>
-                                @if (p.IsDiscountActive)
-                                {
-                                    <span class="store-home__discount-badge">-@p.DiscountPercent%</span>
-                                }
-                            </div>
-                        </a>
-
-                        <div class="store-home__product-body">
-                            @if (!string.IsNullOrWhiteSpace(p.Brand))
-                            {
-                                <span class="store-home__product-brand">@p.Brand</span>
-                            }
-                            else if (!string.IsNullOrWhiteSpace(p.CategoryName))
-                            {
-                                <span class="store-home__product-brand">@p.CategoryName</span>
-                            }
-                            else
-                            {
-                                <span class="store-home__product-brand" aria-hidden="true">
-                                    &nbsp;
-                                </span>
-                            }
-
-                            <h3 class="store-home__product-name">
-                                <a href="@Url.Action("Details", "Home", new { area = "Store", id = p.ProductId })">
-                                    @p.ProductName
-                                </a>
-                            </h3>
-
-                            <div class="store-home__product-info-line">
-                                <span class="store-home__product-meta">
-                                    @if (p.VariantCount > 1)
-                                    {
-                                        @(p.VariantCount + " phiên bản")
-                                    }
-                                    else if (p.VariantCount == 1)
-                                    {
-                                        @(p.HetHang
-                                            ? "Hết hàng"
-                                            : "1 phiên bản tiêu chuẩn")
-                                    }
-                                    else
-                                    {
-                                        @(p.HetHang ? "Hết hàng" : "Còn hàng")
-                                    }
-                                </span>
-
-                                @if (p.RatingCount > 0)
-                                {
-                                    <span class="store-home__product-rating"
-                                          aria-label="Đánh giá @p.RatingAvg trên 5 từ @p.RatingCount lượt đánh giá">
-                                        <span class="store-home__product-stars" aria-hidden="true">
-                                            @(new string('★', soSao) + new string('☆', 5 - soSao))
-                                        </span>
-                                        <span class="store-home__product-rating-value">
-                                            @p.RatingAvg.ToString("0.0", vi)
-                                        </span>
-                                        <span class="store-home__product-rating-count">
-                                            (@p.RatingCount)
-                                        </span>
-                                    </span>
-                                }
-                            </div>
-
-                            <div class="store-home__product-price-row">
-                                @if (p.IsDiscountActive)
-                                {
-                                    <div class="store-home__product-price is-discounted">@string.Format(vi, "{0:N0} ₫", p.FinalPrice)</div>
-                                    <del class="store-home__product-original-price">@string.Format(vi, "{0:N0} ₫", p.Price)</del>
-                                }
-                                else
-                                {
-                                    <div class="store-home__product-price">@string.Format(vi, "{0:N0} ₫", p.Price)</div>
-                                }
-                                <span class="store-home__product-sold">
-                                    Đã bán @p.SoldCount.ToString("N0", vi)
-                                </span>
-                            </div>
-                        </div>
-
-                        <div class="store-home__product-actions">
-                            <a class="store-home__product-action-button"
-                               href="@Url.Action("Details", "Home", new { area = "Store", id = p.ProductId })">
-                                @(p.VariantCount > 1
-                                    ? "Chọn phân loại"
-                                    : "Xem chi tiết")
-                                <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                            </a>
-                        </div>
-                    </article>
+                    @Html.Partial("~/Areas/Store/Views/Shared/_ProductCardPartial.cshtml", Model.BestSellingProducts[i])
                 }
             </div>
         }
+        <div class="store-home__all-products-link"><a href="@Url.Action("Index", "Products", new { area = "Store" })">Xem tất cả sản phẩm →</a></div>
     </section>
-</section>
+</div>

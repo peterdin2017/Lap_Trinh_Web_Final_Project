@@ -21,6 +21,7 @@ namespace Lap_Trinh_Web_Final_Project.Models
             this.OrderDetails = new HashSet<OrderDetail>();
             this.ProductImages = new HashSet<ProductImage>();
             this.ProductVariants = new HashSet<ProductVariant>();
+            this.ProductReviews = new HashSet<ProductReview>();
         }
     
         public long ProductId { get; set; }
@@ -52,5 +53,7 @@ namespace Lap_Trinh_Web_Final_Project.Models
         public virtual ICollection<ProductImage> ProductImages { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<ProductVariant> ProductVariants { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<ProductReview> ProductReviews { get; set; }
     }
 }

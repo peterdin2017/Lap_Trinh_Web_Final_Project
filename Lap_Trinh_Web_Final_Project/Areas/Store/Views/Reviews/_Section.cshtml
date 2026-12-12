@@ -1,0 +1,115 @@
+﻿@using System
+@using System.Globalization
+@using Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels.Reviews
+@model ReviewSectionViewModel
+@{
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+    int total = Model.TotalReviews;
+}
+<section class="pr-section" id="review-section" data-review-section data-submit-url="@Url.Action("Submit", "Reviews", new { area = "Store" })">
+    <header class="pr-heading">
+        <div><span class="pr-eyebrow">KHÁCH HÀNG</span><h2>Đánh giá &amp; Nhận xét</h2></div>
+        <span class="pr-count" data-review-count>@total đánh giá</span>
+    </header>
+    <div class="pr-summary">
+        <div class="pr-average">
+            <strong><span data-review-average>@Model.AverageRating.ToString("0.0", vi)</span><small> / 5</small></strong>
+            <div class="pr-stars" aria-label="Điểm trung bình">★★★★★</div>
+            <span><b data-review-total>@total</b> lượt đánh giá</span>
+        </div>
+        <div class="pr-breakdown">
+            @for (int star = 5; star >= 1; star--)
+            {
+                int count = Model.StarCounts[star];
+                int percent = total == 0 ? 0 : (int)Math.Round((double)count * 100 / total);
+                <div class="pr-progress-row"><span>@star <b>★</b></span><div class="pr-track"><i data-progress="@percent"></i></div><small data-star-count="@star">@count</small></div>
+            }
+            <nav class="pr-filters" aria-label="Lọc đánh giá">
+                <button type="button" class="is-active" data-review-filter="0">Tất cả</button>
+                @for (int star = 5; star >= 1; star--)
+                {<button type="button" data-review-filter="@star">@star sao</button>}
+                <button type="button" data-review-filter-images>Có hình ảnh (@Model.ImageReviewCount)</button>
+            </nav>
+        </div>
+    </div>
+
+    @if (Model.CanReview && Model.EligibleOrderId.HasValue)
+    {
+        <form class="pr-form" data-review-form enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="productId" value="@Model.ProductId" />
+            <input type="hidden" name="orderId" value="@Model.EligibleOrderId.Value" />
+            <input type="hidden" name="rating" value="5" data-rating-input />
+            <h3>Chia sẻ trải nghiệm của bạn</h3>
+            <div class="pr-rating-picker" role="radiogroup" aria-label="Chọn số sao">
+                @for (int star = 1; star <= 5; star++)
+                {<button type="button" class="@(star <= 5 ? "is-selected" : "")" data-rating="@star" aria-label="@star sao">★</button>}
+            </div>
+            <textarea name="comment" rows="4" maxlength="1000" placeholder="Sản phẩm có đúng như mong đợi của bạn?" required></textarea>
+            <div class="pr-upload">
+                <label class="pr-upload__button">
+                    <i class="bi bi-image" aria-hidden="true"></i> + Thêm hình ảnh thực tế (tối đa 4 ảnh)
+                    <input type="file" name="reviewImages" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple data-review-files />
+                </label>
+                <div class="pr-preview" data-review-preview></div>
+                <small class="pr-upload__hint">JPG, PNG, WEBP · tối đa 5MB mỗi ảnh</small>
+            </div>
+            <div class="pr-form-footer"><small>Tối đa 1000 ký tự · Đơn hàng đã hoàn thành</small><button type="submit">Gửi đánh giá</button></div>
+        </form>
+    }
+    else
+    {
+        <div class="pr-notice"><i class="bi bi-shield-check"></i> Chỉ khách hàng đã mua và nhận hàng thành công sản phẩm này mới có thể gửi đánh giá.</div>
+    }
+
+    <div class="pr-list" data-review-list>
+        @if (Model.Reviews.Count == 0)
+        {<div class="pr-empty" data-review-empty>Chưa có đánh giá được hiển thị cho sản phẩm này.</div>}
+        @for (int reviewIndex = 0; reviewIndex < Model.Reviews.Count; reviewIndex++)
+        {
+            ProductReviewItemViewModel review = Model.Reviews[reviewIndex];
+            string customer = string.IsNullOrWhiteSpace(review.CustomerName) ? "Khách hàng" : review.CustomerName;
+            string[] reviewImages = string.IsNullOrWhiteSpace(review.ImageUrls)
+                ? new string[0]
+                : review.ImageUrls.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
+            <article class="pr-item" data-review-item data-rating-value="@review.Rating" data-has-images="@(reviewImages.Length > 0 ? "true" : "false")">
+                <div class="pr-avatar">@customer.Substring(0, 1).ToUpperInvariant()</div>
+                <div class="pr-item-body">
+                    <div class="pr-meta"><strong>@customer</strong><span class="pr-verified">✓ Đã mua hàng</span><time>@review.CreatedAt.ToString("dd/MM/yyyy", vi)</time></div>
+                    <div class="pr-item-stars" aria-label="@review.Rating trên 5 sao">@(new string('★', review.Rating))@(new string('☆', 5 - review.Rating))</div>
+                    @if (!string.IsNullOrWhiteSpace(review.VariantName))
+                    {<div class="pr-variant">Phân loại: @review.VariantName</div>}
+                    <p class="pr-comment">@review.Comment</p>
+                    @if (reviewImages.Length > 0)
+                    {
+                        <div class="pr-review-images">
+                            @for (int imageIndex = 0; imageIndex < reviewImages.Length; imageIndex++)
+                            {
+                                string imageUrl = reviewImages[imageIndex].Trim();
+                                if (!string.IsNullOrWhiteSpace(imageUrl))
+                                {
+                                    <button type="button" class="pr-review-image" data-lightbox-image="@Url.Content(imageUrl)" aria-label="Phóng to ảnh đánh giá">
+                                        <img src="@Url.Content(imageUrl)" alt="Ảnh khách hàng gửi kèm đánh giá" loading="lazy" />
+                                    </button>
+                                }
+                            }
+                        </div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(review.AdminReply))
+                    {
+                        <div class="pr-reply">
+                            <strong>Phản hồi từ Cửa hàng</strong>@if (review.RepliedAt.HasValue)
+                            {<time>@review.RepliedAt.Value.ToString("dd/MM/yyyy", vi)</time>}<p>@review.AdminReply</p>
+                        </div>
+                    }
+                </div>
+            </article>
+        }
+    </div>
+    <div class="pr-toast" data-review-toast role="status" aria-live="polite"></div>
+    <div class="pr-lightbox" data-review-lightbox hidden>
+        <button type="button" class="pr-lightbox__close" data-lightbox-close aria-label="Đóng ảnh">×</button>
+        <img src="" alt="Ảnh đánh giá phóng to" data-lightbox-full />
+    </div>
+</section>
+

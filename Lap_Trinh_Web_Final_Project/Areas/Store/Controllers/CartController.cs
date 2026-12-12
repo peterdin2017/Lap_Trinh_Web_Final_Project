@@ -481,6 +481,8 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
                 lines.Add(new StoreCartLineViewModel
                 {
                     ProductId = product.ProductId,
+                    RatingAvg = product.RatingAvg,
+                    RatingCount = product.RatingCount,
                     VariantId = product.VariantId,
                     ProductName = product.ProductName,
                     VariantName = product.VariantName,

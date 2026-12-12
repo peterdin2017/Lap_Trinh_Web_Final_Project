@@ -44,11 +44,7 @@
     }
 
     function showToast(text) {
-        if (!toast) return;
-        toast.textContent = text;
-        toast.classList.add("is-visible");
-        window.clearTimeout(toastTimer);
-        toastTimer = window.setTimeout(function () { toast.classList.remove("is-visible"); }, 2600);
+        window.showFlash("success", text);
     }
 
     function showAddressList() {

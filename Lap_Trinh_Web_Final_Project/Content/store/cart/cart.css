@@ -316,6 +316,25 @@
     font-size: .8rem;
 }
 
+.store-cart__rating {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 2px;
+    color: #475467;
+    font-size: .78rem;
+}
+
+    .store-cart__rating > span {
+        color: #f5a623;
+    }
+
+    .store-cart__rating small {
+        color: #8993a2;
+        font-size: .74rem;
+        font-weight: 400;
+    }
+
 .store-cart__unit-price {
     margin-top: 7px;
     color: #344054;
@@ -719,3 +738,4 @@
 .store-cart__discount-pill {
     margin-top: 5px;
 }
+    

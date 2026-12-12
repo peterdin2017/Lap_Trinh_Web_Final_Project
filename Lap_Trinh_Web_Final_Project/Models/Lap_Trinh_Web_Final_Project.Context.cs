@@ -42,5 +42,6 @@ namespace Lap_Trinh_Web_Final_Project.Models
         public virtual DbSet<Voucher> Vouchers { get; set; }
         public virtual DbSet<User> Users { get; set; }
         public virtual DbSet<Product> Products { get; set; }
+        public virtual DbSet<ProductReview> ProductReviews { get; set; }
     }
 }

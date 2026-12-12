@@ -1,767 +1,246 @@
-﻿@using System
-@using System.Globalization
+﻿@using System.Globalization
 @using Lap_Trinh_Web_Final_Project.Areas.Admin.ViewModels
-@using Lap_Trinh_Web_Final_Project.Services
 @model AnalyticsIndexViewModel
-
 @{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
     ViewBag.Title = "Phân tích & Báo cáo";
-
+    ViewBag.PageTitle = "Phân tích & Báo cáo";
+    ViewBag.PageSubtitle = "Doanh thu, đơn hàng, sản phẩm và hành vi khách hàng";
+    ViewBag.ActiveMenu = "analytics";
     CultureInfo vi = CultureInfo.GetCultureInfo("vi-VN");
-    DiscountModelMetadata meta = Model.ModelMetadata;
-
-    List<DiscountRecommendation> recommendations = Model.Recommendations;
-    if (recommendations == null)
+    decimal maxDailyRevenue = 0m;
+    for (int i = 0; i < Model.DailySales.Count; i++)
     {
-        recommendations = new List<DiscountRecommendation>();
-    }
-
-    string trainedAt = "Chưa có dữ liệu";
-    string modelTooltip = "Thuật toán Linear Regression SDCA. Chưa có chỉ số R².";
-
-    if (meta != null)
-    {
-        trainedAt = meta.TrainedAt.ToString("dd/MM/yyyy HH:mm");
-        modelTooltip = "Thuật toán: " + meta.Algorithm
-            + " · R²: " + meta.RSquared.ToString("0.000", CultureInfo.InvariantCulture);
+        if (Model.DailySales[i].Revenue > maxDailyRevenue)
+        {
+            maxDailyRevenue = Model.DailySales[i].Revenue;
+        }
     }
 }
-
 @section styles {
-    <style>
-        .an-page {
-            display: grid;
-            gap: 16px;
-            color: var(--admin-text-primary, #0f172a);
-            font-family: inherit;
-        }
-
-        .an-tabs {
-            display: flex;
-            gap: 22px;
-            border-bottom: 1px solid var(--admin-border, #e5e7eb);
-        }
-
-        .an-tab {
-            border: 0;
-            border-bottom: 2px solid transparent;
-            margin-bottom: -1px;
-            padding: 11px 2px;
-            background: transparent;
-            color: var(--admin-text-secondary, #475569);
-            font: inherit;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .an-tab.is-active {
-            border-bottom-color: var(--admin-primary, #1a94ff);
-            color: var(--admin-primary, #1a94ff);
-        }
-
-        .an-panel[hidden] {
-            display: none;
-        }
-
-        .an-panel {
-            display: grid;
-            gap: 14px;
-        }
-
-        .an-toolbar,
-        .an-table-card,
-        .an-empty-panel {
-            background: var(--admin-bg-surface, #fff);
-            border: 1px solid var(--admin-border, #e5e7eb);
-            border-radius: 12px;
-            box-shadow: var(--admin-shadow, 0 2px 8px rgba(15, 23, 42, .04));
-        }
-
-        .an-toolbar {
-            min-height: 56px;
-            padding: 10px 14px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-
-        .an-toolbar-copy {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            min-width: 0;
-            color: var(--admin-text-secondary, #475569);
-            font-size: 13px;
-        }
-
-        .an-info {
-            flex: 0 0 auto;
-            width: 19px;
-            height: 19px;
-            padding: 0;
-            border: 0;
-            border-radius: 50%;
-            background: var(--admin-primary-soft, #eff6ff);
-            color: var(--admin-primary, #1a94ff);
-            font-size: 12px;
-            cursor: help;
-        }
-
-        .an-button {
-            flex: 0 0 auto;
-            min-height: 34px;
-            padding: 7px 12px;
-            border: 1px solid var(--admin-border-strong, #cbd5e1);
-            border-radius: 8px;
-            background: var(--admin-bg-subtle, #f8fafc);
-            color: var(--admin-text-primary, #0f172a);
-            font: inherit;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-
-        .an-button--primary {
-            border-color: var(--admin-primary, #1a94ff);
-            background: var(--admin-primary, #1a94ff);
-            color: #fff;
-        }
-
-        .an-button:disabled {
-            opacity: .65;
-            cursor: wait;
-        }
-
-        .an-table-card {
-            overflow: hidden;
-        }
-
-        .an-table-heading {
-            min-height: 54px;
-            padding: 12px 16px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-
-        .an-table-heading h2 {
-            margin: 0;
-            color: var(--admin-text-primary, #0f172a);
-            font: inherit;
-            font-size: 16px;
-            font-weight: 700;
-        }
-
-        .an-count {
-            color: var(--admin-text-muted, #94a3b8);
-            font-size: 13px;
-            white-space: nowrap;
-        }
-
-        .an-table-scroll {
-            overflow-x: auto;
-        }
-
-        .an-table {
-            width: 100%;
-            min-width: 1040px;
-            border-collapse: collapse;
-        }
-
-        .an-table th {
-            padding: 11px 13px;
-            border-top: 1px solid var(--admin-border, #e5e7eb);
-            border-bottom: 1px solid var(--admin-border, #e5e7eb);
-            background: var(--admin-bg-subtle, #f8fafc);
-            color: var(--admin-text-secondary, #475569);
-            font-size: 12px;
-            font-weight: 600;
-            text-align: left;
-            white-space: nowrap;
-        }
-
-        .an-table td {
-            padding: 11px 13px;
-            border-bottom: 1px solid var(--admin-border, #e5e7eb);
-            color: var(--admin-text-primary, #0f172a);
-            font-size: 13px;
-            vertical-align: middle;
-        }
-
-        .an-table tr:last-child td {
-            border-bottom: 0;
-        }
-
-        .an-product {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            min-width: 240px;
-        }
-
-        .an-product img {
-            width: 42px;
-            height: 42px;
-            flex: 0 0 42px;
-            object-fit: cover;
-            border: 1px solid var(--admin-border, #e5e7eb);
-            border-radius: 8px;
-            background: var(--admin-bg-subtle, #f8fafc);
-        }
-
-        .an-product-info {
-            display: grid;
-            gap: 3px;
-            min-width: 0;
-        }
-
-        .an-product-info strong {
-            overflow: hidden;
-            max-width: 270px;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .an-product-info small {
-            color: var(--admin-text-muted, #94a3b8);
-            font-size: 11px;
-        }
-
-        .an-priority {
-            display: inline-flex;
-            padding: 5px 8px;
-            border-radius: 20px;
-            font-size: 11px;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        .an-priority--high {
-            background: rgba(239, 68, 68, .14);
-            color: #ef4444;
-        }
-
-        .an-priority--medium {
-            background: rgba(245, 158, 11, .16);
-            color: #d97706;
-        }
-
-        .an-priority--low {
-            background: var(--admin-bg-subtle, #f8fafc);
-            color: var(--admin-text-secondary, #475569);
-        }
-
-        [data-theme="dark"] .an-priority--high {
-            color: #fca5a5;
-        }
-
-        [data-theme="dark"] .an-priority--medium {
-            color: #fcd34d;
-        }
-
-        .an-inventory {
-            white-space: nowrap;
-        }
-
-        .an-discount-cell {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .an-percent {
-            width: 60px;
-            height: 33px;
-            padding: 0 7px;
-            border: 1px solid var(--admin-border-strong, #cbd5e1);
-            border-radius: 7px;
-            background: var(--admin-input-bg, #fff);
-            color: var(--admin-text-primary, #0f172a);
-            font: inherit;
-            font-size: 13px;
-        }
-
-        .an-duration {
-            height: 33px;
-            padding: 0 6px;
-            border: 1px solid var(--admin-border-strong, #cbd5e1);
-            border-radius: 7px;
-            background: var(--admin-input-bg, #fff);
-            color: var(--admin-text-primary, #0f172a);
-            font: inherit;
-            font-size: 12px;
-        }
-
-        .an-final-price {
-            color: #ef4444 !important;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        .an-empty {
-            padding: 34px !important;
-            color: var(--admin-text-muted, #94a3b8) !important;
-            text-align: center;
-        }
-
-        .an-empty-panel {
-            min-height: 220px;
-            display: grid;
-            place-content: center;
-            gap: 8px;
-            padding: 24px;
-            color: var(--admin-text-secondary, #475569);
-            text-align: center;
-        }
-
-        .an-empty-panel strong {
-            color: var(--admin-text-primary, #0f172a);
-        }
-
-        .an-toast-stack {
-            position: fixed;
-            top: 18px;
-            right: 20px;
-            z-index: 10050;
-            display: grid;
-            gap: 8px;
-        }
-
-        .an-toast {
-            min-width: 250px;
-            max-width: 360px;
-            padding: 12px 15px;
-            border: 1px solid var(--admin-border, #e5e7eb);
-            border-left: 4px solid var(--admin-primary, #1a94ff);
-            border-radius: 10px;
-            background: var(--admin-bg-surface, #fff);
-            color: var(--admin-text-primary, #0f172a);
-            box-shadow: var(--admin-shadow, 0 4px 12px rgba(15, 23, 42, .15));
-            font-size: 13px;
-        }
-
-        .an-toast--error {
-            border-left-color: #ef4444;
-        }
-
-        .an-toast--success {
-            border-left-color: #22c55e;
-        }
-
-        @@media (max-width: 700px) {
-            .an-toolbar {
-                align-items: flex-start;
-                flex-direction: column;
-            }
-
-            .an-toolbar-copy {
-                align-items: flex-start;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="@Url.Content("~/Content/admin/analytics/analytics.css?v=4")" />
 }
-
-<div class="an-page"
-     data-analytics
-     data-retrain-url="@Url.Action("RetrainModel", "Analytics", new { area = "Admin" })"
-     data-apply-url="@Url.Action("ApplyDiscount", "Analytics", new { area = "Admin" })">
-
-    @Html.AntiForgeryToken()
-
-    <nav class="an-tabs" aria-label="Phân tích và báo cáo">
-        <button type="button"
-                class="an-tab is-active"
-                data-tab-target="ml-panel">
-            Đề xuất giảm giá
-        </button>
-        <button type="button"
-                class="an-tab"
-                data-tab-target="excel-panel">
-            Xuất báo cáo Excel
-        </button>
+<main class="an-page" data-analytics>
+    <nav class="an-tabs" role="tablist" aria-label="Phân tích và báo cáo">
+        <button class="an-tab is-active" type="button" role="tab" aria-selected="true" data-tab-target="sales">Kinh doanh</button>
+        <button class="an-tab" type="button" role="tab" aria-selected="false" data-tab-target="behavior">Hành vi khách hàng</button>
+        <button class="an-tab" type="button" role="tab" aria-selected="false" data-tab-target="report">Báo cáo</button>
     </nav>
 
-    <section class="an-panel is-active" id="ml-panel">
+    <section class="an-panel" data-tab-panel="sales">
         <div class="an-toolbar">
-            <div class="an-toolbar-copy">
-                <span>
-                    Gợi ý dựa trên tồn kho &amp; sức bán 30 ngày gần nhất
-                    · Cập nhật: <strong id="an-trained-at">@trainedAt</strong>
-                </span>
-                <button type="button"
-                        class="an-info"
-                        title="@modelTooltip"
-                        aria-label="Thông tin thuật toán và chỉ số mô hình">
-                    i
-                </button>
+            <div>
+                <strong>Hiệu quả kinh doanh</strong>
+                <span class="an-muted"> · @Model.PeriodStart.ToString("dd/MM/yyyy", vi) – @Model.PeriodEnd.ToString("dd/MM/yyyy", vi)</span>
             </div>
-
-            <button type="button"
-                    class="an-button"
-                    data-retrain>
-                <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
-                Làm mới dữ liệu
-            </button>
+            <form method="get" action="@Url.Action("Index", "Analytics", new { area = "Admin" })" class="an-period-form">
+                <label for="analyticsDays">Khoảng thời gian</label>
+                <select id="analyticsDays" name="days" onchange="this.form.submit()">
+                    @if (Model.PeriodDays == 7)
+                    {
+                        <option value="7" selected="selected">7 ngày</option>
+                    }
+                    else
+                    {
+                        <option value="7">7 ngày</option>
+                    }
+                    @if (Model.PeriodDays == 30)
+                    {
+                        <option value="30" selected="selected">30 ngày</option>
+                    }
+                    else
+                    {
+                        <option value="30">30 ngày</option>
+                    }
+                    @if (Model.PeriodDays == 90)
+                    {
+                        <option value="90" selected="selected">90 ngày</option>
+                    }
+                    else
+                    {
+                        <option value="90">90 ngày</option>
+                    }
+                </select>
+            </form>
         </div>
 
-        <div class="an-table-card">
-            <div class="an-table-heading">
-                <h2>Sản phẩm cần kích cầu</h2>
-                <span class="an-count">@recommendations.Count sản phẩm</span>
-            </div>
+        <div class="an-kpis an-kpis--sales">
+            <article class="an-kpi">
+                <span>Doanh thu đơn hoàn thành</span>
+                <strong>@Model.Revenue.ToString("N0", vi) ₫</strong>
+                @if (Model.HasPreviousRevenue)
+                {
+                    <small class="@(Model.RevenueChangePercent >= 0 ? "an-positive" : "an-negative")">@(Model.RevenueChangePercent >= 0 ? "▲" : "▼") @Math.Abs(Model.RevenueChangePercent).ToString("N1", vi)% so với kỳ trước</small>
+                }
+                else
+                {
+                    <small>Chưa có doanh thu kỳ trước để so sánh</small>
+                }
+            </article>
+            <article class="an-kpi"><span>Đơn hàng</span><strong>@Model.TotalOrders.ToString("N0", vi)</strong><small>@Model.CompletedOrders.ToString("N0", vi) đơn hoàn thành</small></article>
+            <article class="an-kpi"><span>Giá trị đơn hoàn thành TB</span><strong>@Model.AverageOrderValue.ToString("N0", vi) ₫</strong><small>Tính trên đơn đã hoàn thành</small></article>
+            <article class="an-kpi"><span>Sản phẩm đã bán</span><strong>@Model.UnitsSold.ToString("N0", vi)</strong><small>Tỷ lệ hủy @Model.CancellationRatePercent.ToString("N1", vi)% (@Model.CancelledOrders.ToString("N0", vi) đơn)</small></article>
+        </div>
 
-            <div class="an-table-scroll">
-                <table class="an-table">
-                    <thead>
-                        <tr>
-                            <th>Sản phẩm</th>
-                            <th>Tồn kho / Bán 30 ngày</th>
-                            <th>Mức độ ưu tiên</th>
-                            <th>Giá gốc</th>
-                            <th>Mức giảm / Thời hạn</th>
-                            <th>Giá sau giảm</th>
-                            <th>Thao tác</th>
-                        </tr>
-                    </thead>
+        <section class="an-table-card">
+            <header><h2>Doanh thu theo ngày</h2><span>Chỉ tính đơn đã hoàn thành</span></header>
+            <div class="an-chart" role="img" aria-label="Biểu đồ doanh thu theo ngày"
+                 style="display:flex;align-items:stretch;gap:8px;height:250px;min-height:0;max-height:none;padding:18px 20px 14px;overflow-x:auto;overflow-y:hidden;">
+                @for (int i = 0; i < Model.DailySales.Count; i++)
+                {
+                    DailySalesRowViewModel row = Model.DailySales[i];
+                    decimal barHeight = 0m;
+                    if (maxDailyRevenue > 0m)
+                    {
+                        barHeight = decimal.Round(row.Revenue * 100m / maxDailyRevenue, 1);
+                    }
+                    <div class="an-chart-column" title="@row.Date.ToString("dd/MM/yyyy", vi): @row.Revenue.ToString("N0", vi) ₫ · @row.OrderCount đơn"
+                         style="display:flex;flex:1 0 30px;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;height:100%;min-width:30px;max-width:48px;text-align:center;">
+                        <div class="an-chart-column-track" style="display:flex;flex:1;align-items:flex-end;justify-content:center;width:100%;min-height:150px;border-bottom:1px solid var(--admin-border);">
+                            <span style="display:block;flex:0 0 auto;width:70%;max-width:28px;height:@barHeight.ToString(CultureInfo.InvariantCulture)%;border-radius:5px 5px 0 0;background:var(--admin-primary);"></span>
+                        </div>
+                        <time style="display:block;height:16px;line-height:16px;color:var(--admin-text-secondary);font-size:10px;white-space:nowrap;">@row.Date.ToString("dd", vi)</time>
+                    </div>
+                }
+            </div>
+        </section>
+
+        <section class="an-table-card">
+            <header><h2>Sản phẩm bán chạy</h2><span>Theo số lượng bán</span></header>
+            <div class="an-table-wrap">
+                <table>
+                    <thead><tr><th>Sản phẩm</th><th>Đã bán</th><th>Doanh thu</th></tr></thead>
                     <tbody>
-                        @if (recommendations.Count == 0)
+                        @if (Model.TopSellingProducts.Count == 0)
                         {
-                            <tr>
-                                <td colspan="7" class="an-empty">
-                                    Chưa có sản phẩm phù hợp để gợi ý.
-                                </td>
-                            </tr>
+                            <tr><td colspan="3" class="an-empty">Chưa có đơn hoàn thành trong khoảng thời gian này.</td></tr>
                         }
                         else
                         {
-                            for (int i = 0; i < recommendations.Count; i++)
+                            for (int i = 0; i < Model.TopSellingProducts.Count; i++)
                             {
-                                DiscountRecommendation item = recommendations[i];
-
-                                int percent = item.RecommendedDiscountPercent;
-                                if (percent < 1)
-                                {
-                                    percent = 10;
-                                }
-                                else if (percent > 90)
-                                {
-                                    percent = 90;
-                                }
-
-                                int score = (int)Math.Round(
-                                    item.PriorityScore,
-                                    MidpointRounding.AwayFromZero);
-
-                                string priorityClass = "an-priority--low";
-                                string priorityLabel = "Theo dõi";
-
-                                if (score >= 80)
-                                {
-                                    priorityClass = "an-priority--high";
-                                    priorityLabel = "Ưu tiên cao";
-                                }
-                                else if (score >= 65)
-                                {
-                                    priorityClass = "an-priority--medium";
-                                    priorityLabel = "Nên giảm";
-                                }
-
-                                decimal finalPrice = Math.Round(
-                                    item.Price * (100 - percent) / 100m,
-                                    0,
-                                    MidpointRounding.AwayFromZero);
-
-                                string imageUrl = Url.Content("~/Content/images/no-image.png");
-                                if (!string.IsNullOrWhiteSpace(item.ImageUrl))
-                                {
-                                    imageUrl = Url.Content(item.ImageUrl);
-                                }
-
-                                <tr data-product-row="@item.ProductId">
-                                    <td>
-                                        <div class="an-product">
-                                            <img src="@imageUrl" alt="" />
-                                            <div class="an-product-info">
-                                                <strong>@item.ProductName</strong>
-                                                <small>SP-@item.ProductId</small>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="an-inventory">
-                                        Tồn: @item.StockQuantity · Bán: @item.SoldLast30Days
-                                    </td>
-                                    <td>
-                                        <span class="an-priority @priorityClass">
-                                            @priorityLabel · @score đ
-                                        </span>
-                                    </td>
-                                    <td>@item.Price.ToString("N0", vi) đ</td>
-                                    <td>
-                                        <div class="an-discount-cell">
-                                            <input class="an-percent"
-                                                   type="number"
-                                                   min="1"
-                                                   max="90"
-                                                   value="@percent"
-                                                   data-percent
-                                                   aria-label="Phần trăm giảm giá" />
-                                            <select class="an-duration"
-                                                    data-duration
-                                                    aria-label="Thời hạn giảm giá">
-                                                <option value="7">7 ngày</option>
-                                                <option value="14" selected="selected">14 ngày</option>
-                                                <option value="30">30 ngày</option>
-                                            </select>
-                                        </div>
-                                    </td>
-                                    <td class="an-final-price"
-                                        data-final-price
-                                        data-base-price="@item.Price.ToString(CultureInfo.InvariantCulture)">
-                                        @finalPrice.ToString("N0", vi) đ
-                                    </td>
-                                    <td>
-                                        <button type="button"
-                                                class="an-button an-button--primary"
-                                                data-apply="@item.ProductId">
-                                            Áp dụng
-                                        </button>
-                                    </td>
-                                </tr>
+                                ProductSalesRowViewModel row = Model.TopSellingProducts[i];
+                                <tr><td><div class="an-product"><span>@row.ProductName<small>SP-@row.ProductId</small></span></div></td><td><strong>@row.QuantitySold.ToString("N0", vi)</strong></td><td>@row.Revenue.ToString("N0", vi) ₫</td></tr>
                             }
                         }
                     </tbody>
                 </table>
             </div>
-        </div>
+        </section>
+
+        <section class="an-table-card">
+            <header><h2>Doanh thu theo danh mục</h2><span>Đơn đã hoàn thành</span></header>
+            <div class="an-table-wrap">
+                <table>
+                    <thead><tr><th>Danh mục</th><th>Số lượng bán</th><th>Doanh thu</th></tr></thead>
+                    <tbody>
+                        @if (Model.CategorySales.Count == 0)
+                        {
+                            <tr><td colspan="3" class="an-empty">Chưa có doanh thu theo danh mục trong kỳ này.</td></tr>
+                        }
+                        else
+                        {
+                            for (int i = 0; i < Model.CategorySales.Count; i++)
+                            {
+                                CategorySalesRowViewModel row = Model.CategorySales[i];
+                                <tr><td>@row.CategoryName</td><td>@row.QuantitySold.ToString("N0", vi)</td><td><strong>@row.Revenue.ToString("N0", vi) ₫</strong></td></tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="an-table-card">
+            <header><h2>Tồn kho cần chú ý</h2><span>Sản phẩm đang bán còn tối đa 5 sản phẩm</span></header>
+            <div class="an-table-wrap">
+                <table>
+                    <thead><tr><th>Sản phẩm</th><th>Tồn kho</th><th>Trạng thái</th></tr></thead>
+                    <tbody>
+                        @if (Model.LowStockProducts.Count == 0)
+                        {
+                            <tr><td colspan="3" class="an-empty">Không có sản phẩm nào sắp hết hàng.</td></tr>
+                        }
+                        else
+                        {
+                            for (int i = 0; i < Model.LowStockProducts.Count; i++)
+                            {
+                                LowStockRowViewModel row = Model.LowStockProducts[i];
+                                <tr><td>@row.ProductName <small class="an-inline-muted">SP-@row.ProductId</small></td><td>@row.StockQuantity.ToString("N0", vi)</td><td><span class="@(row.StockQuantity <= 0 ? "an-stock-out" : "an-stock-low")">@(row.StockQuantity <= 0 ? "Hết hàng" : "Sắp hết")</span></td></tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </section>
 
-    <section class="an-panel" id="excel-panel" hidden>
-        <div class="an-empty-panel">
-            <i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>
-            <strong>Xuất báo cáo Excel</strong>
-            <span>Chức năng xuất báo cáo chưa được bật.</span>
+    <section class="an-panel" data-tab-panel="behavior" hidden>
+        <div class="an-toolbar">
+            <div>
+                @if (Model.MongoAvailable)
+                {
+                    <strong>Dữ liệu hành vi khách hàng</strong><span class="an-muted"> · Cập nhật @Model.UpdatedAt.ToString("dd/MM/yyyy HH:mm", vi)</span>
+                }
+                else
+                {
+                    <strong class="an-error">MongoDB chưa kết nối</strong><span class="an-muted"> · Thống kê lượt xem hiện chưa khả dụng.</span>
+                }
+            </div>
+            <a class="an-button" href="@Url.Action("Index", "Analytics", new { area = "Admin", days = Model.PeriodDays })">Làm mới</a>
+        </div>
+        <div class="an-kpis">
+            <article class="an-kpi"><span>Lượt xem hôm nay</span><strong>@Model.ClicksToday.ToString("N0", vi)</strong></article>
+            <article class="an-kpi"><span>Lượt xem 7 ngày qua</span><strong>@Model.ClicksLastSevenDays.ToString("N0", vi)</strong></article>
+            <article class="an-kpi"><span>Khách đã ghi nhận</span><strong>@Model.TrackedVisitors.ToString("N0", vi)</strong></article>
+        </div>
+        <section class="an-table-card">
+            <header><h2>Sản phẩm được xem nhiều</h2><span>Trong 7 ngày qua</span></header>
+            <div class="an-table-wrap">
+                <table>
+                    <thead><tr><th>Sản phẩm</th><th>Giá hiện tại</th><th>Tồn kho</th><th>Lượt xem</th></tr></thead>
+                    <tbody>
+                        @if (Model.TopProducts.Count == 0)
+                        {
+                            <tr><td colspan="4" class="an-empty">Chưa có lượt xem để thống kê.</td></tr>
+                        }
+                        else
+                        {
+                            for (int i = 0; i < Model.TopProducts.Count; i++)
+                            {
+                                ProductClickTopRowViewModel row = Model.TopProducts[i];
+                                string imageSrc = string.Empty;
+                                if (!string.IsNullOrWhiteSpace(row.ImageUrl))
+                                {
+                                    if (row.ImageUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || row.ImageUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        imageSrc = row.ImageUrl;
+                                    }
+                                    else
+                                    {
+                                        imageSrc = Url.Content("~/" + row.ImageUrl.TrimStart('/', '\\'));
+                                    }
+                                }
+                                <tr><td><div class="an-product"><img src="@imageSrc" alt="" onerror="this.style.visibility='hidden';" /><span>@row.ProductName<small>SP-@row.ProductId</small></span></div></td><td>@row.Price.ToString("N0", vi) ₫</td><td>@row.StockQuantity.ToString("N0", vi)</td><td><strong>@row.ClickCount.ToString("N0", vi)</strong></td></tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </section>
+
+    <section class="an-panel" data-tab-panel="report" hidden>
+        <div class="an-export-card">
+            <div>
+                <h2>Báo cáo kinh doanh tổng hợp</h2>
+                <p>Bao gồm doanh thu theo ngày, đơn hàng, sản phẩm bán chạy, tồn kho thấp và sản phẩm được quan tâm trong @Model.PeriodDays ngày gần nhất.</p>
+                <small>Dữ liệu doanh thu chỉ tính các đơn có trạng thái Hoàn thành. Lượt xem được lấy từ MongoDB.</small>
+            </div>
+            <a class="an-button an-button--primary" href="@Url.Action("ExportReport", "Analytics", new { area = "Admin", days = Model.PeriodDays })">Tải báo cáo CSV mở bằng Excel</a>
         </div>
     </section>
-</div>
-
+</main>
 @section scripts {
-    <script>
-        (function () {
-            'use strict';
-
-            var root = document.querySelector('[data-analytics]');
-            if (!root) {
-                return;
-            }
-
-            var tokenInput = root.querySelector('input[name="__RequestVerificationToken"]');
-            var token = tokenInput ? tokenInput.value : '';
-
-            function showToast(type, message) {
-                if (window.AdminToast && typeof window.AdminToast.show === 'function') {
-                    window.AdminToast.show(type, message);
-                    return;
-                }
-
-                var stack = document.querySelector('.an-toast-stack');
-                if (!stack) {
-                    stack = document.createElement('div');
-                    stack.className = 'an-toast-stack';
-                    stack.setAttribute('aria-live', 'polite');
-                    document.body.appendChild(stack);
-                }
-
-                var toast = document.createElement('div');
-                toast.className = 'an-toast an-toast--' + type;
-                toast.textContent = message;
-                stack.appendChild(toast);
-
-                window.setTimeout(function () {
-                    toast.remove();
-                    if (stack.children.length === 0) {
-                        stack.remove();
-                    }
-                }, 3500);
-            }
-
-            function post(url, values) {
-                var body = new URLSearchParams();
-                body.append('__RequestVerificationToken', token);
-
-                for (var key in values) {
-                    if (Object.prototype.hasOwnProperty.call(values, key)) {
-                        body.append(key, values[key]);
-                    }
-                }
-
-                return fetch(url, {
-                    method: 'POST',
-                    credentials: 'same-origin',
-                    headers: {
-                        'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
-                    },
-                    body: body.toString()
-                }).then(function (response) {
-                    return response.text().then(function (text) {
-                        var result = null;
-
-                        try {
-                            result = JSON.parse(text);
-                        } catch (error) {
-                            result = null;
-                        }
-
-                        if (!response.ok) {
-                            var message = 'Yêu cầu thất bại (' + response.status + ').';
-                            if (result && result.message) {
-                                message = result.message;
-                            }
-                            throw new Error(message);
-                        }
-
-                        if (!result) {
-                            throw new Error('Máy chủ trả về dữ liệu không hợp lệ.');
-                        }
-
-                        return result;
-                    });
-                });
-            }
-
-            function updatePrice(row) {
-                var input = row.querySelector('[data-percent]');
-                var priceCell = row.querySelector('[data-final-price]');
-
-                if (!input || !priceCell) {
-                    return;
-                }
-
-                var percent = parseInt(input.value, 10);
-                var basePrice = parseFloat(priceCell.getAttribute('data-base-price'));
-
-                if (isNaN(percent) || percent < 1 || percent > 90 || isNaN(basePrice)) {
-                    priceCell.textContent = '—';
-                    return;
-                }
-
-                var finalPrice = Math.round(basePrice * (100 - percent) / 100);
-                priceCell.textContent =
-                    new Intl.NumberFormat('vi-VN').format(finalPrice) + ' đ';
-            }
-
-            root.addEventListener('input', function (event) {
-                if (!event.target.matches('[data-percent]')) {
-                    return;
-                }
-
-                var row = event.target.closest('[data-product-row]');
-                if (row) {
-                    updatePrice(row);
-                }
-            });
-
-            root.addEventListener('click', function (event) {
-                var tab = event.target.closest('[data-tab-target]');
-                if (tab) {
-                    var tabs = root.querySelectorAll('[data-tab-target]');
-                    var panels = root.querySelectorAll('.an-panel');
-
-                    for (var i = 0; i < tabs.length; i++) {
-                        tabs[i].classList.remove('is-active');
-                    }
-
-                    for (var j = 0; j < panels.length; j++) {
-                        panels[j].classList.remove('is-active');
-                        panels[j].hidden = true;
-                    }
-
-                    tab.classList.add('is-active');
-
-                    var panelId = tab.getAttribute('data-tab-target');
-                    var panel = document.getElementById(panelId);
-
-                    if (panel) {
-                        panel.hidden = false;
-                        panel.classList.add('is-active');
-                    }
-
-                    return;
-                }
-
-                var retrainButton = event.target.closest('[data-retrain]');
-                if (retrainButton) {
-                    retrainButton.disabled = true;
-
-                    post(root.getAttribute('data-retrain-url'), {})
-                        .then(function (result) {
-                            if (!result.success) {
-                                throw new Error(result.message || 'Không thể làm mới dữ liệu.');
-                            }
-
-                            showToast('success', result.message);
-
-                            // Tải lại danh sách gợi ý theo mô hình vừa huấn luyện.
-                            window.setTimeout(function () {
-                                window.location.reload();
-                            }, 1000);
-                        })
-                        .catch(function (error) {
-                            showToast('error', error.message);
-                            retrainButton.disabled = false;
-                        });
-
-                    return;
-                }
-
-                var applyButton = event.target.closest('[data-apply]');
-                if (applyButton) {
-                    var row = applyButton.closest('[data-product-row]');
-                    var percentInput = row ? row.querySelector('[data-percent]') : null;
-                    var durationSelect = row ? row.querySelector('[data-duration]') : null;
-
-                    var percent = percentInput ? parseInt(percentInput.value, 10) : 0;
-                    var durationDays = durationSelect ? parseInt(durationSelect.value, 10) : 0;
-
-                    if (isNaN(percent) || percent < 1 || percent > 90) {
-                        showToast('error', 'Mức giảm phải từ 1% đến 90%.');
-                        return;
-                    }
-
-                    applyButton.disabled = true;
-
-                    post(root.getAttribute('data-apply-url'), {
-                        productId: applyButton.getAttribute('data-apply'),
-                        discountPercent: percent,
-                        durationDays: durationDays
-                    })
-                        .then(function (result) {
-                            if (!result.success) {
-                                throw new Error(result.message || 'Không thể áp dụng giảm giá.');
-                            }
-
-                            showToast('success', result.message);
-
-                            if (row) {
-                                row.remove();
-                            }
-
-                            var count = root.querySelector('.an-count');
-                            var remaining = root.querySelectorAll('[data-product-row]').length;
-
-                            if (count) {
-                                count.textContent = remaining + ' sản phẩm';
-                            }
-                        })
-                        .catch(function (error) {
-                            showToast('error', error.message);
-                            applyButton.disabled = false;
-                        });
-                }
-            });
-        })();
-    </script>
+    <script src="@Url.Content("~/Scripts/admin/analytics/analytics.js?v=3")"></script>
 }

@@ -1,0 +1,323 @@
+﻿@using System
+@using System.Globalization
+@using Lap_Trinh_Web_Final_Project.Areas.Admin.ViewModels
+@model ReviewAdminListViewModel
+
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Đánh giá sản phẩm";
+    ViewBag.PageTitle = "Đánh giá sản phẩm";
+    ViewBag.PageSubtitle = "Quản lý phản hồi và trạng thái hiển thị";
+    ViewBag.ActiveMenu = "reviews";
+    CultureInfo vi = CultureInfo.GetCultureInfo("vi-VN");
+}
+
+@section styles {
+    <link rel="stylesheet" href="@Url.Content("~/Content/admin/reviews/reviews.css?v=3")" />
+    <style>
+        .ar-page {
+            display: grid;
+            gap: 14px;
+            color: var(--admin-text-primary);
+            min-width: 0;
+        }
+
+        .ar-filters {
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid var(--admin-border);
+            padding: 0 2px;
+        }
+
+            .ar-filters a {
+                padding: 11px 13px;
+                color: var(--admin-text-secondary);
+                text-decoration: none;
+                border-bottom: 2px solid transparent;
+            }
+
+                .ar-filters a.active {
+                    color: var(--admin-primary);
+                    border-color: var(--admin-primary);
+                    font-weight: 700;
+                }
+
+        .ar-card {
+            min-width: 0;
+            overflow: hidden;
+            background: var(--admin-bg-surface);
+            border: 1px solid var(--admin-border);
+            border-radius: 12px;
+            box-shadow: var(--admin-shadow);
+        }
+
+        .ar-table-wrap {
+            width: 100%;
+            overflow: auto;
+        }
+
+        .ar-table {
+            width: 100%;
+            min-width: 1120px;
+            table-layout: fixed;
+            border-collapse: collapse;
+        }
+
+            .ar-table th, .ar-table td {
+                padding: 13px 12px;
+                text-align: left;
+                vertical-align: top;
+                border-bottom: 1px solid var(--admin-border);
+                color: var(--admin-text-secondary);
+                font-size: 13px;
+                overflow-wrap: anywhere;
+            }
+
+            .ar-table th {
+                background: var(--admin-bg-subtle);
+                color: var(--admin-text-primary);
+                font-weight: 700;
+            }
+
+                .ar-table th:nth-child(1), .ar-table td:nth-child(1) {
+                    width: 16%;
+                }
+
+                .ar-table th:nth-child(2), .ar-table td:nth-child(2) {
+                    width: 14%;
+                }
+
+                .ar-table th:nth-child(3), .ar-table td:nth-child(3) {
+                    width: 7%;
+                }
+
+                .ar-table th:nth-child(4), .ar-table td:nth-child(4) {
+                    width: 32%;
+                }
+
+                .ar-table th:nth-child(5), .ar-table td:nth-child(5) {
+                    width: 12%;
+                }
+
+                .ar-table th:nth-child(6), .ar-table td:nth-child(6) {
+                    width: 9%;
+                }
+
+                .ar-table th:nth-child(7), .ar-table td:nth-child(7) {
+                    width: 10%;
+                }
+
+        .ar-comment p {
+            margin: 0;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            color: var(--admin-text-primary);
+        }
+
+        .ar-review-images {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 9px;
+        }
+
+            .ar-review-images a {
+                display: block;
+                flex: 0 0 62px;
+                width: 62px;
+                height: 62px;
+                overflow: hidden;
+                border: 1px solid var(--admin-border);
+                border-radius: 7px;
+                background: var(--admin-bg-subtle);
+            }
+
+            .ar-review-images img {
+                display: block;
+                width: 62px;
+                height: 62px;
+                max-width: 62px;
+                object-fit: cover;
+            }
+
+        .ar-stars {
+            color: #f59e0b !important;
+            white-space: nowrap;
+        }
+
+        .ar-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .ar-button {
+            padding: 7px 9px;
+            border: 1px solid var(--admin-border-strong);
+            border-radius: 7px;
+            background: var(--admin-bg-surface);
+            color: var(--admin-text-primary);
+            font: inherit;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .ar-status {
+            display: inline-flex;
+            padding: 4px 8px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+            .ar-status.is-visible {
+                color: #047857;
+                background: #ecfdf5;
+            }
+
+            .ar-status.is-hidden {
+                color: #c2410c;
+                background: #fff7ed;
+            }
+    </style>
+}
+
+<main class="ar-page" data-admin-reviews
+      data-reply-url="@Url.Action("Reply", "Reviews", new { area = "Admin" })"
+      data-toggle-url="@Url.Action("ToggleVisibility", "Reviews", new { area = "Admin" })">
+    @Html.AntiForgeryToken()
+
+    <nav class="ar-filters" aria-label="Lọc đánh giá">
+        <a data-status="all" class="@(Model.StatusFilter == "all" ? "active" : "")" href="@Url.Action("Index", new { status = "all" })">Tất cả</a>
+        <a data-status="approved" class="@(Model.StatusFilter == "approved" ? "active" : "")" href="@Url.Action("Index", new { status = "approved" })">Đang hiển thị</a>
+        <a data-status="hidden" class="@(Model.StatusFilter == "hidden" ? "active" : "")" href="@Url.Action("Index", new { status = "hidden" })">Đã ẩn</a>
+    </nav>
+
+    <section class="ar-card">
+        <div class="ar-table-wrap">
+            <table class="ar-table">
+                <thead>
+                    <tr>
+                        <th>Sản phẩm</th>
+                        <th>Khách hàng &amp; Đơn hàng</th>
+                        <th>Sao</th>
+                        <th>Nhận xét &amp; Phản hồi</th>
+                        <th>Ngày gửi</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (int reviewIndex = 0; reviewIndex < Model.Reviews.Count; reviewIndex++)
+                    {
+                        ReviewAdminRowViewModel review = Model.Reviews[reviewIndex];
+                        string[] imageUrls = new string[0];
+                        if (!string.IsNullOrWhiteSpace(review.ImageUrls))
+                        {
+                            imageUrls = review.ImageUrls.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
+                        }
+
+                        <tr data-review-row="@review.ReviewId" data-review-status="@review.Status">
+                            <td><span class="ar-product-name">@review.ProductName</span></td>
+                            <td>
+                                <strong>@review.CustomerName</strong>
+                                <small>Đơn: @review.OrderCode</small>
+                            </td>
+                            <td class="ar-stars" aria-label="@review.Rating trên 5 sao">
+                                @(new string('★', review.Rating))@(new string('☆', 5 - review.Rating))
+                            </td>
+                            <td class="ar-comment">
+                                <p>@review.Comment</p>
+                                @if (!string.IsNullOrWhiteSpace(review.VariantName))
+                                {
+                                    <small>Phân loại: @review.VariantName</small>
+                                }
+
+                                @if (imageUrls.Length > 0)
+                                {
+                                    <div class="ar-review-images" aria-label="Ảnh khách hàng đính kèm">
+                                        @for (int imageIndex = 0; imageIndex < imageUrls.Length; imageIndex++)
+                                        {
+                                            string imageUrl = imageUrls[imageIndex].Trim();
+                                            if (!string.IsNullOrWhiteSpace(imageUrl))
+                                            {
+                                                <a href="@Url.Content(imageUrl)" target="_blank" rel="noopener">
+                                                    <img src="@Url.Content(imageUrl)" alt="Ảnh đính kèm đánh giá" loading="lazy" />
+                                                </a>
+                                            }
+                                        }
+                                    </div>
+                                }
+
+                                @if (!string.IsNullOrWhiteSpace(review.AdminReply))
+                                {
+                                    <blockquote data-admin-reply-block>Phản hồi của Shop: @review.AdminReply</blockquote>
+                                }
+                            </td>
+                            <td>@review.CreatedAt.ToString("dd/MM/yyyy HH:mm", vi)</td>
+                            <td>
+                                <span class="ar-status @(review.Status == "approved" ? "is-visible" : "is-hidden")">
+                                    @(review.Status == "approved" ? "Hiển thị" : "Đã ẩn")
+                                </span>
+                            </td>
+                            <td class="ar-actions">
+                                <button type="button" class="ar-button" data-open-reply
+                                        data-review-id="@review.ReviewId"
+                                        data-customer-name="@review.CustomerName"
+                                        data-rating="@review.Rating"
+                                        data-comment="@review.Comment"
+                                        data-admin-reply="@review.AdminReply"
+                                        data-image-urls="@review.ImageUrls">
+                                    @(string.IsNullOrWhiteSpace(review.AdminReply) ? "Phản hồi" : "Sửa phản hồi")
+                                </button>
+                                <button type="button" class="ar-button ar-button--muted"
+                                        data-toggle-review data-review-id="@review.ReviewId">
+                                    @(review.Status == "approved" ? "Ẩn" : "Hiện")
+                                </button>
+                            </td>
+                        </tr>
+                    }
+
+                    @if (Model.Reviews.Count == 0)
+                    {
+                        <tr><td colspan="7" class="ar-empty">Chưa có đánh giá trong mục này.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <div class="ar-toast" data-admin-toast role="status" aria-live="polite"></div>
+
+    <div class="ar-modal" data-reply-modal hidden>
+        <div class="ar-modal-backdrop" data-close-modal></div>
+        <section class="ar-modal-card" role="dialog" aria-modal="true" aria-labelledby="arModalTitle">
+            <header class="ar-modal-header">
+                <div>
+                    <h2 id="arModalTitle">Phản hồi đánh giá</h2>
+                    <p data-modal-customer></p>
+                    <div class="ar-modal-rating" data-modal-rating aria-label="Số sao khách hàng đánh giá"></div>
+                </div>
+                <button type="button" data-close-modal aria-label="Đóng">×</button>
+            </header>
+
+            <label>Nhận xét của khách hàng</label>
+            <blockquote data-modal-comment></blockquote>
+            <div class="ar-modal-images" data-modal-images hidden aria-label="Ảnh khách hàng đính kèm"></div>
+
+            <label for="adminReplyText">Phản hồi từ Cửa hàng</label>
+            <textarea id="adminReplyText" maxlength="500" rows="5" placeholder="Nhập phản hồi tối đa 500 ký tự"></textarea>
+            <p class="ar-modal-error" data-modal-error role="alert"></p>
+            <footer>
+                <button type="button" class="ar-button ar-button--muted" data-close-modal>Hủy</button>
+                <button type="button" class="ar-button ar-button--primary" data-save-reply>Lưu phản hồi</button>
+            </footer>
+        </section>
+    </div>
+</main>
+
+@section scripts {
+    <script src="@Url.Content("~/Scripts/admin/reviews/reviews.js?v=2")"></script>
+}

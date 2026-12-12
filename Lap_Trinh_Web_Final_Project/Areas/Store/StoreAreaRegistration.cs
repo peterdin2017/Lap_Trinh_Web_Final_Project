@@ -33,6 +33,21 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store
                 new[] { "Lap_Trinh_Web_Final_Project.Areas.Store.Controllers.*" }
             );
 
+            context.MapRoute(
+                "Store_ProductClickTracking",
+                "api/tracking/product-click",
+                new
+                {
+                    controller = "Tracking",
+                    action = "ProductClick"
+                },
+                new
+                {
+                    host = new HostNameConstraint(ConfigurationManager.AppSettings["StoreHost"])
+                },
+                new[] { "Lap_Trinh_Web_Final_Project.Areas.Store.Controllers" }
+            );
+
             // Store chạy ở host localhost nên không cần tiền tố /Store
             // Ví dụ: /login, /register, /products, và / là trang chủ
             context.MapRoute(

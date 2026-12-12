@@ -95,6 +95,45 @@ namespace Lap_Trinh_Web_Final_Project.Services
             }
         }
 
+        public List<ProductCardViewModel> LaySanPhamBanChay(int soLuong)
+        {
+            if (soLuong < 1)
+            {
+                soLuong = 8;
+            }
+
+            using (var db = new Lap_Trinh_Web_Final_Project_Entities())
+            {
+                return db.Products
+                    .Where(p => p.Status == "active")
+                    .OrderByDescending(p => p.SoldCount)
+                    .ThenByDescending(p => p.PublishedAt)
+                    .Take(soLuong)
+                    .Select(p => new ProductCardViewModel
+                    {
+                        ProductId = p.ProductId,
+                        CategoryId = p.CategoryId,
+                        ProductName = p.ProductName,
+                        Brand = p.Brand,
+                        CategoryName = p.Category.CategoryName,
+                        Price = p.Price,
+                        DiscountPercent = p.DiscountPercent,
+                        DiscountStartDate = p.DiscountStartDate,
+                        DiscountEndDate = p.DiscountEndDate,
+                        ImageUrl = p.ImageUrl,
+                        SoldCount = p.SoldCount,
+                        RatingAvg = p.RatingAvg,
+                        RatingCount = p.RatingCount,
+                        VariantCount = p.ProductVariants.Count(),
+                        HasVariants = p.ProductVariants.Any(),
+                        HetHang = p.ProductVariants.Any()
+                            ? !p.ProductVariants.Any(v => v.StockQuantity > 0)
+                            : p.StockQuantity <= 0
+                    })
+                    .ToList();
+            }
+        }
+
         public ProductDetailViewModel LayChiTietSanPham(long productId)
         {
             using (var db = new Lap_Trinh_Web_Final_Project_Entities())
@@ -274,6 +313,8 @@ namespace Lap_Trinh_Web_Final_Project.Services
                     return new StoreCartProductInfo
                     {
                         ProductId = product.ProductId,
+                        RatingAvg = product.RatingAvg,
+                        RatingCount = product.RatingCount,
                         ProductName = product.ProductName,
                         Brand = product.Brand,
                         ImageUrl = string.IsNullOrWhiteSpace(variant.ImageUrl)
@@ -340,6 +381,8 @@ namespace Lap_Trinh_Web_Final_Project.Services
                     return new StoreCartProductInfo
                     {
                         ProductId = product.ProductId,
+                        RatingAvg = product.RatingAvg,
+                        RatingCount = product.RatingCount,
                         ProductName = product.ProductName,
                         Brand = product.Brand,
                         ImageUrl = string.IsNullOrWhiteSpace(variant.ImageUrl)

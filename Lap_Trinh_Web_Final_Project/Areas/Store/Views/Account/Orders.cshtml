@@ -6,17 +6,608 @@
 @{
     Layout = "~/Areas/Store/Views/Shared/_Layout.cshtml";
     ViewBag.Title = "Đơn hàng của tôi";
-    var vi = CultureInfo.GetCultureInfo("vi-VN");
-    string selected = string.IsNullOrWhiteSpace(Model.SelectedStatus) ? "All" : Model.SelectedStatus;
+    CultureInfo vi = CultureInfo.GetCultureInfo("vi-VN");
+    string selectedStatus = string.IsNullOrWhiteSpace(Model.SelectedStatus)
+        ? "All"
+        : Model.SelectedStatus;
 }
 
 @section styles {
     <link rel="stylesheet" href="@Url.Content("~/Content/store/account/addresses.css")" />
-    <link rel="stylesheet" href="@Url.Content("~/Content/store/account/orders.css")?v=2" />
     <link rel="stylesheet" href="@Url.Content("~/Content/shared/cancel-order.css")?v=4" />
+    <style>
+        .account-orders-page {
+            background: #F6F8FB;
+        }
+
+            .account-orders-page .account-panel {
+                min-width: 0;
+            }
+
+            .account-orders-page .account-order-tabs {
+                display: flex;
+                gap: 24px;
+                overflow-x: auto;
+                white-space: nowrap;
+                border-bottom: 1px solid #E2E8F0;
+            }
+
+                .account-orders-page .account-order-tabs a {
+                    display: inline-flex;
+                    flex: 0 0 auto;
+                    align-items: center;
+                    gap: 7px;
+                    padding: 12px 4px;
+                    border-bottom: 2px solid transparent;
+                    color: #64748B;
+                    text-decoration: none;
+                }
+
+                    .account-orders-page .account-order-tabs a:hover {
+                        color: #1A94FF;
+                        text-decoration: none;
+                    }
+
+                    .account-orders-page .account-order-tabs a.is-active {
+                        border-bottom-color: #1A94FF;
+                        color: #1A94FF;
+                        font-weight: 600;
+                    }
+
+                    .account-orders-page .account-order-tabs a b {
+                        padding: 2px 8px;
+                        border-radius: 999px;
+                        background: #F1F5F9;
+                        color: #475569;
+                        font-size: 12px;
+                        font-weight: 600;
+                    }
+
+        .orders-search {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 18px 0;
+            padding: 0 14px;
+            height: 44px;
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
+            background: #F1F5F9;
+            color: #64748B;
+        }
+
+            .orders-search input {
+                width: 100%;
+                border: 0;
+                outline: 0;
+                background: transparent;
+                color: #0F172A;
+                font: inherit;
+            }
+
+                .orders-search input::placeholder {
+                    color: #94A3B8;
+                }
+
+        .orders-list {
+            display: grid;
+            gap: 16px;
+        }
+
+        .order-card {
+            overflow: hidden;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            background: #fff;
+        }
+
+        .order-card__header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 20px;
+            border-bottom: 1px solid #E2E8F0;
+        }
+
+        .order-card__identity {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .order-card__icon {
+            color: #1A94FF;
+            font-size: 18px;
+        }
+
+        .order-card__code {
+            color: #0F172A;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .order-card__date {
+            color: #94A3B8;
+            font-size: 13px;
+        }
+
+        .order-card__status {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            flex: 0 0 auto;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .order-card__status--completed {
+            color: #1A94FF;
+        }
+
+            .order-card__status--completed .delivery-success {
+                color: #16A34A;
+                text-transform: none;
+            }
+
+        .order-card__status--pending {
+            color: #D97706;
+        }
+
+        .order-card__status--confirmed, .order-card__status--shipping {
+            color: #1A94FF;
+        }
+
+        .order-card__status--cancelled {
+            color: #64748B;
+        }
+
+        .order-card__items {
+            padding: 0 20px;
+        }
+
+        .order-line {
+            display: grid;
+            grid-template-columns: 74px minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 14px;
+            padding: 16px 0;
+            border-bottom: 1px solid #F1F5F9;
+        }
+
+            .order-line:last-child {
+                border-bottom: 0;
+            }
+
+        .order-line__image {
+            width: 74px;
+            height: 74px;
+            object-fit: cover;
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
+            background: #fff;
+        }
+
+        .order-line__info {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+        }
+
+        .order-line__name {
+            color: #0F172A;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .order-line__variant, .order-line__quantity {
+            color: #64748B;
+            font-size: 13px;
+        }
+
+        .order-line__prices {
+            display: flex;
+            align-items: baseline;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 7px;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .order-line__original {
+            color: #94A3B8;
+            font-size: 13px;
+            text-decoration: line-through;
+        }
+
+        .order-line__unit {
+            color: #0F172A;
+            font-weight: 700;
+        }
+
+        .order-review-link {
+            margin-top: 5px;
+            padding: 3px 9px;
+            border: 1px solid #FCD34D;
+            border-radius: 6px;
+            background: #FFFBEB;
+            color: #B45309;
+            font: inherit;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+            .order-review-link.is-reviewed {
+                border-color: #BBF7D0;
+                background: #F0FDF4;
+                color: #15803D;
+            }
+
+        .order-footer {
+            padding: 14px 20px 16px;
+            border-top: 1px dashed #CBD5E1;
+            background: #FAFBFC;
+        }
+
+        .order-footer__total {
+            display: flex;
+            justify-content: flex-end;
+            align-items: baseline;
+            gap: 12px;
+            margin-bottom: 12px;
+            color: #334155;
+        }
+
+            .order-footer__total strong {
+                color: #EF4444;
+                font-size: 20px;
+            }
+
+        .order-footer__bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .order-footer__note {
+            color: #64748B;
+            font-size: 13px;
+        }
+
+        .order-footer__actions {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .order-action {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            min-width: 115px;
+            height: 38px;
+            padding: 0 14px;
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            background: #fff;
+            color: #334155;
+            font: inherit;
+            font-size: 13px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .order-action--review {
+            min-width: 130px;
+            border-color: #1A94FF;
+            background: #1A94FF;
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .order-action--review-outline {
+            border-color: #1A94FF;
+            color: #1A94FF;
+        }
+
+        .order-action--danger {
+            border-color: #FCA5A5;
+            color: #DC2626;
+        }
+
+        .order-inline-form {
+            display: inline-flex;
+            margin: 0;
+        }
+
+        .orders-empty-filter {
+            padding: 24px;
+            color: #64748B;
+            text-align: center;
+        }
+
+        .orders-toast {
+            position: fixed;
+            z-index: 1100;
+            right: 24px;
+            bottom: 24px;
+            max-width: min(420px, calc(100vw - 32px));
+            padding: 13px 18px;
+            border-radius: 10px;
+            background: #0F172A;
+            color: #fff;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, .2);
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(8px);
+            transition: .2s ease;
+        }
+
+            .orders-toast.is-visible {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            .orders-toast.is-error {
+                background: #B91C1C;
+            }
+
+        .review-modal[hidden] {
+            display: none;
+        }
+
+        .review-modal {
+            position: fixed;
+            z-index: 1090;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            box-sizing: border-box;
+        }
+
+        .review-modal__backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, .55);
+        }
+
+        .review-modal__dialog {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 520px;
+            max-height: calc(100vh - 32px);
+            overflow-y: auto;
+            box-sizing: border-box;
+            padding: 24px;
+            border: 1px solid #E2E8F0;
+            border-radius: 14px;
+            background: #fff;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, .25);
+        }
+
+        .review-modal__header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+            .review-modal__header h2 {
+                margin: 0;
+                color: #0F172A;
+                font-size: 20px;
+            }
+
+        .review-modal__close {
+            border: 0;
+            background: transparent;
+            color: #64748B;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .review-modal__product {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 0 14px;
+            color: #334155;
+            font-weight: 700;
+        }
+
+            .review-modal__product img {
+                width: 54px;
+                height: 54px;
+                flex: 0 0 54px;
+                object-fit: cover;
+                border: 1px solid #E2E8F0;
+                border-radius: 8px;
+            }
+
+        .review-stars {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 14px;
+        }
+
+            .review-stars button {
+                border: 0;
+                padding: 0;
+                background: transparent;
+                color: #CBD5E1;
+                font-size: 32px;
+                line-height: 1;
+                cursor: pointer;
+            }
+
+                .review-stars button.is-selected {
+                    color: #F59E0B;
+                }
+
+        .review-modal textarea {
+            display: block;
+            width: 100%;
+            min-height: 120px;
+            resize: vertical;
+            box-sizing: border-box;
+            padding: 11px 12px;
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            color: #0F172A;
+            font: inherit;
+        }
+
+        .review-modal__existing {
+            margin: 14px 0 0;
+            padding: 12px;
+            border-radius: 8px;
+            background: #F8FAFC;
+            color: #475569;
+            white-space: pre-wrap;
+        }
+
+        .review-modal__footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 9px;
+            margin-top: 18px;
+        }
+
+        .review-modal__error {
+            min-height: 18px;
+            margin: 8px 0 0;
+            color: #DC2626;
+            font-size: 13px;
+        }
+
+        .review-upload {
+            margin-top: 14px;
+        }
+
+        .review-upload__button {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 12px;
+            border: 1px dashed #1A94FF;
+            border-radius: 8px;
+            color: #1A94FF;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+            .review-upload__button input {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
+                clip: rect(0,0,0,0);
+            }
+
+        .review-upload__hint {
+            display: block;
+            margin-top: 6px;
+            color: #64748B;
+            font-size: 12px;
+        }
+
+        .review-preview {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .review-preview__item {
+            position: relative;
+            width: 68px;
+            height: 68px;
+        }
+
+            .review-preview__item img {
+                width: 68px;
+                height: 68px;
+                object-fit: cover;
+                border-radius: 8px;
+            }
+
+        .review-preview__remove {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            width: 21px;
+            height: 21px;
+            border: 0;
+            border-radius: 50%;
+            background: #0F172A;
+            color: #fff;
+            font-size: 15px;
+            line-height: 21px;
+            cursor: pointer;
+        }
+
+        @@media (max-width: 700px) {
+            .order-card__header {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 14px;
+            }
+
+            .order-card__items {
+                padding: 0 14px;
+            }
+
+            .order-line {
+                grid-template-columns: 64px minmax(0, 1fr);
+                gap: 11px;
+            }
+
+            .order-line__image {
+                width: 64px;
+                height: 64px;
+            }
+
+            .order-line__prices {
+                grid-column: 2;
+                justify-content: flex-start;
+                text-align: left;
+            }
+
+            .order-footer {
+                padding: 14px;
+            }
+
+            .order-footer__bottom {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .order-footer__actions {
+                width: 100%;
+            }
+
+            .order-action {
+                flex: 1 1 auto;
+            }
+        }
+    </style>
 }
 
-<main class="address-page account-orders-page">
+<main class="address-page account-orders-page" data-orders-page
+      data-review-url="@Url.Action("Submit", "Reviews", new { area = "Store" })"
+      data-confirm-url="@Url.Action("ConfirmReceived", "Account", new { area = "Store" })">
     <div class="account-layout">
         @Html.Partial("~/Areas/Store/Views/Account/_AccountSidebar.cshtml", "Orders")
 
@@ -29,62 +620,131 @@
             </header>
 
             <nav class="account-order-tabs" aria-label="Lọc đơn hàng theo trạng thái">
-                <a class="@(selected == "All" ? "is-active" : "")" href="@Url.Action("Orders", "Account", new { area = "Store", status = "All" })">Tất cả <b>@Model.AllCount</b></a>
-                <a class="@(selected == "Pending" ? "is-active" : "")" href="@Url.Action("Orders", "Account", new { area = "Store", status = "Pending" })">Chờ xác nhận <b>@Model.PendingCount</b></a>
-                <a class="@(selected == "Confirmed" ? "is-active" : "")" href="@Url.Action("Orders", "Account", new { area = "Store", status = "Confirmed" })">Đang xử lý <b>@Model.ConfirmedCount</b></a>
-                <a class="@(selected == "Shipping" ? "is-active" : "")" href="@Url.Action("Orders", "Account", new { area = "Store", status = "Shipping" })">Đang giao <b>@Model.ShippingCount</b></a>
-                <a class="@(selected == "Completed" ? "is-active" : "")" href="@Url.Action("Orders", "Account", new { area = "Store", status = "Completed" })">Hoàn thành <b>@Model.CompletedCount</b></a>
-                <a class="@(selected == "Cancelled" ? "is-active" : "")" href="@Url.Action("Orders", "Account", new { area = "Store", status = "Cancelled" })">Đã hủy <b>@Model.CancelledCount</b></a>
+                <a class="@(selectedStatus == "All" ? "is-active" : "")" href="@Url.Action("Orders", "Account", new { area = "Store", status = "All" })">Tất cả <b>@Model.AllCount</b></a>
+                <a class="@(selectedStatus == "Pending" ? "is-active" : "")" href="@Url.Action("Orders", "Account", new { area = "Store", status = "Pending" })">Chờ xác nhận <b>@Model.PendingCount</b></a>
+                <a class="@(selectedStatus == "Confirmed" ? "is-active" : "")" href="@Url.Action("Orders", "Account", new { area = "Store", status = "Confirmed" })">Đang xử lý <b>@Model.ConfirmedCount</b></a>
+                <a class="@(selectedStatus == "Shipping" ? "is-active" : "")" href="@Url.Action("Orders", "Account", new { area = "Store", status = "Shipping" })">Đang giao <b>@Model.ShippingCount</b></a>
+                <a class="@(selectedStatus == "Completed" ? "is-active" : "")" href="@Url.Action("Orders", "Account", new { area = "Store", status = "Completed" })">Hoàn thành <b>@Model.CompletedCount</b></a>
+                <a class="@(selectedStatus == "Cancelled" ? "is-active" : "")" href="@Url.Action("Orders", "Account", new { area = "Store", status = "Cancelled" })">Đã hủy <b>@Model.CancelledCount</b></a>
             </nav>
+
+            <label class="orders-search">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input type="search" data-order-search placeholder="Tìm theo mã đơn hoặc tên sản phẩm..." autocomplete="off" />
+            </label>
 
             @if (Model.Orders == null || Model.Orders.Count == 0)
             {
                 <div class="account-orders-empty">
                     <span><i class="bi bi-receipt" aria-hidden="true"></i></span>
-                    <h2>@(selected == "All" ? "Bạn chưa có đơn hàng nào" : "Không có đơn hàng ở trạng thái này")</h2>
+                    <h2>@(selectedStatus == "All" ? "Bạn chưa có đơn hàng nào" : "Không có đơn hàng ở trạng thái này")</h2>
                     <p>Đơn hàng đã đặt sẽ xuất hiện tại đây.</p>
                     <a href="@Url.Action("Index", "Home", new { area = "Store" })">Tiếp tục mua sắm</a>
                 </div>
             }
             else
             {
-                <div class="account-orders-list">
-                    @foreach (var order in Model.Orders)
+                <div class="orders-list" data-orders-list>
+                    @for (int orderIndex = 0; orderIndex < Model.Orders.Count; orderIndex++)
                     {
-                        string statusText = string.Equals(order.OrderStatus, "Pending", StringComparison.OrdinalIgnoreCase) ? "Chờ xác nhận"
-                            : string.Equals(order.OrderStatus, "Confirmed", StringComparison.OrdinalIgnoreCase) ? "Đang xử lý"
-                            : string.Equals(order.OrderStatus, "Shipping", StringComparison.OrdinalIgnoreCase) ? "Đang giao"
-                            : string.Equals(order.OrderStatus, "Completed", StringComparison.OrdinalIgnoreCase) ? "Hoàn thành" : "Đã hủy";
-                        string statusCss = string.Equals(order.OrderStatus, "Pending", StringComparison.OrdinalIgnoreCase) ? "pending"
-                            : string.Equals(order.OrderStatus, "Confirmed", StringComparison.OrdinalIgnoreCase) ? "confirmed"
-                            : string.Equals(order.OrderStatus, "Shipping", StringComparison.OrdinalIgnoreCase) ? "shipping"
-                            : string.Equals(order.OrderStatus, "Completed", StringComparison.OrdinalIgnoreCase) ? "completed" : "cancelled";
+                        AccountOrderViewModel order = Model.Orders[orderIndex];
+                        bool isCompleted = string.Equals(order.OrderStatus, "Completed", StringComparison.OrdinalIgnoreCase);
+                        string statusText = "Đã hủy";
+                        string statusClass = "cancelled";
 
-                        <article class="account-order-card" id="order-@order.OrderId">
-                            <header class="account-order-card__header">
-                                <div class="account-order-card__identity">
-                                    <a class="account-order-card__code" href="@Url.Action("OrderDetail", "Account", new { area = "Store", orderCode = order.OrderCode })">Mã đơn: @order.OrderCode</a>
-                                    <time class="account-order-card__date" datetime="@order.CreatedAt.ToString("yyyy-MM-ddTHH:mm:ss")">@order.CreatedAt.ToString("dd/MM/yyyy HH:mm", vi)</time>
+                        if (string.Equals(order.OrderStatus, "Pending", StringComparison.OrdinalIgnoreCase))
+                        {
+                            statusText = "Chờ xác nhận";
+                            statusClass = "pending";
+                        }
+                        else if (string.Equals(order.OrderStatus, "Confirmed", StringComparison.OrdinalIgnoreCase))
+                        {
+                            statusText = "Đang xử lý";
+                            statusClass = "confirmed";
+                        }
+                        else if (string.Equals(order.OrderStatus, "Shipping", StringComparison.OrdinalIgnoreCase))
+                        {
+                            statusText = "Đang giao";
+                            statusClass = "shipping";
+                        }
+                        else if (isCompleted)
+                        {
+                            statusText = "HOÀN THÀNH";
+                            statusClass = "completed";
+                        }
+
+                        int reviewedCount = 0;
+                        for (int itemIndex = 0; itemIndex < order.Items.Count; itemIndex++)
+                        {
+                            if (order.Items[itemIndex].IsReviewed)
+                            {
+                                reviewedCount++;
+                            }
+                        }
+                        bool allItemsReviewed = order.Items.Count > 0 && reviewedCount == order.Items.Count;
+
+                        <article class="order-card" id="order-@order.OrderId" data-order-card>
+                            <header class="order-card__header">
+                                <div class="order-card__identity">
+                                    <i class="bi bi-box-seam order-card__icon" aria-hidden="true"></i>
+                                    <a class="order-card__code" href="@Url.Action("OrderDetail", "Account", new { area = "Store", orderCode = order.OrderCode })">#@order.OrderCode</a>
+                                    <time class="order-card__date" datetime="@order.CreatedAt.ToString("yyyy-MM-ddTHH:mm:ss")">@order.CreatedAt.ToString("dd-MM-yyyy HH:mm", vi)</time>
                                 </div>
-                                <span class="account-order-status account-order-status--@statusCss">@statusText</span>
+                                @if (isCompleted)
+                                {
+                                    <div class="order-card__status order-card__status--completed">
+                                        <span class="delivery-success"><i class="bi bi-truck" aria-hidden="true"></i> Giao hàng thành công</span>
+                                        <span aria-hidden="true">|</span>
+                                        <span>HOÀN THÀNH</span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="order-card__status order-card__status--@statusClass">@statusText</span>
+                                }
                             </header>
 
-                            <div class="account-order-card__items">
-                                @foreach (var item in order.Items)
+                            <div class="order-card__items">
+                                @for (int itemIndex = 0; itemIndex < order.Items.Count; itemIndex++)
                                 {
-                                    <div class="account-order-line">
-                                        <img src="@ResolveOrderImage(item.ImageUrl)" alt="@item.ProductName" onerror="this.onerror=null;this.style.visibility='hidden';" />
-                                        <div class="account-order-line__info">
-                                            <strong>@item.ProductName</strong>
+                                    AccountOrderLineViewModel item = order.Items[itemIndex];
+                                    <div class="order-line" data-order-line data-reviewed="@(item.IsReviewed ? "true" : "false")">
+                                        <img class="order-line__image" src="@ResolveOrderImage(item.ImageUrl)" alt="@item.ProductName" onerror="this.onerror=null;this.src='@Url.Content("~/Content/images/no-image.png")';" />
+                                        <div class="order-line__info">
+                                            <a class="order-line__name" href="@Url.Action("Details", "Home", new { area = "Store", id = item.ProductId, orderId = order.OrderId })">@item.ProductName</a>
                                             @if (!string.IsNullOrWhiteSpace(item.VariantName))
                                             {
-                                                <span>@item.VariantName</span>
+                                                <span class="order-line__variant">Phân loại hàng: @item.VariantName</span>
                                             }
-                                            <small>Số lượng: @item.Quantity</small>
+                                            <span class="order-line__quantity">x@(item.Quantity)</span>
+                                            @if (isCompleted)
+                                            {
+                                                <button type="button"
+                                                        class="order-review-link @(item.IsReviewed ? "is-reviewed" : "")"
+                                                        data-item-review
+                                                        data-order-id="@order.OrderId"
+                                                        data-product-id="@item.ProductId"
+                                                        data-product-name="@item.ProductName"
+                                                        data-reviewed="@(item.IsReviewed ? "true" : "false")"
+                                                        data-rating="@(item.ReviewedRating.HasValue ? item.ReviewedRating.Value.ToString() : "")"
+                                                        data-comment="@(item.ReviewedComment ?? string.Empty)">
+                                                    @if (item.IsReviewed)
+                                                    {
+                                                        <text>✓ Đã đánh giá @item.ReviewedRating★</text>
+                                                    }
+                                                    else
+                                                    {
+                                                        <text>★ Đánh giá</text>
+                                                    }
+                                                </button>
+                                            }
                                         </div>
-                                        <div class="account-order-line__prices">
-                                            <small>Đơn giá: @item.UnitPrice.ToString("N0", vi) ₫</small>
-                                            <b>@item.LineTotal.ToString("N0", vi) ₫</b>
+                                        <div class="order-line__prices">
+                                            @if (item.OriginalPrice > item.UnitPrice)
+                                            {
+                                                <span class="order-line__original">@item.OriginalPrice.ToString("N0", vi) ₫</span>
+                                            }
+                                            <strong class="order-line__unit">@item.UnitPrice.ToString("N0", vi) ₫</strong>
                                         </div>
                                     </div>
                                 }
@@ -92,7 +752,9 @@
 
                             @if (string.Equals(order.OrderStatus, "Cancelled", StringComparison.OrdinalIgnoreCase))
                             {
-                                string cancelledBy = string.Equals(order.CancelledBy, "Customer", StringComparison.OrdinalIgnoreCase) ? "Khách hàng" : "Quản trị viên";
+                                string cancelledBy = string.Equals(order.CancelledBy, "Customer", StringComparison.OrdinalIgnoreCase)
+                                    ? "Khách hàng"
+                                    : "Quản trị viên";
                                 <div class="cancelled-order-notice">
                                     <strong>Đã hủy bởi @cancelledBy</strong>
                                     @if (order.CancelledAt.HasValue)
@@ -106,47 +768,129 @@
                                 </div>
                             }
 
-                            <footer class="account-order-card__footer">
-                                <div class="account-order-card__total">
-                                    <span>Tổng thanh toán</span>
+                            <footer class="order-footer">
+                                <div class="order-footer__total">
+                                    <span>Thành tiền:</span>
                                     <strong>@order.TotalAmount.ToString("N0", vi) ₫</strong>
                                 </div>
-                                <div class="account-order-card__actions">
-                                    @if (string.Equals(order.OrderStatus, "Pending", StringComparison.OrdinalIgnoreCase))
-                                    {
-                                        <button type="button" class="account-order-button account-order-button--danger"
-                                                data-open-cancel-order data-order-id="@order.OrderId"
-                                                data-order-status="Pending" data-order-code="@order.OrderCode">
-                                            Hủy đơn hàng
-                                        </button>
-                                    }
-                                    @if (string.Equals(order.OrderStatus, "Completed", StringComparison.OrdinalIgnoreCase) ||
-                                         string.Equals(order.OrderStatus, "Cancelled", StringComparison.OrdinalIgnoreCase))
-                                    {
-                                        using (Html.BeginForm("Reorder", "Account", new
+                                <div class="order-footer__bottom">
+                                    <div class="order-footer__note" data-review-note>
+                                        @if (isCompleted)
                                         {
-                                            area = "Store"
-                                        }, FormMethod.Post, new
-                                        {
-                                            @class = "account-order-inline-form"
-                                        }))
-                                        {
-                                            @Html.AntiForgeryToken()
-                                            <input type="hidden" name="orderId" value="@order.OrderId" />
-                                            <button type="submit" class="account-order-button account-order-button--primary">Mua lại</button>
+                                            if (allItemsReviewed)
+                                            {
+                                                <span>Bạn đã đánh giá đơn hàng này</span>
+                                            }
+                                            else if (order.ReviewDeadline.HasValue)
+                                            {
+                                                <span>Đánh giá sản phẩm trước @order.ReviewDeadline.Value.ToString("dd-MM-yyyy")</span>
+                                            }
                                         }
-                                    }
-                                    <a class="account-order-button account-order-button--outline"
-                                       href="@Url.Action("OrderDetail", "Account", new { area = "Store", orderCode = order.OrderCode })">Xem chi tiết</a>
+                                    </div>
+                                    <div class="order-footer__actions">
+                                        @if (string.Equals(order.OrderStatus, "Pending", StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            <button type="button" class="order-action order-action--danger"
+                                                    data-open-cancel-order data-order-id="@order.OrderId"
+                                                    data-order-status="Pending" data-order-code="@order.OrderCode">
+                                                Hủy đơn hàng
+                                            </button>
+                                        }
+
+                                        @if (string.Equals(order.OrderStatus, "Shipping", StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            <button type="button" class="order-action order-action--review"
+                                                    data-confirm-received data-order-id="@order.OrderId">
+                                                Đã Nhận Được Hàng
+                                            </button>
+                                        }
+
+                                        @if (isCompleted)
+                                        {
+                                            if (allItemsReviewed)
+                                            {
+                                                <button type="button" class="order-action order-action--review-outline"
+                                                        data-order-review-summary data-mode="view">
+                                                    Xem Đánh Giá
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <button type="button" class="order-action order-action--review"
+                                                        data-order-review-summary data-mode="write">
+                                                    Đánh Giá
+                                                </button>
+                                            }
+                                        }
+
+                                        @if (isCompleted || string.Equals(order.OrderStatus, "Cancelled", StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            using (Html.BeginForm("Reorder", "Account", new
+                                            {
+                                                area = "Store"
+                                            }, FormMethod.Post, new
+                                            {
+                                                @class = "order-inline-form"
+                                            }))
+                                            {
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="orderId" value="@order.OrderId" />
+                                                <button type="submit" class="order-action">Mua Lại</button>
+                                            }
+                                        }
+
+                                        <a class="order-action" href="@Url.Action("OrderDetail", "Account", new { area = "Store", orderCode = order.OrderCode })">Xem Chi Tiết</a>
+                                    </div>
                                 </div>
                             </footer>
                         </article>
                     }
                 </div>
+                <div class="orders-empty-filter" data-orders-filter-empty hidden>Không tìm thấy đơn hàng phù hợp.</div>
             }
         </section>
     </div>
 </main>
+
+<div class="review-modal" data-review-modal hidden>
+    <div class="review-modal__backdrop" data-review-close></div>
+    <section class="review-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="review-modal-title">
+        <header class="review-modal__header">
+            <h2 id="review-modal-title">Đánh giá sản phẩm</h2>
+            <button type="button" class="review-modal__close" aria-label="Đóng" data-review-close>&times;</button>
+        </header>
+        <div class="review-modal__product"><img src="" alt="" data-review-product-image /><span data-review-product></span></div>
+        <form data-review-form>
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="productId" data-review-product-id />
+            <input type="hidden" name="orderId" data-review-order-id />
+            <input type="hidden" name="rating" value="5" data-review-rating />
+            <div class="review-stars" data-review-stars role="radiogroup" aria-label="Chọn số sao">
+                @for (int star = 1; star <= 5; star++)
+                {
+                    <button type="button" data-star="@star" aria-label="@star sao">★</button>
+                }
+            </div>
+            <textarea name="comment" maxlength="1000" placeholder="Chia sẻ trải nghiệm của bạn..." required data-review-comment></textarea>
+            <div class="review-upload" data-review-upload>
+                <label class="review-upload__button">
+                    <i class="bi bi-image" aria-hidden="true"></i> + Thêm hình ảnh thực tế (tối đa 4 ảnh)
+                    <input type="file" name="reviewImages" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple data-review-files />
+                </label>
+                <div class="review-preview" data-review-preview></div>
+                <small class="review-upload__hint">JPG, PNG, WEBP · tối đa 5MB mỗi ảnh</small>
+            </div>
+            <p class="review-modal__existing" data-review-existing hidden></p>
+            <p class="review-modal__error" data-review-error role="alert"></p>
+            <footer class="review-modal__footer">
+                <button type="button" class="order-action" data-review-close>Đóng</button>
+                <button type="submit" class="order-action order-action--review" data-review-submit>Gửi Đánh Giá</button>
+            </footer>
+        </form>
+    </section>
+</div>
+
+<div class="orders-toast" data-orders-toast role="status" aria-live="polite"></div>
 
 @Html.Partial(
     "~/Areas/Store/Views/Shared/_CancelOrderModal.cshtml",
@@ -158,17 +902,335 @@
 
 @section scripts {
     <script src="@Url.Content("~/Scripts/shared/cancel-order.js")?v=4"></script>
+    <script>
+        (function () {
+            "use strict";
+
+            var page = document.querySelector("[data-orders-page]");
+            if (!page) return;
+
+            var modal = document.querySelector("[data-review-modal]");
+            var form = modal.querySelector("[data-review-form]");
+            var search = page.querySelector("[data-order-search]");
+            var cards = Array.prototype.slice.call(page.querySelectorAll("[data-order-card]"));
+            var emptyFilter = page.querySelector("[data-orders-filter-empty]");
+            var toast = document.querySelector("[data-orders-toast]");
+            var selectedRating = 5;
+            var selectedReviewFiles = [];
+            var currentButton = null;
+            var toastTimer = null;
+
+            function showToast(message, isError) {
+                window.showFlash(isError ? "error" : "success", message || "Đã có lỗi xảy ra.");
+            }
+
+            function paintStars(rating) {
+                selectedRating = rating;
+                form.querySelector("[data-review-rating]").value = String(rating);
+                var stars = modal.querySelectorAll("[data-star]");
+                for (var i = 0; i < stars.length; i++) {
+                    stars[i].classList.toggle("is-selected", Number(stars[i].dataset.star) <= rating);
+                }
+            }
+
+            function renderReviewPreviews() {
+                var preview = modal.querySelector("[data-review-preview]");
+                var fileInput = modal.querySelector("[data-review-files]");
+                preview.innerHTML = "";
+                var transfer = new DataTransfer();
+                for (var i = 0; i < selectedReviewFiles.length; i++) {
+                    transfer.items.add(selectedReviewFiles[i]);
+                    var wrapper = document.createElement("div");
+                    wrapper.className = "review-preview__item";
+                    wrapper.dataset.previewIndex = String(i);
+                    var image = document.createElement("img");
+                    image.alt = "Ảnh xem trước";
+                    image.src = URL.createObjectURL(selectedReviewFiles[i]);
+                    var remove = document.createElement("button");
+                    remove.type = "button";
+                    remove.className = "review-preview__remove";
+                    remove.dataset.removePreview = "";
+                    remove.setAttribute("aria-label", "Bỏ ảnh đã chọn");
+                    remove.textContent = "×";
+                    wrapper.append(image, remove);
+                    preview.appendChild(wrapper);
+                }
+                fileInput.files = transfer.files;
+            }
+
+            function openModal(button, readOnly) {
+                currentButton = button;
+                modal.querySelector("[data-review-product]").textContent = button.dataset.productName || "Sản phẩm";
+                var productImage = modal.querySelector("[data-review-product-image]");
+                var orderLineImage = button.closest("[data-order-line]").querySelector(".order-line__image");
+                productImage.src = orderLineImage ? orderLineImage.src : "";
+                productImage.alt = button.dataset.productName || "Ảnh sản phẩm";
+                form.querySelector("[data-review-product-id]").value = button.dataset.productId || "";
+                form.querySelector("[data-review-order-id]").value = button.dataset.orderId || "";
+                form.querySelector("[data-review-error]").textContent = "";
+
+                var comment = form.querySelector("[data-review-comment]");
+                var existing = modal.querySelector("[data-review-existing]");
+                var submitButton = form.querySelector("[data-review-submit]");
+                var rating = Number(button.dataset.rating || 5);
+                paintStars(rating);
+
+                if (readOnly) {
+                    comment.hidden = true;
+                    comment.required = false;
+                    modal.querySelector("[data-review-upload]").hidden = true;
+                    existing.hidden = false;
+                    existing.textContent = button.dataset.comment || "Đánh giá " + rating + " sao.";
+                    submitButton.hidden = true;
+                    modal.querySelector("[data-review-stars]").classList.add("is-readonly");
+                } else {
+                    comment.hidden = false;
+                    comment.required = true;
+                    comment.value = "";
+                    modal.querySelector("[data-review-upload]").hidden = false;
+                    selectedReviewFiles = [];
+                    modal.querySelector("[data-review-files]").value = "";
+                    renderReviewPreviews();
+                    existing.hidden = true;
+                    existing.textContent = "";
+                    submitButton.hidden = false;
+                    modal.querySelector("[data-review-stars]").classList.remove("is-readonly");
+                }
+
+                var stars = modal.querySelectorAll("[data-star]");
+                for (var i = 0; i < stars.length; i++) {
+                    stars[i].disabled = readOnly;
+                }
+
+                modal.hidden = false;
+                if (!readOnly) comment.focus();
+            }
+
+            function closeModal() {
+                modal.hidden = true;
+                currentButton = null;
+            }
+
+            function updateOrderReviewSummary(card) {
+                var lines = card.querySelectorAll("[data-order-line]");
+                var reviewed = 0;
+                var firstReview = null;
+                for (var i = 0; i < lines.length; i++) {
+                    var reviewButton = lines[i].querySelector("[data-item-review]");
+                    if (reviewButton && reviewButton.dataset.reviewed === "true") {
+                        reviewed++;
+                        if (!firstReview) firstReview = reviewButton;
+                    }
+                }
+
+                var summaryButton = card.querySelector("[data-order-review-summary]");
+                var note = card.querySelector("[data-review-note]");
+                if (reviewed === lines.length && lines.length > 0) {
+                    if (summaryButton) {
+                        summaryButton.textContent = "Xem Đánh Giá";
+                        summaryButton.dataset.mode = "view";
+                    } else if (firstReview) {
+                        summaryButton = document.createElement("button");
+                        summaryButton.type = "button";
+                        summaryButton.className = "order-action order-action--review-outline";
+                        summaryButton.setAttribute("data-order-review-summary", "");
+                        summaryButton.dataset.mode = "view";
+                        summaryButton.textContent = "Xem Đánh Giá";
+                        card.querySelector(".order-footer__actions").insertBefore(
+                            summaryButton,
+                            card.querySelector(".order-footer__actions").firstChild
+                        );
+                    }
+                    if (note) note.textContent = "Bạn đã đánh giá đơn hàng này";
+                } else if (summaryButton) {
+                    summaryButton.textContent = "Đánh Giá";
+                    summaryButton.classList.remove("order-action--review-outline");
+                    summaryButton.classList.add("order-action--review");
+                    summaryButton.dataset.mode = "write";
+                    if (note) note.textContent = "Bạn còn " + (lines.length - reviewed) + " sản phẩm chưa đánh giá";
+                }
+            }
+
+            function findReviewTarget(card, mode) {
+                var reviewButtons = card.querySelectorAll("[data-item-review]");
+                for (var i = 0; i < reviewButtons.length; i++) {
+                    if (mode === "view" && reviewButtons[i].dataset.reviewed === "true") return reviewButtons[i];
+                    if (mode !== "view" && reviewButtons[i].dataset.reviewed !== "true") return reviewButtons[i];
+                }
+                return null;
+            }
+
+            page.addEventListener("click", function (event) {
+                var receivedButton = event.target.closest("[data-confirm-received]");
+                if (receivedButton) {
+                    if (!window.confirm("Bạn xác nhận đã nhận đủ sản phẩm trong đơn hàng này?")) return;
+
+                    receivedButton.disabled = true;
+                    var tokenInput = modal.querySelector('input[name="__RequestVerificationToken"]');
+                    var payload = new URLSearchParams();
+                    payload.set("orderId", receivedButton.dataset.orderId || "0");
+                    if (tokenInput) payload.set("__RequestVerificationToken", tokenInput.value);
+
+                    fetch(page.dataset.confirmUrl, {
+                        method: "POST",
+                        credentials: "same-origin",
+                        headers: {
+                            "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+                            "X-Requested-With": "XMLHttpRequest"
+                        },
+                        body: payload.toString()
+                    }).then(function (response) {
+                        return response.json().then(function (result) {
+                            if (!response.ok || !result.success) {
+                                throw new Error(result.message || "Không thể xác nhận nhận hàng.");
+                            }
+                            return result;
+                        });
+                    }).then(function (result) {
+                        showToast(result.message, false);
+                        window.location.href = '@Url.Action("Orders", "Account", new { area = "Store", status = "Completed" })';
+                    }).catch(function (error) {
+                        receivedButton.disabled = false;
+                        showToast(error.message, true);
+                    });
+                    return;
+                }
+
+                var reviewButton = event.target.closest("[data-item-review]");
+                if (reviewButton) {
+                    openModal(reviewButton, reviewButton.dataset.reviewed === "true");
+                    return;
+                }
+
+                var summaryButton = event.target.closest("[data-order-review-summary]");
+                if (summaryButton) {
+                    var card = summaryButton.closest("[data-order-card]");
+                    var target = findReviewTarget(card, summaryButton.dataset.mode);
+                    if (target) openModal(target, summaryButton.dataset.mode === "view");
+                    return;
+                }
+            });
+
+            modal.addEventListener("click", function (event) {
+                if (event.target.closest("[data-review-close]")) closeModal();
+                var star = event.target.closest("[data-star]");
+                if (star && !star.disabled) paintStars(Number(star.dataset.star));
+                var removeButton = event.target.closest("[data-remove-preview]");
+                if (removeButton) {
+                    var wrapper = removeButton.closest("[data-preview-index]");
+                    var index = Number(wrapper.dataset.previewIndex);
+                    selectedReviewFiles.splice(index, 1);
+                    renderReviewPreviews();
+                }
+            });
+
+            modal.querySelector("[data-review-files]").addEventListener("change", function (event) {
+                var pickedFiles = Array.prototype.slice.call(event.target.files || []);
+                var allowed = [".jpg", ".jpeg", ".png", ".webp"];
+                var tooManyFiles = false;
+                for (var i = 0; i < pickedFiles.length; i++) {
+                    var file = pickedFiles[i];
+                    var extension = file.name.substring(file.name.lastIndexOf(".")).toLowerCase();
+                    if (allowed.indexOf(extension) < 0 || file.size > 5 * 1024 * 1024) {
+                        showToast("Chỉ chọn JPG, JPEG, PNG hoặc WEBP tối đa 5MB mỗi ảnh.", true);
+                        continue;
+                    }
+                    if (selectedReviewFiles.length < 4) selectedReviewFiles.push(file);
+                    else tooManyFiles = true;
+                }
+                if (tooManyFiles) {
+                    showToast("Mỗi đánh giá chỉ được chọn tối đa 4 ảnh.", true);
+                }
+                renderReviewPreviews();
+            });
+
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape" && !modal.hidden) closeModal();
+            });
+
+            form.addEventListener("submit", function (event) {
+                event.preventDefault();
+                if (!currentButton) return;
+
+                var submitButton = form.querySelector("[data-review-submit]");
+                var comment = form.querySelector("[data-review-comment]").value.trim();
+                if (!comment) {
+                    form.querySelector("[data-review-error]").textContent = "Vui lòng nhập nhận xét.";
+                    return;
+                }
+
+                submitButton.disabled = true;
+                var data = new FormData(form);
+                data.set("productId", form.querySelector("[data-review-product-id]").value);
+                data.set("orderId", form.querySelector("[data-review-order-id]").value);
+                data.set("rating", String(selectedRating));
+                data.set("comment", comment);
+
+                fetch(page.dataset.reviewUrl, {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: { "X-Requested-With": "XMLHttpRequest" },
+                    body: data
+                }).then(function (response) {
+                    return response.json().then(function (result) {
+                        if (!response.ok || !result.success) {
+                            throw new Error(result.message || "Chưa gửi được đánh giá.");
+                        }
+                        return result;
+                    });
+                }).then(function (result) {
+                    currentButton.dataset.reviewed = "true";
+                    currentButton.dataset.rating = String(result.rating);
+                    currentButton.dataset.comment = result.comment || comment;
+                    currentButton.classList.add("is-reviewed");
+                    currentButton.textContent = "✓ Đã đánh giá " + result.rating + "★";
+                    currentButton.closest("[data-order-line]").dataset.reviewed = "true";
+                    updateOrderReviewSummary(currentButton.closest("[data-order-card]"));
+                    closeModal();
+                    showToast(result.message || "Cảm ơn bạn đã đánh giá sản phẩm!", false);
+                }).catch(function (error) {
+                    form.querySelector("[data-review-error]").textContent = error.message;
+                }).finally(function () {
+                    if (submitButton.isConnected) submitButton.disabled = false;
+                });
+            });
+
+            if (search) {
+                search.addEventListener("input", function () {
+                    var query = search.value.trim().toLocaleLowerCase("vi");
+                    var visibleCount = 0;
+                    for (var i = 0; i < cards.length; i++) {
+                        var searchableText = cards[i].textContent.toLocaleLowerCase("vi");
+                        var matches = searchableText.indexOf(query) >= 0;
+                        cards[i].hidden = !matches;
+                        if (matches) visibleCount++;
+                    }
+                    if (emptyFilter) emptyFilter.hidden = visibleCount !== 0;
+                });
+            }
+        })();
+    </script>
 }
 
 @functions {
     private string ResolveOrderImage(string value)
     {
-        if (string.IsNullOrWhiteSpace(value)) return Url.Content("~/Content/images/no-image.png");
-        value = value.Trim();
-        if (value.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
-            value.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) return value;
-        return value.StartsWith("~/", StringComparison.Ordinal)
-            ? Url.Content(value)
-            : Url.Content("~/" + value.TrimStart('/', '\\'));
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return Url.Content("~/Content/images/no-image.png");
+        }
+        else if (value.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                 value.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+        {
+            return value;
+        }
+        else if (value.StartsWith("~/", StringComparison.Ordinal))
+        {
+            return Url.Content(value);
+        }
+        else
+        {
+            return Url.Content("~/" + value.TrimStart('/', '\\'));
+        }
     }
 }

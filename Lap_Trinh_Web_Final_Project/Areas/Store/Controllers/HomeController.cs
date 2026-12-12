@@ -1,44 +1,114 @@
-﻿using System.Web.Mvc;
-using Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels;
+﻿using Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels;
 using Lap_Trinh_Web_Final_Project.Services;
+using System;
+using System.Threading.Tasks;
+using System.Web.Mvc;
 
 namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
 {
     public class HomeController : Controller
     {
-        private readonly StoreProductService productService = new StoreProductService();
+        private readonly StoreProductService productService;
+        private readonly KMeansRecommendationService recommendationService;
 
-        // GET: / hoặc /?categoryId=3 hoặc /?q=ao
-        public ActionResult Index(long? categoryId, string q)
+        public HomeController()
         {
-            string tuKhoa = (q ?? "").Trim();
-            if (tuKhoa.Length > 100) tuKhoa = tuKhoa.Substring(0, 100);
-
-            var vm = new StoreHomeViewModel
-            {
-                Categories = productService.LayDanhMucGoc(),
-                Products = productService.LaySanPhamCongKhai(categoryId, tuKhoa, 12),
-                SelectedCategoryId = categoryId,
-                Keyword = tuKhoa
-            };
-
-            if (categoryId != null)
-                vm.SelectedCategoryName = productService.LayTenDanhMuc(categoryId.Value);
-
-            return View(vm);
+            productService = new StoreProductService();
+            recommendationService = new KMeansRecommendationService();
         }
 
-        // GET: /Home/Details/123
-        public ActionResult Details(long id)
+        public async Task<ActionResult> Index()
+        {
+            string visitorId =
+                recommendationService.GetOrCreateVisitorId(HttpContext);
+
+            long? userId = GetCurrentUserId();
+
+            StoreHomeViewModel model = new StoreHomeViewModel();
+            model.Categories = productService.LayDanhMucGoc();
+            model.BestSellingProducts = productService.LaySanPhamBanChay(8);
+
+            KMeansRecommendationResult recommendation =
+                await recommendationService
+                    .GetRecommendedProductsByClusterAsync(
+                        userId,
+                        visitorId,
+                        8);
+
+            model.RecommendedProducts = recommendation.Products;
+
+            if (!string.IsNullOrWhiteSpace(recommendation.CategoryName))
+            {
+                ViewBag.RecommendedTitle =
+                    "Gợi ý " + recommendation.CategoryName +
+                    " dành riêng cho bạn";
+
+                ViewBag.RecommendedSubtitle =
+                    "Dựa trên sản phẩm bạn vừa xem";
+            }
+            else
+            {
+                ViewBag.RecommendedTitle =
+                    "Sản phẩm nổi bật dành cho bạn";
+
+                ViewBag.RecommendedSubtitle =
+                    "Các sản phẩm đang được quan tâm";
+            }
+
+            return View(model);
+        }
+
+        public async Task<ActionResult> Details(long id)
         {
             if (id <= 0)
+            {
                 return HttpNotFound();
+            }
 
-            var product = productService.LayChiTietSanPham(id);
+            ProductDetailViewModel product =
+                productService.LayChiTietSanPham(id);
+
             if (product == null)
+            {
                 return HttpNotFound();
+            }
+
+            product.AlsoViewedProducts =
+                await recommendationService
+                    .GetSimilarProductsInSameClusterAsync(id, 4);
 
             return View(product);
+        }
+
+        private long? GetCurrentUserId()
+        {
+            long userId;
+
+            if (long.TryParse(
+                Convert.ToString(Session["UserId"]),
+                out userId) &&
+                userId > 0)
+            {
+                return userId;
+            }
+
+            long accountId;
+
+            if (long.TryParse(
+                Convert.ToString(Session["AccountId"]),
+                out accountId) &&
+                accountId > 0)
+            {
+                long resolvedUserId =
+                    NotificationService.GetUserIdByAccountId(accountId);
+
+                if (resolvedUserId > 0)
+                {
+                    return resolvedUserId;
+                }
+            }
+
+            return null;
         }
     }
 }

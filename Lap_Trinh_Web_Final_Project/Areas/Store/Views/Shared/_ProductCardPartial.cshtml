@@ -1,0 +1,72 @@
+﻿@using System
+@using System.Globalization
+@using Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels
+@model ProductCardViewModel
+@{
+    CultureInfo vi = CultureInfo.GetCultureInfo("vi-VN");
+    string imageUrl = (Model.ImageUrl ?? string.Empty).Trim();
+    if (!string.IsNullOrWhiteSpace(imageUrl) &&
+        !imageUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase) &&
+        !imageUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+    {
+        if (!imageUrl.StartsWith("~/", StringComparison.Ordinal))
+        {
+            imageUrl = "~/" + imageUrl.TrimStart('/', '\\');
+        }
+        imageUrl = Url.Content(imageUrl);
+    }
+    int stars = Math.Max(0, Math.Min(5, (int)Math.Round(Model.RatingAvg)));
+    string badgeClass = Model.SoldCount >= 10 ? "is-bestseller" : (Model.HetHang ? "is-out" : "is-available");
+    string badgeText = Model.SoldCount >= 10 ? "Bán chạy" : (Model.HetHang ? "Hết hàng" : "Còn hàng");
+    string detailUrl = Url.Action("Details", "Home", new { area = "Store", id = Model.ProductId });
+}
+<article class="store-home__product-card product-card">
+    <a class="store-home__product-image-link" href="@detailUrl" aria-label="Xem chi tiết @Model.ProductName">
+        <div class="store-home__product-image">
+            @if (!string.IsNullOrWhiteSpace(imageUrl))
+            {
+                <img src="@imageUrl" alt="@Model.ProductName" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false;" />
+                <span class="store-home__product-noimage" hidden>Không tải được ảnh</span>
+            }
+            else
+            {
+                <span class="store-home__product-noimage">Chưa có ảnh</span>
+            }
+            <span class="store-home__product-badge @badgeClass">@badgeText</span>
+            @if (Model.IsDiscountActive)
+            {
+                <span class="store-home__discount-badge">-@Model.DiscountPercent%</span>
+            }
+        </div>
+    </a>
+    <div class="store-home__product-body">
+        <span class="store-home__product-brand">@(string.IsNullOrWhiteSpace(Model.Brand) ? Model.CategoryName : Model.Brand)</span>
+        <h3 class="store-home__product-name"><a href="@detailUrl">@Model.ProductName</a></h3>
+        <div class="store-home__product-info-line">
+            <span class="store-home__product-meta">@(Model.VariantCount > 1 ? Model.VariantCount + " phiên bản" : (Model.HetHang ? "Hết hàng" : "Còn hàng"))</span>
+            @if (Model.RatingCount > 0)
+            {
+                <span class="store-home__product-rating" aria-label="Đánh giá @Model.RatingAvg trên 5 từ @Model.RatingCount lượt đánh giá">
+                    <span class="store-home__product-stars" aria-hidden="true">@(new string('★', stars) + new string('☆', 5 - stars))</span>
+                    <span class="store-home__product-rating-value">@Model.RatingAvg.ToString("0.0", vi)</span>
+                    <span class="store-home__product-rating-count">(@Model.RatingCount)</span>
+                </span>
+            }
+        </div>
+        <div class="store-home__product-price-row">
+            @if (Model.IsDiscountActive)
+            {
+                <div class="store-home__product-price is-discounted">@string.Format(vi, "{0:N0} ₫", Model.FinalPrice)</div>
+                <del class="store-home__product-original-price">@string.Format(vi, "{0:N0} ₫", Model.Price)</del>
+            }
+            else
+            {
+                <div class="store-home__product-price">@string.Format(vi, "{0:N0} ₫", Model.Price)</div>
+            }
+            <span class="store-home__product-sold">Đã bán @Model.SoldCount.ToString("N0", vi)</span>
+        </div>
+    </div>
+    <div class="store-home__product-actions">
+        <a class="store-home__product-action-button" href="@detailUrl">@(Model.VariantCount > 1 ? "Chọn phân loại" : "Xem chi tiết") <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    </div>
+</article>

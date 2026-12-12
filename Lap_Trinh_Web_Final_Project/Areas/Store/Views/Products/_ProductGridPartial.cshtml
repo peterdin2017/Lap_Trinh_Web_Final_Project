@@ -1,0 +1,77 @@
+﻿@using System.Globalization
+@using Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels
+@model ProductsIndexViewModel
+@{
+    CultureInfo vi = CultureInfo.GetCultureInfo("vi-VN");
+    string heading = "Tất cả sản phẩm";
+    if (!string.IsNullOrWhiteSpace(Model.CategoryName))
+    {
+        heading = Model.CategoryName;
+    }
+    else if (!string.IsNullOrWhiteSpace(Model.Keyword))
+    {
+        heading = "Kết quả tìm kiếm";
+    }
+}
+<div class="products-toolbar">
+    <div>
+        <span class="products-toolbar__eyebrow">CỬA HÀNG</span>
+        <h2>@heading</h2>
+        <p>
+            Tìm thấy @Model.TotalCount.ToString("N0", vi) sản phẩm
+            @if (!string.IsNullOrWhiteSpace(Model.Keyword))
+            {
+                <span>cho “@Model.Keyword”</span>
+            }
+        </p>
+    </div>
+    <div class="products-toolbar__sort-form">
+        <label for="products-sort">Sắp xếp theo</label>
+        <select id="products-sort" name="sort" data-products-sort>
+            <option value="featured" @(Model.Sort == "featured" ? "selected" : "")>Nổi bật</option>
+            <option value="bestselling" @(Model.Sort == "bestselling" ? "selected" : "")>Bán chạy</option>
+            <option value="newest" @(Model.Sort == "newest" ? "selected" : "")>Mới nhất</option>
+            <option value="price-asc" @(Model.Sort == "price-asc" ? "selected" : "")>Giá thấp đến cao</option>
+            <option value="price-desc" @(Model.Sort == "price-desc" ? "selected" : "")>Giá cao đến thấp</option>
+        </select>
+    </div>
+</div>
+
+@if (Model.Products == null || Model.Products.Count == 0)
+{
+    <div class="products-page__empty">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <h3>Không tìm thấy sản phẩm</h3>
+        <p>Thử đổi từ khóa hoặc xóa bớt bộ lọc.</p>
+        <a href="@Url.Action("Index", "Products", new { area = "Store" })" data-products-clear>Xem tất cả sản phẩm</a>
+    </div>
+}
+else
+{
+    <div class="products-page__grid">
+        @for (int i = 0; i < Model.Products.Count; i++)
+        {
+            @Html.Partial("~/Areas/Store/Views/Shared/_ProductCardPartial.cshtml", Model.Products[i])
+        }
+    </div>
+
+    if (Model.TotalPages > 1)
+    {
+        <nav class="products-pagination" aria-label="Phân trang sản phẩm">
+            @if (Model.Page > 1)
+            {
+                <a href="@Url.Action("Index", "Products", new { area = "Store", categoryId = Model.CategoryId, brand = Model.Brand, minPrice = Model.MinPrice, maxPrice = Model.MaxPrice, onlyDiscount = Model.OnlyDiscount, keyword = Model.Keyword, sort = Model.Sort, page = Model.Page - 1 })" data-products-page>‹ Trước</a>
+            }
+            @for (int pageNumber = 1; pageNumber <= Model.TotalPages; pageNumber++)
+            {
+                <a class="@(pageNumber == Model.Page ? "is-current" : "")"
+                   href="@Url.Action("Index", "Products", new { area = "Store", categoryId = Model.CategoryId, brand = Model.Brand, minPrice = Model.MinPrice, maxPrice = Model.MaxPrice, onlyDiscount = Model.OnlyDiscount, keyword = Model.Keyword, sort = Model.Sort, page = pageNumber })"
+                   data-products-page>@pageNumber</a>
+            }
+            @if (Model.Page < Model.TotalPages)
+            {
+                <a href="@Url.Action("Index", "Products", new { area = "Store", categoryId = Model.CategoryId, brand = Model.Brand, minPrice = Model.MinPrice, maxPrice = Model.MaxPrice, onlyDiscount = Model.OnlyDiscount, keyword = Model.Keyword, sort = Model.Sort, page = Model.Page + 1 })" data-products-page>Sau ›</a>
+            }
+        </nav>
+    }
+}

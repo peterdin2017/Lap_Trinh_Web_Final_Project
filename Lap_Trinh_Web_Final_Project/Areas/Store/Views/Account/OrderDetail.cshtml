@@ -109,6 +109,10 @@
                                 <span>@item.VariantName</span>
                             }
                             <small>Số lượng: @item.Quantity</small>
+                            @if (string.Equals(status, "Completed", StringComparison.OrdinalIgnoreCase))
+                            {
+                                @Html.Action("QuickLink", "Reviews", new { area = "Store", orderId = Model.OrderId, productId = item.ProductId })
+                            }
                         </div>
                         <div class="account-order-line__prices">
                             <small>Đơn giá: @item.UnitPrice.ToString("N0", vi) ₫</small>

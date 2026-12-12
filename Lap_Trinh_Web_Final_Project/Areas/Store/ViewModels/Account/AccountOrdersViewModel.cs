@@ -50,6 +50,10 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels.Account
         {
             get; set;
         }
+        public DateTime? ReviewDeadline
+        {
+            get; set;
+        }
         public string OrderStatus
         {
             get; set;
@@ -111,6 +115,11 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels.Account
 
     public class AccountOrderLineViewModel
     {
+        public long ProductId
+        {
+            get; set;
+        }
+
         public string ProductName
         {
             get; set;
@@ -127,11 +136,47 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels.Account
         {
             get; set;
         }
+        public decimal OriginalPrice
+        {
+            get; set;
+        }
         public int Quantity
         {
             get; set;
         }
         public decimal LineTotal
+        {
+            get; set;
+        }
+        public bool IsReviewed
+        {
+            get; set;
+        }
+        public int? ReviewedRating
+        {
+            get; set;
+        }
+        public string ReviewedComment
+        {
+            get; set;
+        }
+    }
+
+    public class AccountReviewStateRow
+    {
+        public long OrderId
+        {
+            get; set;
+        }
+        public long ProductId
+        {
+            get; set;
+        }
+        public int Rating
+        {
+            get; set;
+        }
+        public string Comment
         {
             get; set;
         }

@@ -18,6 +18,7 @@ namespace Lap_Trinh_Web_Final_Project.Models
         public Order()
         {
             this.OrderDetails = new HashSet<OrderDetail>();
+            this.ProductReviews = new HashSet<ProductReview>();
         }
     
         public long OrderId { get; set; }
@@ -47,5 +48,7 @@ namespace Lap_Trinh_Web_Final_Project.Models
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<OrderDetail> OrderDetails { get; set; }
         public virtual Voucher Voucher { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<ProductReview> ProductReviews { get; set; }
     }
 }

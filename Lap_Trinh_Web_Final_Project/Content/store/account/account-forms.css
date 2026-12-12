@@ -285,11 +285,17 @@
     border-radius: 10px;
 }
 
-    .account-detail-products .account-order-line + .account-order-line {
-        margin-top: 12px;
-        padding-top: 12px;
-        border-top: 1px solid #eef1f5;
-    }
+.account-detail-review-deadline {
+    margin: 0 0 12px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.account-detail-products .account-order-line + .account-order-line {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #eef1f5;
+}
 
 .account-detail-total {
     display: grid;

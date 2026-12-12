@@ -251,6 +251,8 @@ namespace Lap_Trinh_Web_Final_Project.Services
                     result.Add(new StoreCartLineViewModel
                     {
                         ProductId = product.ProductId,
+                        RatingAvg = product.RatingAvg,
+                        RatingCount = product.RatingCount,
                         VariantId = product.VariantId,
                         ProductName = product.ProductName,
                         VariantName = product.VariantName,

@@ -19,6 +19,21 @@
     --ad-radius: 12px;
 }
 
+*,
+*::before,
+*::after {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+input,
+button,
+select,
+textarea {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
 /* Giao diện tối (JS gắn data-bs-theme="dark" lên thẻ <html>) */
 html[data-bs-theme="dark"] {
     --ad-primary-soft: rgba(26, 148, 255, .16);
@@ -73,7 +88,7 @@ html[data-bs-theme="dark"] {
 body.ad-body {
     background: var(--ad-bg);
     color: var(--ad-text);
-    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     font-size: 14px;
 }
 

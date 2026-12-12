@@ -24,27 +24,77 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
         {
             long accountId;
             if (!TryGetAccountId(out accountId))
+            {
                 return RedirectToAction("Index", "Login", new { area = "Store" });
+            }
 
-            var allOrders = db.Orders.AsNoTracking()
+            List<Order> allOrders = db.Orders.AsNoTracking()
                 .Include(x => x.OrderDetails)
+                .Include(x => x.OrderDetails.Select(line => line.Product))
+                .Include(x => x.OrderDetails.Select(line => line.ProductVariant))
                 .Where(x => x.AccountId == accountId)
                 .OrderByDescending(x => x.CreatedAt)
                 .ThenByDescending(x => x.OrderId)
                 .ToList();
 
-            var counts = allOrders.GroupBy(x => x.OrderStatus ?? string.Empty, StringComparer.OrdinalIgnoreCase)
-                .ToDictionary(x => x.Key ?? string.Empty, x => x.Count(), StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, int> counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            for (int orderIndex = 0; orderIndex < allOrders.Count; orderIndex++)
+            {
+                string orderStatus = allOrders[orderIndex].OrderStatus ?? string.Empty;
+                int currentCount;
+                if (counts.TryGetValue(orderStatus, out currentCount))
+                {
+                    counts[orderStatus] = currentCount + 1;
+                }
+                else
+                {
+                    counts.Add(orderStatus, 1);
+                }
+            }
 
             string[] allowedStatuses = { "All", "Pending", "Confirmed", "Shipping", "Completed", "Cancelled" };
-            string normalizedStatus = allowedStatuses.FirstOrDefault(x =>
-                string.Equals(x, (status ?? string.Empty).Trim(), StringComparison.OrdinalIgnoreCase)) ?? "All";
+            string normalizedStatus = "All";
+            string requestedStatus = (status ?? string.Empty).Trim();
+            for (int statusIndex = 0; statusIndex < allowedStatuses.Length; statusIndex++)
+            {
+                if (string.Equals(allowedStatuses[statusIndex], requestedStatus, StringComparison.OrdinalIgnoreCase))
+                {
+                    normalizedStatus = allowedStatuses[statusIndex];
+                    break;
+                }
+            }
 
-            var visibleOrders = string.Equals(normalizedStatus, "All", StringComparison.OrdinalIgnoreCase)
-                ? allOrders
-                : allOrders.Where(x => string.Equals(x.OrderStatus, normalizedStatus, StringComparison.OrdinalIgnoreCase)).ToList();
+            List<Order> visibleOrders = new List<Order>();
+            for (int orderIndex = 0; orderIndex < allOrders.Count; orderIndex++)
+            {
+                if (normalizedStatus == "All" ||
+                    string.Equals(allOrders[orderIndex].OrderStatus, normalizedStatus, StringComparison.OrdinalIgnoreCase))
+                {
+                    visibleOrders.Add(allOrders[orderIndex]);
+                }
+            }
 
-            var cancelInfo = GetOrderCancellationInfo(allOrders.Select(x => x.OrderId).ToList(), accountId);
+            List<long> orderIds = new List<long>();
+            for (int orderIndex = 0; orderIndex < allOrders.Count; orderIndex++)
+            {
+                orderIds.Add(allOrders[orderIndex].OrderId);
+            }
+
+            Dictionary<long, OrderCancellationInfo> cancelInfo =
+                GetOrderCancellationInfo(orderIds, accountId);
+
+            List<AccountReviewStateRow> reviewRows = new List<AccountReviewStateRow>();
+            User currentUser = db.Users.AsNoTracking()
+                .FirstOrDefault(item => item.AccountId == accountId);
+            if (currentUser != null)
+            {
+                reviewRows = db.Database.SqlQuery<AccountReviewStateRow>(@"
+                    SELECT OrderId, ProductId, Rating, Comment
+                    FROM dbo.ProductReviews
+                    WHERE UserId = @userId",
+                    new SqlParameter("@userId", currentUser.UserId)).ToList();
+            }
+
             var model = new AccountOrdersViewModel
             {
                 SelectedStatus = normalizedStatus,
@@ -53,45 +103,189 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
                 ConfirmedCount = GetStatusCount(counts, "Confirmed"),
                 ShippingCount = GetStatusCount(counts, "Shipping"),
                 CompletedCount = GetStatusCount(counts, "Completed"),
-                CancelledCount = GetStatusCount(counts, "Cancelled"),
-                Orders = visibleOrders.Select(order =>
-                {
-                    OrderCancellationInfo info;
-                    cancelInfo.TryGetValue(order.OrderId, out info);
-                    return new AccountOrderViewModel
-                    {
-                        OrderId = order.OrderId,
-                        OrderCode = order.OrderCode,
-                        CreatedAt = order.CreatedAt,
-                        OrderStatus = order.OrderStatus,
-                        ReceiverName = order.ShippingName,
-                        ReceiverPhone = order.ShippingPhone,
-                        PaymentMethod = order.PaymentMethod,
-                        PaymentStatus = order.PaymentStatus,
-                        Subtotal = order.Subtotal,
-                        ShippingFee = order.ShippingFee,
-                        DiscountAmount = order.DiscountAmount,
-                        TotalAmount = order.TotalAmount,
-                        ShippingAddress = order.ShippingAddress,
-                        Note = order.Note,
-                        CancelReason = info == null ? order.CancellationReason : info.CancelReason,
-                        CancelledBy = info == null ? null : info.CancelledBy,
-                        CancelledAt = info == null ? (DateTime?)null : info.CancelledAt,
-                        Items = order.OrderDetails.OrderBy(x => x.OrderDetailId)
-                            .Select(line => new AccountOrderLineViewModel
-                            {
-                                ProductName = line.ProductNameSnapshot,
-                                VariantName = line.VariantNameSnapshot,
-                                ImageUrl = line.ImageUrlSnapshot,
-                                UnitPrice = line.UnitPrice,
-                                Quantity = line.Quantity,
-                                LineTotal = line.LineTotal
-                            }).ToList()
-                    };
-                }).ToList()
+                CancelledCount = GetStatusCount(counts, "Cancelled")
             };
 
+            for (int orderIndex = 0; orderIndex < visibleOrders.Count; orderIndex++)
+            {
+                Order order = visibleOrders[orderIndex];
+                OrderCancellationInfo cancellationInfo;
+                cancelInfo.TryGetValue(order.OrderId, out cancellationInfo);
+
+                AccountOrderViewModel orderViewModel = new AccountOrderViewModel();
+                orderViewModel.OrderId = order.OrderId;
+                orderViewModel.OrderCode = order.OrderCode;
+                orderViewModel.CreatedAt = order.CreatedAt;
+                orderViewModel.OrderStatus = order.OrderStatus;
+                orderViewModel.ReceiverName = order.ShippingName;
+                orderViewModel.ReceiverPhone = order.ShippingPhone;
+                orderViewModel.PaymentMethod = order.PaymentMethod;
+                orderViewModel.PaymentStatus = order.PaymentStatus;
+                orderViewModel.Subtotal = order.Subtotal;
+                orderViewModel.ShippingFee = order.ShippingFee;
+                orderViewModel.DiscountAmount = order.DiscountAmount;
+                orderViewModel.TotalAmount = order.TotalAmount;
+                orderViewModel.ShippingAddress = order.ShippingAddress;
+                orderViewModel.Note = order.Note;
+                if (cancellationInfo == null)
+                {
+                    orderViewModel.CancelReason = order.CancellationReason;
+                    orderViewModel.CancelledBy = null;
+                    orderViewModel.CancelledAt = null;
+                }
+                else
+                {
+                    orderViewModel.CancelReason = cancellationInfo.CancelReason;
+                    orderViewModel.CancelledBy = cancellationInfo.CancelledBy;
+                    orderViewModel.CancelledAt = cancellationInfo.CancelledAt;
+                }
+
+                if (string.Equals(order.OrderStatus, "Completed", StringComparison.OrdinalIgnoreCase))
+                {
+                    DateTime deadlineBase = order.UpdatedAt.HasValue
+                        ? order.UpdatedAt.Value
+                        : order.CreatedAt;
+                    orderViewModel.ReviewDeadline = deadlineBase.AddDays(15);
+                }
+
+                List<OrderDetail> orderLines = order.OrderDetails
+                    .OrderBy(item => item.OrderDetailId)
+                    .ToList();
+
+                for (int lineIndex = 0; lineIndex < orderLines.Count; lineIndex++)
+                {
+                    OrderDetail line = orderLines[lineIndex];
+                    decimal originalPrice = line.UnitPrice;
+                    string imageUrl = line.ImageUrlSnapshot;
+                    string productName = line.ProductNameSnapshot;
+
+                    if (line.ProductVariant != null && line.ProductVariant.Price > 0)
+                    {
+                        originalPrice = line.ProductVariant.Price;
+                    }
+                    else if (line.Product != null)
+                    {
+                        originalPrice = line.Product.Price;
+                    }
+
+                    if (line.Product != null)
+                    {
+                        if (string.IsNullOrWhiteSpace(imageUrl))
+                        {
+                            imageUrl = line.Product.ImageUrl;
+                        }
+
+                        if (string.IsNullOrWhiteSpace(productName))
+                        {
+                            productName = line.Product.ProductName;
+                        }
+                    }
+
+                    AccountOrderLineViewModel lineViewModel = new AccountOrderLineViewModel();
+                    lineViewModel.ProductId = line.ProductId;
+                    lineViewModel.ProductName = productName;
+                    lineViewModel.VariantName = line.VariantNameSnapshot;
+                    lineViewModel.ImageUrl = imageUrl;
+                    lineViewModel.UnitPrice = line.UnitPrice;
+                    lineViewModel.OriginalPrice = originalPrice;
+                    lineViewModel.Quantity = line.Quantity;
+                    lineViewModel.LineTotal = line.LineTotal;
+
+                    for (int reviewIndex = 0; reviewIndex < reviewRows.Count; reviewIndex++)
+                    {
+                        if (reviewRows[reviewIndex].OrderId == order.OrderId &&
+                            reviewRows[reviewIndex].ProductId == line.ProductId)
+                        {
+                            lineViewModel.IsReviewed = true;
+                            lineViewModel.ReviewedRating = reviewRows[reviewIndex].Rating;
+                            lineViewModel.ReviewedComment = reviewRows[reviewIndex].Comment;
+                            break;
+                        }
+                    }
+
+                    orderViewModel.Items.Add(lineViewModel);
+                }
+
+                model.Orders.Add(orderViewModel);
+            }
+
             return View("~/Areas/Store/Views/Account/Orders.cshtml", model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult ConfirmReceived(long orderId)
+        {
+            long accountId;
+            if (!TryGetAccountId(out accountId))
+            {
+                Response.StatusCode = 401;
+                return Json(new { success = false, message = "Vui lòng đăng nhập lại." });
+            }
+
+            if (orderId <= 0)
+            {
+                Response.StatusCode = 400;
+                return Json(new { success = false, message = "Mã đơn hàng không hợp lệ." });
+            }
+
+            using (var transaction = db.Database.BeginTransaction(IsolationLevel.Serializable))
+            {
+                try
+                {
+                    int updatedRows = db.Database.ExecuteSqlCommand(@"
+                        UPDATE dbo.Orders
+                        SET OrderStatus = 'Completed',
+                            PaymentStatus = CASE WHEN PaymentStatus = 'Paid' THEN PaymentStatus ELSE 'Paid' END,
+                            UpdatedAt = @updatedAt
+                        WHERE OrderId = @orderId
+                          AND AccountId = @accountId
+                          AND OrderStatus = 'Shipping'",
+                        new SqlParameter("@updatedAt", DateTime.Now),
+                        new SqlParameter("@orderId", orderId),
+                        new SqlParameter("@accountId", accountId));
+
+                    if (updatedRows != 1)
+                    {
+                        int ownedOrder = db.Database.SqlQuery<int>(@"
+                            SELECT COUNT(1) FROM dbo.Orders
+                            WHERE OrderId = @orderId AND AccountId = @accountId",
+                            new SqlParameter("@orderId", orderId),
+                            new SqlParameter("@accountId", accountId)).Single();
+                        transaction.Rollback();
+
+                        if (ownedOrder == 0)
+                        {
+                            Response.StatusCode = 404;
+                            return Json(new { success = false, message = "Không tìm thấy đơn hàng của bạn." });
+                        }
+
+                        Response.StatusCode = 409;
+                        return Json(new { success = false, message = "Chỉ xác nhận nhận hàng khi đơn đang giao." });
+                    }
+
+                    transaction.Commit();
+                    return Json(new
+                    {
+                        success = true,
+                        message = "Xác nhận nhận hàng thành công! Bạn có thể đánh giá sản phẩm ngay bây giờ."
+                    });
+                }
+                catch (Exception ex)
+                {
+                    try
+                    {
+                        transaction.Rollback();
+                    }
+                    catch
+                    {
+                    }
+
+                    System.Diagnostics.Trace.TraceError("ConfirmReceived failed: " + ex);
+                    Response.StatusCode = 500;
+                    return Json(new { success = false, message = "Không thể xác nhận nhận hàng. Vui lòng thử lại." });
+                }
+            }
         }
 
         [HttpGet]
@@ -351,6 +545,8 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
 
             var order = db.Orders.AsNoTracking()
                 .Include(x => x.OrderDetails)
+                .Include(x => x.OrderDetails.Select(line => line.Product))
+                .Include(x => x.OrderDetails.Select(line => line.ProductVariant))
                 .SingleOrDefault(x => x.AccountId == accountId && x.OrderCode == orderCode.Trim());
             if (order == null)
                 return HttpNotFound();
@@ -358,7 +554,7 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
             var cancellation = GetOrderCancellationInfo(
                 new[] { order.OrderId }, accountId).FirstOrDefault().Value;
 
-            var model = new AccountOrderViewModel
+            AccountOrderViewModel model = new AccountOrderViewModel
             {
                 OrderId = order.OrderId,
                 OrderCode = order.OrderCode,
@@ -376,18 +572,79 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.Controllers
                 Note = order.Note,
                 CancelReason = cancellation == null ? order.CancellationReason : cancellation.CancelReason,
                 CancelledBy = cancellation == null ? null : cancellation.CancelledBy,
-                CancelledAt = cancellation == null ? (DateTime?)null : cancellation.CancelledAt,
-                Items = order.OrderDetails.OrderBy(x => x.OrderDetailId)
-                    .Select(line => new AccountOrderLineViewModel
-                    {
-                        ProductName = line.ProductNameSnapshot,
-                        VariantName = line.VariantNameSnapshot,
-                        ImageUrl = line.ImageUrlSnapshot,
-                        UnitPrice = line.UnitPrice,
-                        Quantity = line.Quantity,
-                        LineTotal = line.LineTotal
-                    }).ToList()
+                CancelledAt = cancellation == null ? (DateTime?)null : cancellation.CancelledAt
             };
+
+            List<AccountReviewStateRow> reviewRows = new List<AccountReviewStateRow>();
+            if (string.Equals(order.OrderStatus, "Completed", StringComparison.OrdinalIgnoreCase))
+            {
+                DateTime deadlineBase = order.UpdatedAt.HasValue ? order.UpdatedAt.Value : order.CreatedAt;
+                model.ReviewDeadline = deadlineBase.AddDays(15);
+
+                User currentUser = db.Users.AsNoTracking()
+                    .FirstOrDefault(item => item.AccountId == accountId);
+                if (currentUser != null)
+                {
+                    reviewRows = db.Database.SqlQuery<AccountReviewStateRow>(@"
+                        SELECT OrderId, ProductId, Rating, Comment
+                        FROM dbo.ProductReviews
+                        WHERE UserId = @userId AND OrderId = @orderId",
+                        new SqlParameter("@userId", currentUser.UserId),
+                        new SqlParameter("@orderId", order.OrderId)).ToList();
+                }
+            }
+
+            List<OrderDetail> orderLines = order.OrderDetails
+                .OrderBy(item => item.OrderDetailId)
+                .ToList();
+            for (int lineIndex = 0; lineIndex < orderLines.Count; lineIndex++)
+            {
+                OrderDetail line = orderLines[lineIndex];
+                string productName = line.ProductNameSnapshot;
+                string imageUrl = line.ImageUrlSnapshot;
+                decimal originalPrice = line.UnitPrice;
+
+                if (line.Product != null)
+                {
+                    if (string.IsNullOrWhiteSpace(productName))
+                    {
+                        productName = line.Product.ProductName;
+                    }
+                    if (string.IsNullOrWhiteSpace(imageUrl))
+                    {
+                        imageUrl = line.Product.ImageUrl;
+                    }
+                    originalPrice = line.Product.Price;
+                }
+                if (line.ProductVariant != null && line.ProductVariant.Price > 0)
+                {
+                    originalPrice = line.ProductVariant.Price;
+                }
+
+                AccountOrderLineViewModel itemViewModel = new AccountOrderLineViewModel();
+                itemViewModel.ProductId = line.ProductId;
+                itemViewModel.ProductName = productName;
+                itemViewModel.VariantName = line.VariantNameSnapshot;
+                itemViewModel.ImageUrl = imageUrl;
+                itemViewModel.UnitPrice = line.UnitPrice;
+                itemViewModel.OriginalPrice = originalPrice;
+                itemViewModel.Quantity = line.Quantity;
+                itemViewModel.LineTotal = line.LineTotal;
+
+                for (int reviewIndex = 0; reviewIndex < reviewRows.Count; reviewIndex++)
+                {
+                    if (reviewRows[reviewIndex].OrderId == order.OrderId &&
+                        reviewRows[reviewIndex].ProductId == line.ProductId)
+                    {
+                        itemViewModel.IsReviewed = true;
+                        itemViewModel.ReviewedRating = reviewRows[reviewIndex].Rating;
+                        itemViewModel.ReviewedComment = reviewRows[reviewIndex].Comment;
+                        break;
+                    }
+                }
+
+                model.Items.Add(itemViewModel);
+            }
 
             return View("~/Areas/Store/Views/Account/OrderDetail.cshtml", model);
         }

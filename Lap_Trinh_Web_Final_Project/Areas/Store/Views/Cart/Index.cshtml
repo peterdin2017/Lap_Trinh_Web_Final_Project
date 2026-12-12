@@ -183,6 +183,16 @@
                                     <a class="store-cart__name" href="@detailsUrl">
                                         @item.ProductName
                                     </a>
+                                    <div class="store-cart__rating">
+                                        @if (item.RatingCount > 0)
+                                        {
+                                            <span aria-hidden="true">★</span><strong>@item.RatingAvg.ToString("0.0", vi)</strong><small>(@item.RatingCount đánh giá)</small>
+                                        }
+                                        else
+                                        {
+                                            <small>Chưa có đánh giá</small>
+                                        }
+                                    </div>
                                 }
 
                                 @if (!string.IsNullOrWhiteSpace(item.VariantName))

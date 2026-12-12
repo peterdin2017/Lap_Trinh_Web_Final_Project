@@ -111,6 +111,8 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Store.ViewModels
         }
             = new List<ProductVariantDetailViewModel>();
 
+        public List<ProductCardViewModel> AlsoViewedProducts { get; set; } = new List<ProductCardViewModel>();
+
         public List<ProductCardViewModel> RelatedProducts
         {
             get; set;
