@@ -495,6 +495,7 @@
     <Content Include="Content\store\products\product-detail.css" />
     <Content Include="Content\store\products\products.css" />
     <Content Include="Content\store\products\reviews\reviews.css" />
+    <Content Include="Content\store\share\product-share.css" />
     <Content Include="Content\store\support-chat\support-chat.css" />
     <Content Include="Content\store\voucher\checkout-voucher.css" />
     <Content Include="Content\store\voucher\promotions.css" />
@@ -606,6 +607,7 @@
     <Content Include="Areas\Store\Views\Products\Index.cshtml" />
     <Content Include="Areas\Store\Views\Shared\_ProductCardPartial.cshtml" />
     <Content Include="Areas\Store\Views\Products\_ProductGridPartial.cshtml" />
+    <Content Include="Areas\Store\Views\Shared\_ShareModal.cshtml" />
     <None Include="Scripts\jquery-3.7.0.intellisense.js" />
     <Content Include="Scripts\jquery-3.7.0.js" />
     <Content Include="Scripts\jquery-3.7.0.min.js" />
@@ -624,6 +626,7 @@
     <Content Include="Scripts\store\flash.js" />
     <Content Include="Scripts\store\live-search.js" />
     <Content Include="Scripts\store\notifications.js" />
+    <Content Include="Scripts\store\product-share.js" />
     <Content Include="Scripts\store\product-tracking.js" />
     <Content Include="Scripts\store\products-index.js" />
     <Content Include="Scripts\store\product\product-detail.js" />

@@ -19,26 +19,56 @@
     string badgeClass = Model.SoldCount >= 10 ? "is-bestseller" : (Model.HetHang ? "is-out" : "is-available");
     string badgeText = Model.SoldCount >= 10 ? "Bán chạy" : (Model.HetHang ? "Hết hàng" : "Còn hàng");
     string detailUrl = Url.Action("Details", "Home", new { area = "Store", id = Model.ProductId });
+
+    // Link đầy đủ (có http://host) để sao chép và chia sẻ
+    string shareUrl = detailUrl;
+    Uri absoluteDetailUrl;
+    if (Uri.TryCreate(Request.Url, detailUrl, out absoluteDetailUrl))
+    {
+        shareUrl = absoluteDetailUrl.AbsoluteUri;
+    }
 }
 <article class="store-home__product-card product-card">
-    <a class="store-home__product-image-link" href="@detailUrl" aria-label="Xem chi tiết @Model.ProductName">
-        <div class="store-home__product-image">
-            @if (!string.IsNullOrWhiteSpace(imageUrl))
-            {
-                <img src="@imageUrl" alt="@Model.ProductName" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false;" />
-                <span class="store-home__product-noimage" hidden>Không tải được ảnh</span>
-            }
-            else
-            {
-                <span class="store-home__product-noimage">Chưa có ảnh</span>
-            }
-            <span class="store-home__product-badge @badgeClass">@badgeText</span>
-            @if (Model.IsDiscountActive)
-            {
-                <span class="store-home__discount-badge">-@Model.DiscountPercent%</span>
-            }
-        </div>
-    </a>
+    <div class="product-card__media">
+        <a class="store-home__product-image-link" href="@detailUrl" aria-label="Xem chi tiết @Model.ProductName">
+            <div class="store-home__product-image">
+                @if (!string.IsNullOrWhiteSpace(imageUrl))
+                {
+                    <img src="@imageUrl" alt="@Model.ProductName" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false;" />
+                    <span class="store-home__product-noimage" hidden>Không tải được ảnh</span>
+                }
+                else
+                {
+                    <span class="store-home__product-noimage">Chưa có ảnh</span>
+                }
+                <span class="store-home__product-badge @badgeClass">@badgeText</span>
+                @if (Model.IsDiscountActive)
+                {
+                    <span class="store-home__discount-badge">-@Model.DiscountPercent%</span>
+                }
+            </div>
+        </a>
+        @* Nút chia sẻ nhanh: góc dưới bên phải khung ảnh, nằm ngoài thẻ <a> nên bấm vào chỉ sao chép link *@
+        <button type="button"
+                class="product-card-share"
+                data-share-url="@shareUrl"
+                aria-label="Sao chép link sản phẩm @Model.ProductName"
+                title="Sao chép link sản phẩm"
+                onclick="event.preventDefault(); event.stopPropagation(); quickShareProduct(this);">
+            <svg class="product-card-share__icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="18" cy="5" r="3"></circle>
+                <circle cx="6" cy="12" r="3"></circle>
+                <circle cx="18" cy="19" r="3"></circle>
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+            </svg>
+            <svg class="product-card-share__done" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+        </button>
+    </div>
     <div class="store-home__product-body">
         <span class="store-home__product-brand">@(string.IsNullOrWhiteSpace(Model.Brand) ? Model.CategoryName : Model.Brand)</span>
         <h3 class="store-home__product-name"><a href="@detailUrl">@Model.ProductName</a></h3>

@@ -4,7 +4,27 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#1A94FF" />
-
+    @if (ViewData["OgTitle"] != null)
+    {
+        <meta property="og:type" content="product" />
+        <meta property="og:site_name" content="@Request.Url.Host" />
+        <meta property="og:locale" content="vi_VN" />
+        <meta property="og:title" content="@ViewData["OgTitle"]" />
+        <meta name="twitter:card" content="summary_large_image" />
+        if (ViewData["OgDescription"] != null)
+        {
+            <meta name="description" content="@ViewData["OgDescription"]" />
+            <meta property="og:description" content="@ViewData["OgDescription"]" />
+        }
+        if (ViewData["OgImage"] != null && !string.IsNullOrEmpty(ViewData["OgImage"].ToString()))
+        {
+            <meta property="og:image" content="@ViewData["OgImage"]" />
+        }
+        if (ViewData["OgUrl"] != null)
+        {
+            <meta property="og:url" content="@ViewData["OgUrl"]" />
+        }
+    }
     <title>
         @(ViewBag.Title == null
             ? "Website Bán hàng Online"
@@ -25,10 +45,10 @@
           href="@Url.Content("~/Content/store/layout/layout.css?v=2")" />
 
     <link rel="stylesheet"
-          href="@Url.Content("~/Content/store/layout/header.css")?v=4" />
+          href="@Url.Content("~/Content/store/layout/header.css")?v=5" />
 
     <link rel="stylesheet"
-          href="@Url.Content("~/Content/store/layout/footer.css")" />
+          href="@Url.Content("~/Content/store/layout/footer.css")?v=2" />
 
     <link rel="stylesheet"
           href="@Url.Content("~/Content/shared/flash.css")" />
@@ -41,6 +61,9 @@
 
     <link rel="stylesheet"
           href="@Url.Content("~/Content/store/notification/notifications.css")?v=4" />
+
+    <link rel="stylesheet"
+          href="@Url.Content("~/Content/store/share/product-share.css")?v=2" />
     <style>
         /* TẠM THỜI để kiểm tra - xóa sau khi xác nhận */
         .store-header__utility {
@@ -66,6 +89,9 @@
 
     @Html.Partial("~/Views/Shared/_Flash.cshtml")
 
+    @* Modal chia sẻ sản phẩm dùng chung *@
+    @Html.Partial("~/Areas/Store/Views/Shared/_ShareModal.cshtml")
+
     <script src="@Url.Content("~/Scripts/jquery-3.7.0.min.js")"></script>
     <script src="@Url.Content("~/Scripts/jquery.signalR-2.4.3.min.js")"></script>
     <script src="@Url.Content("~/Scripts/bootstrap.bundle.min.js")"></script>
@@ -77,6 +103,7 @@
         window.productClickTrackingUrl = '@Url.Content("~/api/tracking/product-click")';
     </script>
     <script src="@Url.Content("~/Scripts/store/product-tracking.js?v=1")"></script>
+    <script src="@Url.Content("~/Scripts/store/product-share.js?v=1")"></script>
 
     @if (Session["AccountId"] != null)
     {

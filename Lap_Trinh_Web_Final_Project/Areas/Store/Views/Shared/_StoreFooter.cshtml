@@ -1,39 +1,420 @@
-﻿<footer class="store-footer" id="store-support">
-    <div class="container">
-        <div class="store-footer__grid">
-            <section class="store-footer__column">
-                <a class="store-footer__brand" href="@Url.Content("~/")">
-                    <span class="store-footer__brand-icon" aria-hidden="true">S</span>
-                    <span>Website Bán hàng Online</span>
-                </a>
-                <p class="store-footer__description">Mua sắm tiện lợi, lựa chọn sản phẩm phù hợp mỗi ngày.</p>
-            </section>
+﻿@using System
+@using System.Collections.Generic
+@using System.Linq
+@using Lap_Trinh_Web_Final_Project.Models
+@{
+    // ===== 1. Lấy tối đa 6 danh mục từ Database =====
+    // Ưu tiên danh mục gốc (ParentId == null), thiếu thì lấy thêm danh mục con cho đủ 6.
+    List<Category> footerCategories = new List<Category>();
 
-            <nav class="store-footer__column" aria-label="Thông tin cửa hàng">
-                <h2 class="store-footer__title">Cửa hàng</h2>
-                <a href="#store-products">Sản phẩm</a>
-                <a href="#store-promotions">Ưu đãi</a>
-                <a href="#store-support">Liên hệ</a>
-            </nav>
+    try
+    {
+        using (Lap_Trinh_Web_Final_Project_Entities db = new Lap_Trinh_Web_Final_Project_Entities())
+        {
+            List<Category> allCategories = db.Categories
+                .OrderBy(item => item.CategoryName)
+                .ToList();
 
-            <nav class="store-footer__column" aria-label="Hỗ trợ khách hàng">
-                <h2 class="store-footer__title">Hỗ trợ khách hàng</h2>
-                <a href="#store-support">Hướng dẫn mua hàng</a>
-                <a href="#store-support">Chính sách giao hàng</a>
-                <a href="#store-support">Đổi trả và hoàn tiền</a>
-            </nav>
+            // Vòng 1: danh mục gốc
+            for (int i = 0; i < allCategories.Count; i++)
+            {
+                if (footerCategories.Count >= 6)
+                {
+                    break;
+                }
 
-            <nav class="store-footer__column" aria-label="Thông tin pháp lý">
-                <h2 class="store-footer__title">Thông tin</h2>
-                <a href="#store-support">Điều khoản dịch vụ</a>
-                <a href="#store-support">Chính sách bảo mật</a>
-                <a href="#store-support">Câu hỏi thường gặp</a>
-            </nav>
+                if (allCategories[i].ParentId == null)
+                {
+                    footerCategories.Add(allCategories[i]);
+                }
+            }
+
+            // Vòng 2: nếu chưa đủ 6 thì thêm danh mục con
+            for (int i = 0; i < allCategories.Count; i++)
+            {
+                if (footerCategories.Count >= 6)
+                {
+                    break;
+                }
+
+                if (allCategories[i].ParentId != null)
+                {
+                    footerCategories.Add(allCategories[i]);
+                }
+            }
+        }
+    }
+    catch (Exception)
+    {
+        // Lỗi kết nối Database thì footer vẫn hiển thị, dùng danh sách dự phòng bên dưới
+        footerCategories = new List<Category>();
+    }
+
+    // Danh sách dự phòng khi Database chưa có danh mục
+    string[] fallbackNames = new string[]
+    {
+        "Điện thoại thông minh",
+        "Laptop",
+        "Đồng hồ thông minh",
+        "Tai nghe & Âm thanh",
+        "Sạc, Cáp & Pin dự phòng",
+        "Phụ kiện & Bảo vệ"
+            };
+
+    string allProductsUrl = Url.Action("Index", "Products", new { area = "Store" });
+    string discountUrl = Url.Action("Index", "Products", new { area = "Store", onlyDiscount = true });
+    string ordersUrl = Url.Action("Orders", "Account", new { area = "Store" });
+}
+
+<footer class="store-footer" id="store-support">
+
+    @* ===== PHẦN 1: Dải cam kết dịch vụ ===== *@
+    <section class="store-footer__promise" aria-label="Cam kết dịch vụ">
+        <div class="container">
+            <div class="store-footer__promise-grid">
+                <div class="store-footer__promise-item">
+                    <span class="store-footer__promise-icon" aria-hidden="true"><i class="bi bi-patch-check"></i></span>
+                    <div>
+                        <strong>Sản phẩm chính hãng 100%</strong>
+                        <span>Nguyên seal, đầy đủ hóa đơn VAT</span>
+                    </div>
+                </div>
+                <div class="store-footer__promise-item">
+                    <span class="store-footer__promise-icon" aria-hidden="true"><i class="bi bi-shield-check"></i></span>
+                    <div>
+                        <strong>Bảo hành điện tử 12–24 tháng</strong>
+                        <span>Hỗ trợ 1 đổi 1 trong 15 ngày đầu</span>
+                    </div>
+                </div>
+                <div class="store-footer__promise-item">
+                    <span class="store-footer__promise-icon" aria-hidden="true"><i class="bi bi-truck"></i></span>
+                    <div>
+                        <strong>Giao hàng nhanh toàn quốc</strong>
+                        <span>Miễn phí vận chuyển đơn từ 500.000đ</span>
+                    </div>
+                </div>
+                <div class="store-footer__promise-item">
+                    <span class="store-footer__promise-icon" aria-hidden="true"><i class="bi bi-headset"></i></span>
+                    <div>
+                        <strong>Hỗ trợ kỹ thuật tận tâm</strong>
+                        <span>Tư vấn chọn cấu hình &amp; cài đặt miễn phí</span>
+                    </div>
+                </div>
+            </div>
         </div>
+    </section>
 
-        <div class="store-footer__bottom">
-            <span>&copy; @DateTime.Now.Year Website Bán hàng Online</span>
-            <span class="store-footer__note">Đồ án học tập</span>
+    @* ===== PHẦN 2: Nội dung chính 4 cột ===== *@
+    <section class="store-footer__main">
+        <div class="container">
+            <div class="store-footer__grid">
+
+                @* Cột 1: Giới thiệu và liên hệ *@
+                <div class="store-footer__column store-footer__column--about">
+                    <a class="store-footer__brand" href="@Url.Content("~/")">
+                        <span class="store-footer__brand-icon" aria-hidden="true">T</span>
+                        <span class="store-footer__brand-text">
+                            <strong>TechStore VN</strong>
+                            <small>Hệ thống Thiết bị Điện tử &amp; Công nghệ</small>
+                        </span>
+                    </a>
+
+                    <p class="store-footer__description">
+                        Chuyên cung cấp Điện thoại, Laptop, Smartwatch và Phụ kiện chính hãng với giá tốt,
+                        bảo hành rõ ràng và hỗ trợ tận tâm.
+                    </p>
+
+                    <ul class="store-footer__contact">
+                        <li>
+                            <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                            <span>140 Lê Trọng Tấn, P. Tây Thạnh, Q. Tân Phú, TP. Hồ Chí Minh</span>
+                        </li>
+                        <li>
+                            <i class="bi bi-telephone" aria-hidden="true"></i>
+                            <span>
+                                Hotline mua hàng &amp; kỹ thuật:
+                                <a href="tel:19006868">1900 6868</a>
+                                <em>(8:00 – 21:30 hàng ngày)</em>
+                            </span>
+                        </li>
+                        <li>
+                            <i class="bi bi-envelope" aria-hidden="true"></i>
+                            <span><a href="mailto:cskh@techstore.vn">cskh@techstore.vn</a></span>
+                        </li>
+                    </ul>
+
+                    <div class="store-footer__social" aria-label="Mạng xã hội">
+                        <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
+                            <i class="bi bi-facebook" aria-hidden="true"></i>
+                        </a>
+                        <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube">
+                            <i class="bi bi-youtube" aria-hidden="true"></i>
+                        </a>
+                        <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok">
+                            <i class="bi bi-tiktok" aria-hidden="true"></i>
+                        </a>
+                        <a href="https://zalo.me/" target="_blank" rel="noopener noreferrer" aria-label="Zalo" title="Zalo">
+                            <span class="store-footer__social-zalo" aria-hidden="true">Zalo</span>
+                        </a>
+                    </div>
+                </div>
+
+                @* Cột 2: Danh mục sản phẩm *@
+                <nav class="store-footer__column" aria-label="Danh mục sản phẩm">
+                    <h2 class="store-footer__title">Danh mục sản phẩm</h2>
+
+                    @if (footerCategories.Count > 0)
+                    {
+                        foreach (Category category in footerCategories)
+                        {
+                            <a href="@Url.Action("Index", "Products", new { area = "Store", categoryId = category.CategoryId })">@category.CategoryName</a>
+                        }
+                    }
+                    else
+                    {
+                        foreach (string name in fallbackNames)
+                        {
+                            <a href="@allProductsUrl">@name</a>
+                        }
+                    }
+                </nav>
+
+                @* Cột 3: Hỗ trợ và chính sách *@
+                <nav class="store-footer__column" aria-label="Hỗ trợ và chính sách">
+                    <h2 class="store-footer__title">Hỗ trợ &amp; Chính sách</h2>
+                    <a href="@allProductsUrl">Tất cả sản phẩm</a>
+                    <a href="@discountUrl">Săn deal khuyến mãi</a>
+                    <a href="@ordersUrl">Tra cứu đơn hàng</a>
+                    <button type="button" class="store-footer__link-button" data-footer-policy="warranty">Chính sách bảo hành &amp; Đổi trả</button>
+                    <button type="button" class="store-footer__link-button" data-footer-chat>Liên hệ tư vấn trực tuyến</button>
+                </nav>
+
+                @* Cột 4: Thanh toán và nhận ưu đãi *@
+                <div class="store-footer__column store-footer__column--extra">
+                    <h2 class="store-footer__title">Phương thức thanh toán hỗ trợ</h2>
+                    <div class="store-footer__payments">
+                        <span>Tiền mặt COD</span>
+                        <span>Chuyển khoản QR</span>
+                        <span>Ví MoMo</span>
+                        <span>VNPay / Thẻ ATM</span>
+                        <span>Visa / Mastercard</span>
+                    </div>
+
+                    <h2 class="store-footer__title store-footer__title--spaced">Nhận thông báo giảm giá</h2>
+                    <form class="store-footer__newsletter" data-footer-newsletter novalidate>
+                        <input type="email"
+                               class="store-footer__newsletter-input"
+                               data-footer-email
+                               placeholder="Nhập email của bạn"
+                               aria-label="Email nhận thông báo giảm giá"
+                               autocomplete="email" />
+                        <button type="submit" class="store-footer__newsletter-button">Đăng ký</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    @* ===== PHẦN 3: Thanh bản quyền ===== *@
+    <div class="store-footer__bottom-wrap">
+        <div class="container">
+            <div class="store-footer__bottom">
+                <span>&copy; 2026 TechStore VN. Bảo lưu mọi quyền.</span>
+                <div class="store-footer__legal">
+                    <button type="button" class="store-footer__link-button" data-footer-policy="terms">Điều khoản sử dụng</button>
+                    <span aria-hidden="true">·</span>
+                    <button type="button" class="store-footer__link-button" data-footer-policy="privacy">Chính sách bảo mật</button>
+                    <span aria-hidden="true">·</span>
+                    <button type="button" class="store-footer__link-button" data-footer-policy="genuine">Cam kết chính hãng</button>
+                </div>
+            </div>
         </div>
     </div>
 </footer>
+
+@* ===== Khung hiển thị chính sách (dùng chung cho 4 nút) ===== *@
+<div class="footer-policy" data-footer-policy-modal hidden>
+    <div class="footer-policy__backdrop" data-footer-policy-close></div>
+    <div class="footer-policy__dialog" role="dialog" aria-modal="true" aria-labelledby="footerPolicyTitle">
+        <div class="footer-policy__header">
+            <h2 id="footerPolicyTitle" data-footer-policy-title></h2>
+            <button type="button" class="footer-policy__close" data-footer-policy-close aria-label="Đóng">
+                <i class="bi bi-x-lg" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <div class="footer-policy__body">
+            <div data-policy-content="warranty" hidden>
+                <h3>Bảo hành</h3>
+                <ul>
+                    <li>Bảo hành điện tử 12–24 tháng tùy sản phẩm, tra cứu theo số điện thoại hoặc mã đơn hàng.</li>
+                    <li>Lỗi do nhà sản xuất được sửa chữa hoặc thay thế miễn phí theo chính sách của hãng.</li>
+                </ul>
+                <h3>Đổi trả</h3>
+                <ul>
+                    <li>Hỗ trợ 1 đổi 1 trong 15 ngày đầu nếu sản phẩm lỗi do nhà sản xuất.</li>
+                    <li>Sản phẩm cần còn đầy đủ hộp, phụ kiện, quà tặng kèm và hóa đơn.</li>
+                    <li>Không áp dụng với sản phẩm rơi vỡ, vào nước hoặc tự ý can thiệp phần cứng.</li>
+                </ul>
+            </div>
+
+            <div data-policy-content="terms" hidden>
+                <ul>
+                    <li>Khách hàng cung cấp thông tin chính xác khi đăng ký tài khoản và đặt hàng.</li>
+                    <li>Giá và tình trạng hàng có thể thay đổi, đơn hàng chỉ có hiệu lực sau khi được xác nhận.</li>
+                    <li>Mọi hành vi gian lận, lợi dụng khuyến mãi sai mục đích có thể bị hủy đơn hoặc khóa tài khoản.</li>
+                    <li>Cửa hàng có quyền cập nhật điều khoản và sẽ thông báo trên website.</li>
+                </ul>
+            </div>
+
+            <div data-policy-content="privacy" hidden>
+                <ul>
+                    <li>Chúng tôi chỉ thu thập thông tin cần thiết để xử lý đơn hàng, giao hàng và chăm sóc khách hàng.</li>
+                    <li>Thông tin cá nhân không được bán hoặc chia sẻ cho bên thứ ba ngoài mục đích vận chuyển và thanh toán.</li>
+                    <li>Bạn có thể xem và cập nhật thông tin trong trang Tài khoản bất cứ lúc nào.</li>
+                </ul>
+            </div>
+
+            <div data-policy-content="genuine" hidden>
+                <ul>
+                    <li>100% sản phẩm chính hãng, nguyên seal, có nguồn gốc xuất xứ rõ ràng.</li>
+                    <li>Cung cấp đầy đủ hóa đơn VAT khi khách hàng yêu cầu.</li>
+                    <li>Phát hiện hàng giả, hàng nhái: hoàn tiền và bồi thường theo quy định.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        // ----- Khung chính sách -----
+        var policyModal = document.querySelector("[data-footer-policy-modal]");
+        var policyTitle = policyModal.querySelector("[data-footer-policy-title]");
+        var policyContents = policyModal.querySelectorAll("[data-policy-content]");
+        var lastTrigger = null;
+
+        var policyTitles = {
+            warranty: "Chính sách bảo hành & Đổi trả",
+            terms: "Điều khoản sử dụng",
+            privacy: "Chính sách bảo mật",
+            genuine: "Cam kết chính hãng"
+        };
+
+        function openPolicy(key, trigger) {
+            lastTrigger = trigger;
+            policyTitle.textContent = policyTitles[key] || "Thông tin";
+
+            for (var i = 0; i < policyContents.length; i++) {
+                var isMatch = policyContents[i].getAttribute("data-policy-content") === key;
+                policyContents[i].hidden = !isMatch;
+            }
+
+            policyModal.hidden = false;
+            document.body.classList.add("footer-policy-open");
+            policyModal.querySelector(".footer-policy__close").focus();
+        }
+
+        function closePolicy() {
+            policyModal.hidden = true;
+            document.body.classList.remove("footer-policy-open");
+
+            if (lastTrigger) {
+                lastTrigger.focus();
+            }
+        }
+
+        // ----- Lắng nghe click -----
+        document.addEventListener("click", function (event) {
+            var target = event.target;
+
+            if (!target || !target.closest) {
+                return;
+            }
+
+            var policyButton = target.closest("[data-footer-policy]");
+            if (policyButton) {
+                openPolicy(policyButton.getAttribute("data-footer-policy"), policyButton);
+                return;
+            }
+
+            if (target.closest("[data-footer-policy-close]")) {
+                closePolicy();
+                return;
+            }
+
+            // Mở khung chat hỗ trợ bằng cách bấm giúp nút "Chat" nổi
+            var chatButton = target.closest("[data-footer-chat]");
+            if (chatButton) {
+                var launcher = document.querySelector("[data-chat-open]");
+
+                if (launcher) {
+                    launcher.click();
+                } else if (typeof window.showFlash === "function") {
+                    window.showFlash("info", "Khung chat hỗ trợ hiện chưa sẵn sàng.");
+                }
+            }
+        });
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape" && !policyModal.hidden) {
+                closePolicy();
+            }
+        });
+
+        // ----- Đăng ký nhận tin khuyến mãi -----
+        var form = document.querySelector("[data-footer-newsletter]");
+        var emailInput = document.querySelector("[data-footer-email]");
+
+        // Kiểm tra email đơn giản: có ký tự trước "@@", có dấu chấm sau "@@", không có khoảng trắng
+        function isValidEmail(text) {
+            var atIndex = text.indexOf("@@");
+            var dotIndex = text.lastIndexOf(".");
+
+            if (text.indexOf(" ") !== -1) {
+                return false;
+            }
+
+            if (atIndex < 1) {
+                return false;
+            }
+
+            if (dotIndex < atIndex + 2) {
+                return false;
+            }
+
+            if (dotIndex === text.length - 1) {
+                return false;
+            }
+
+            return true;
+        }
+
+        function showMessage(type, text) {
+            if (typeof window.showFlash === "function") {
+                window.showFlash(type, text);
+            }
+        }
+
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            var email = emailInput.value.trim();
+
+            if (email === "") {
+                showMessage("error", "Vui lòng nhập email để đăng ký nhận tin.");
+                emailInput.focus();
+                return;
+            }
+
+            if (!isValidEmail(email)) {
+                showMessage("error", "Email chưa đúng định dạng, vui lòng kiểm tra lại.");
+                emailInput.focus();
+                return;
+            }
+
+            showMessage("success", "Cảm ơn bạn đã đăng ký nhận tin khuyến mãi từ TechStore VN!");
+            emailInput.value = "";
+        });
+    })();
+</script>

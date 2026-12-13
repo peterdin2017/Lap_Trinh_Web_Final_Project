@@ -1,0 +1,348 @@
+﻿/* ===== Nút chia sẻ trên Card thông tin (trang chi tiết) ===== */
+.store-detail__info {
+    position: relative;
+}
+
+    /* Chừa chỗ bên phải để tiêu đề không chạm nút chia sẻ */
+    .store-detail__info .store-detail__title {
+        padding-right: 52px;
+    }
+
+.product-share-button {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 5;
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid #E2E8F0;
+    border-radius: 50%;
+    color: #475569;
+    background: #FFFFFF;
+    cursor: pointer;
+    transition: color .15s ease, border-color .15s ease, background-color .15s ease;
+}
+
+    .product-share-button:hover {
+        color: #1A94FF;
+        border-color: #1A94FF;
+        background: #EFF6FF;
+    }
+
+    .product-share-button:focus-visible,
+    .product-card-share:focus-visible,
+    .share-modal button:focus-visible,
+    .share-modal input:focus-visible {
+        outline: 2px solid #1A94FF;
+        outline-offset: 2px;
+    }
+
+/* Badge trạng thái (Còn hàng / Bán chạy / Hết hàng) ở góc trên bên trái,
+   badge giảm giá (-10%) ở góc trên bên phải nên hai badge không bao giờ chồng nhau */
+.store-home__product-card .store-home__discount-badge {
+    left: auto;
+    right: 10px;
+    width: max-content;
+}
+
+/* ===== Nút chia sẻ nhanh trên thẻ sản phẩm ===== */
+.product-card__media {
+    position: relative;
+}
+
+.product-card-share {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    z-index: 5;
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid #E2E8F0;
+    border-radius: 50%;
+    color: #475569;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    cursor: pointer;
+    transition: color .15s ease, border-color .15s ease, background-color .15s ease;
+}
+
+    .product-card-share:hover {
+        color: #1A94FF;
+        border-color: #1A94FF;
+        background: #EFF6FF;
+    }
+
+    .product-card-share .product-card-share__done {
+        display: none;
+    }
+
+    .product-card-share.is-copied {
+        color: #059669;
+        border-color: #A7F3D0;
+        background: #ECFDF5;
+    }
+
+        .product-card-share.is-copied .product-card-share__icon {
+            display: none;
+        }
+
+        .product-card-share.is-copied .product-card-share__done {
+            display: inline;
+        }
+
+/* ===== Modal chia sẻ sản phẩm ===== */
+body.share-modal-open {
+    overflow: hidden;
+}
+
+.share-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 12500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+    .share-modal[hidden] {
+        display: none;
+    }
+
+.share-modal__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, .5);
+}
+
+.share-modal__dialog {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    padding: 20px;
+    border-radius: 12px;
+    color: #172033;
+    background: #fff;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, .28);
+}
+
+.share-modal__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+    .share-modal__header h2 {
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 800;
+    }
+
+.share-modal__close {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: #64748B;
+    background: #F1F5F9;
+    cursor: pointer;
+}
+
+    .share-modal__close:hover {
+        color: #172033;
+        background: #E2E8F0;
+    }
+
+.share-modal__preview {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    background: #F6F8FB;
+}
+
+.share-modal__thumb {
+    width: 64px;
+    height: 64px;
+    flex: 0 0 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    color: #94A3B8;
+    background: #fff;
+    font-size: .65rem;
+    text-align: center;
+}
+
+    .share-modal__thumb img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+    }
+
+.share-modal__preview-copy {
+    min-width: 0;
+}
+
+.share-modal__name {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    font-size: .92rem;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.share-modal__price-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+    margin-top: 4px;
+}
+
+.share-modal__price {
+    color: #EF4444;
+    font-size: .95rem;
+    font-weight: 800;
+}
+
+.share-modal__original {
+    color: #94A3B8;
+    font-size: .8rem;
+}
+
+    .share-modal__original[hidden] {
+        display: none;
+    }
+
+.share-modal__channels {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 16px 0;
+}
+
+.share-modal__channel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 6px;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    color: #334155;
+    background: #fff;
+    font: inherit;
+    font-size: .8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color .15s ease, background-color .15s ease;
+}
+
+    .share-modal__channel:hover {
+        border-color: #BFDBFE;
+        background: #F8FAFC;
+    }
+
+.share-modal__channel-icon {
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 1.15rem;
+    font-weight: 800;
+}
+
+.share-modal__channel-icon--facebook {
+    background: #1877F2;
+}
+
+.share-modal__channel-icon--zalo {
+    background: #0068FF;
+    font-size: .8rem;
+}
+
+.share-modal__channel-icon--email {
+    background: #64748B;
+}
+
+.share-modal__link {
+    display: flex;
+    gap: 8px;
+}
+
+    .share-modal__link input {
+        min-width: 0;
+        flex: 1;
+        height: 40px;
+        padding: 0 12px;
+        border: 1px solid #E2E8F0;
+        border-radius: 8px;
+        color: #334155;
+        background: #F1F5F9;
+        font: inherit;
+        font-size: .84rem;
+    }
+
+.share-modal__copy {
+    flex: 0 0 auto;
+    height: 40px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 8px;
+    color: #fff;
+    background: #1A94FF;
+    font: inherit;
+    font-size: .86rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color .15s ease;
+}
+
+    .share-modal__copy:hover {
+        background: #0D7CE6;
+    }
+
+    .share-modal__copy.is-copied {
+        color: #059669;
+        background: #ECFDF5;
+        box-shadow: inset 0 0 0 1px #A7F3D0;
+    }
+
+@media (max-width: 480px) {
+    .share-modal__dialog {
+        padding: 16px;
+    }
+
+    .share-modal__link {
+        flex-direction: column;
+    }
+
+    .share-modal__copy {
+        width: 100%;
+    }
+}

@@ -213,6 +213,10 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Admin.Controllers
             if (newStatus == "Cancelled")
                 return StatusError("Vui lòng dùng nút Hủy đơn và nhập lý do hủy.", 400);
 
+            // Đơn chỉ hoàn tất khi khách bấm "Đã nhận hàng" ở trang Đơn hàng của khách.
+            if (newStatus == "Completed")
+                return StatusError("Đơn hàng chỉ hoàn tất khi khách hàng xác nhận đã nhận hàng.", 400);
+
             using (var db = new Lap_Trinh_Web_Final_Project_Entities())
             using (var transaction = db.Database.BeginTransaction(IsolationLevel.Serializable))
             {
@@ -246,8 +250,6 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Admin.Controllers
                     }
 
                     order.OrderStatus = newStatus;
-                    if (newStatus == "Completed" && order.PaymentMethod == "COD")
-                        order.PaymentStatus = "Paid";
 
                     order.UpdatedAt = DateTime.Now;
                     db.SaveChanges();
@@ -364,8 +366,9 @@ namespace Lap_Trinh_Web_Final_Project.Areas.Admin.Controllers
                 return next == "Confirmed";
             if (current == "Confirmed")
                 return next == "Shipping";
-            if (current == "Shipping")
-                return next == "Completed";
+
+            // Shipping -> Completed do khách xác nhận nhận hàng (AccountController.ConfirmReceived),
+            // admin không được chuyển bước này.
             return false;
         }
 

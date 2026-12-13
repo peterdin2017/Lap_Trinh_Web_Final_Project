@@ -176,15 +176,19 @@
                                         <i class="bi bi-eye" aria-hidden="true"></i> Xem chi tiết
                                     </button>
 
-                                    @if (order.OrderStatus == "Pending" || order.OrderStatus == "Confirmed" || order.OrderStatus == "Shipping")
+                                    @if (order.OrderStatus == "Shipping")
                                     {
-                                        string nextStatus = order.OrderStatus == "Pending"
-                                            ? "Confirmed"
-                                            : order.OrderStatus == "Confirmed" ? "Shipping" : "Completed";
-                                        string nextLabel = order.OrderStatus == "Pending"
-                                            ? "Xác nhận đơn"
-                                            : order.OrderStatus == "Confirmed" ? "Giao vận chuyển" : "Hoàn tất đơn";
-                                        string nextClass = order.OrderStatus == "Shipping" ? "orders-button--success" : "orders-button--primary";
+                                        <span class="orders-button orders-button--outline" style="cursor: default;"
+                                              title="Đơn chỉ hoàn tất khi khách hàng bấm Đã nhận hàng">
+                                            <i class="bi bi-hourglass-split" aria-hidden="true"></i> Chờ khách xác nhận nhận hàng
+                                        </span>
+                                    }
+
+                                    @if (order.OrderStatus == "Pending" || order.OrderStatus == "Confirmed")
+                                    {
+                                        string nextStatus = order.OrderStatus == "Pending" ? "Confirmed" : "Shipping";
+                                        string nextLabel = order.OrderStatus == "Pending" ? "Xác nhận đơn" : "Giao vận chuyển";
+                                        string nextClass = "orders-button--primary";
 
                                         using (Html.BeginForm("UpdateStatus", "Orders", new
                                         {

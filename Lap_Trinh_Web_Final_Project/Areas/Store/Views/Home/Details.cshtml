@@ -41,6 +41,57 @@
         {
             area = "Store"
         });
+
+    // ===== Chia sẻ sản phẩm và thẻ Open Graph =====
+    string duongDanChiTiet = Url.Action(
+        "Details",
+        "Home",
+        new
+        {
+            area = "Store",
+            id = Model.ProductId
+        });
+    string shareUrl = ToAbsoluteUrl(duongDanChiTiet);
+    string shareImage = ToAbsoluteUrl(ResolveImage(anhDau));
+
+    string sharePrice;
+    if (coBienThe && bienTheMacDinh == null)
+    {
+        sharePrice = string.Format(vi, "Giá từ {0:N0} ₫", giaBanDau);
+    }
+    else
+    {
+        sharePrice = string.Format(vi, "{0:N0} ₫", giaBanDau);
+    }
+
+    string shareOriginalPrice = "";
+    if (dangGiamBanDau)
+    {
+        shareOriginalPrice = string.Format(vi, "{0:N0} ₫", giaGocBanDau);
+    }
+
+    // Mô tả ngắn cho Facebook/Zalo: gộp xuống dòng và cắt còn khoảng 150 ký tự
+    string moTaNgan = "";
+    if (!string.IsNullOrWhiteSpace(Model.Description))
+    {
+        moTaNgan = Model.Description.Replace("\r\n", " ").Replace("\n", " ").Trim();
+        if (moTaNgan.Length > 150)
+        {
+            moTaNgan = moTaNgan.Substring(0, 150) + "...";
+        }
+    }
+
+    string ogMoTa = sharePrice;
+    if (moTaNgan.Length > 0)
+    {
+        ogMoTa = sharePrice + " - " + moTaNgan;
+    }
+
+    // _Layout.cshtml đọc các giá trị này để in thẻ <meta property="og:...">
+    ViewData["OgTitle"] = Model.ProductName;
+    ViewData["OgDescription"] = ogMoTa;
+    ViewData["OgImage"] = shareImage;
+    ViewData["OgUrl"] = shareUrl;
 }
 
 @section styles {
@@ -122,6 +173,29 @@
         </div>
 
         <div class="store-detail__info">
+            @* Nút chia sẻ duy nhất: góc trên bên phải của Card thông tin *@
+            <button type="button"
+                    class="product-share-button"
+                    data-share-open
+                    data-share-live
+                    data-product-id="@Model.ProductId"
+                    data-share-url="@shareUrl"
+                    data-share-name="@Model.ProductName"
+                    data-share-price="@sharePrice"
+                    data-share-original="@shareOriginalPrice"
+                    data-share-image="@shareImage"
+                    aria-label="Chia sẻ sản phẩm"
+                    title="Chia sẻ sản phẩm">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="18" cy="5" r="3"></circle>
+                    <circle cx="6" cy="12" r="3"></circle>
+                    <circle cx="18" cy="19" r="3"></circle>
+                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                </svg>
+            </button>
+
             @if (!string.IsNullOrWhiteSpace(Model.CategoryName))
             {
                 <span class="store-detail__category-label">@Model.CategoryName</span>
@@ -389,6 +463,27 @@
 }
 
 @functions {
+    // Đổi đường dẫn tương đối (/Home/Details/5) thành đầy đủ (http://localhost:50246/Home/Details/5)
+    private string ToAbsoluteUrl(string url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+            return string.Empty;
+
+        if (url.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+            || url.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+        {
+            return url;
+        }
+
+        Uri absoluteUri;
+        if (Uri.TryCreate(Request.Url, url, out absoluteUri))
+        {
+            return absoluteUri.AbsoluteUri;
+        }
+
+        return url;
+    }
+
     private string ResolveImage(string imageUrl)
     {
         if (string.IsNullOrWhiteSpace(imageUrl))
